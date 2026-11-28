@@ -812,12 +812,12 @@ function clashVals(p, att, q, tgt){                              // ATQ de batal
   if(tgt.id===7) d=Math.max(0,d-300);                           // Yamcha - Autodestruição
   if(tgt.id===38) a=Math.max(0,a-500);                          // Antares - Magma vivo: quem ataca perde 500 na fase de dano
   const front = P(p).chars.indexOf(att)>=0 && P(p).chars.indexOf(att)===P(q).chars.indexOf(tgt);   // Duplo Sentido: só contra a coluna da frente
-  const ds = !front ? 0 : DS_MASTER.has(att.id) ? Math.floor(d/2) : (DS[att.id]||0);
+  const ds = DS_MASTER.has(att.id) ? Math.floor(d/2) : (front ? (DS[att.id]||0) : 0);   // Mestre do Duplo Sentido vale contra qualquer alvo; o Duplo Sentido comum só contra a coluna da frente
   return [a+ds, Math.max(0,d-ds)];
 }
-/* Mestre da Água (Shizu/Taishizu): Personagens Água do dono não são afetados por Itens do oponente.
+/* Mestre da Água (Shizu): Personagens Água do dono não são afetados por Itens do oponente.
    Aprendiz da Água (Mee): 1x por turno não é afetado por Itens do oponente. */
-const waterShield=(q,t)=> t.def.el==='agua' && chars(q).some(c=>DS_MASTER.has(c.id));
+const waterShield=(q,t)=> t.def.el==='agua' && chars(q).some(c=>c.id===34);   // só a Shizu tem Mestre da Água
 function itemBlocked(q,t){
   if(waterShield(q,t)){ log(`Mestre da Água: ${t.def.name} não é afetado.`); toast('Mestre da Água: sem efeito'); return true; }
   if(t.id===32 && !t.imm){ t.imm=true; log('Aprendiz da Água: Mee Ma Mei não é afetado por este Item.'); toast('Aprendiz da Água: sem efeito'); return true; }
@@ -944,7 +944,7 @@ const SCENARIOS=['Cenários/Cenário - Batalha contra os saiyajins.jpg','Cenári
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261128-203608';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261128-205121';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
