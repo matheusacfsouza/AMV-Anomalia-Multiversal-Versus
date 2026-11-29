@@ -453,7 +453,21 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .xch{display:flex;align-items:center;justify-content:center;gap:24px;margin:20px 0}.xch b{font-size:64px;min-width:140px;text-align:center}
 .xch .btn{width:100px;height:100px;padding:0;font-size:56px}
 .xres{font-size:38px;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px}.xres .cry{width:48px;height:48px}
-.scr.home .fan{position:absolute;left:40px;top:545px;margin:0}
+.scr.home .fan{position:absolute;left:40px;top:500px;margin:0}
+.scr.home .hlogo{left:270px;top:250px;width:540px;height:auto;clip-path:none}
+.hplay{position:absolute;left:60px;right:60px;top:1010px;height:210px;z-index:5;background:var(--bgi);border:5px solid #fff;border-radius:46px;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 12px 0 #7a0009,0 18px 30px #000a;--bgi:linear-gradient(180deg,#ff3b3b,#e60012 55%,#b8000e)}
+.hplay b{font-size:110px;line-height:1;letter-spacing:6px;text-shadow:0 6px 0 #0006}.hplay small{font-size:32px;color:#ffe3e3}
+.hplay:active{transform:translateY(8px);box-shadow:0 4px 0 #7a0009}
+.hrow{position:absolute;left:60px;right:60px;top:1270px;height:280px;z-index:5;display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:26px}
+.hrow button{position:relative;border:4px solid #ffffffd9;border-radius:34px;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;box-shadow:0 8px 0 #0008}
+.hrow button:active{transform:scale(.94)}
+.hrow span{font-size:96px;line-height:1}.hrow b{font-size:36px;line-height:1.1;text-align:center}.hrow small{font-size:26px;color:#ffe9a8;text-align:center}
+.hev{background:linear-gradient(170deg,#1fbf63,#0d7a3c);align-items:flex-start!important;text-align:left}.hev b{text-align:left!important;font-size:44px!important}.hev small{text-align:left!important;font-size:28px!important}
+.hev .hk{font-size:26px!important;font-weight:900;background:#08361b;border:2px solid #fff;border-radius:20px;padding:4px 16px;margin-bottom:8px}
+.hpk{background:linear-gradient(170deg,#7b5cff,#3420a0)}.hgf{background:linear-gradient(170deg,#ffb020,#c25400)}
+.scr.home .hlogo,.scr.home .fan,.hplay,.hrow{margin-top:calc(var(--oy,0px) * .8)}   /* telas altas: o bloco central desce junto */
+.tabbar .tab small{font-size:23px}
+.hgf.dot::after{content:'';position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#e60012;border:4px solid #fff}
 .hot{position:absolute;display:block;background:transparent;border:0;border-radius:18px;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
 .hot:active{background:rgba(255,255,255,.14)}
 .fan div{cursor:pointer;position:absolute;width:300px;height:420px;border-radius:14px;background-size:100% 100%;box-shadow:0 20px 40px #000}
@@ -544,6 +558,29 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .scr.home .gear{right:30px;top:150px}
 .crybox .cry.gold{filter:drop-shadow(0 0 6px #ffcf3a99)}
 .mrew .cry{width:44px;height:44px;vertical-align:middle}
+.trail{position:relative;margin:10px 0 40px;padding:26px 30px 175px;background:#0b0e15;border:2px solid #2a3142;border-radius:30px}
+.trh{display:flex;justify-content:space-between;font-size:36px;margin-bottom:22px}.trh span{color:#ffd84d;font-weight:900}
+.trk{position:relative;height:22px;background:#2a3142;border-radius:12px;margin:0 40px 0 10px}.trk i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffb020,#ffd84d);border-radius:12px;transition:width .6s}
+.trn{position:absolute;left:40px;right:70px;top:90px;height:150px}
+.trc{position:absolute;transform:translateX(-50%);width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#fff;font-family:inherit;cursor:pointer;padding:0}
+.trc span{width:84px;height:84px;border-radius:22px;background:#2a3142;border:4px solid #3a4359;display:flex;align-items:center;justify-content:center;font-size:48px}
+.trc b{font-size:28px}.trc small{font-size:20px;color:#ffe9a8;display:flex;flex-direction:column;align-items:center}.trc small .cry{width:24px;height:24px}.trc em{font-style:normal;color:#9fe8b6}
+.trc.ready span{background:#a16a00;border-color:#ffd84d;animation:breathe 1.4s ease-in-out infinite}.trc.got span{background:#13623a;border-color:#2ee66b}
+.mpts{font-size:40px;font-weight:900;color:#ffd84d;min-width:120px;text-align:right}.mpts.ok{color:#2ee66b}
+.rmvp{display:flex;align-items:center;gap:30px;width:900px;box-sizing:border-box;padding:24px 34px;margin:6px 0 14px;background:#141824f2;border:3px solid #ffd84d;border-radius:36px}
+.rmvp .im{width:190px;aspect-ratio:5/7;border-radius:14px;background-size:100% 100%;box-shadow:0 10px 24px #000;cursor:pointer;flex:none}
+.rmvp .tx{display:flex;flex-direction:column;gap:6px;text-align:left}.rmvp small{font-size:30px;color:#ffd84d;font-weight:800;text-transform:uppercase;letter-spacing:2px}.rmvp b{font-size:50px}.rmvp em{font-size:34px;color:#ffb3a0;font-style:normal}
+.rew.rewc{gap:20px}
+.rlv{width:820px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 30px;background:#1f2636;border-radius:28px}
+.rlv .xpbar{width:100%}
+.rtags{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:820px}
+.rtag{display:flex;align-items:center;justify-content:center;gap:12px;height:110px;border-radius:26px;border:3px solid #fff3;font-weight:900}
+.rtag b{font-size:58px}.rtag small{font-size:30px;font-weight:700;opacity:.85}.rtag .cry{width:60px;height:60px}
+.rtag.xp{background:#13623a;color:#c9ffd9}.rtag.gd{background:#8a5a00;color:#ffe9a8}
+.rchips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;width:820px}.rchips span{font-size:26px;background:#262d3d;border-radius:20px;padding:6px 16px;color:#cfd6e4}
+.rofs{display:flex;align-items:center;gap:20px;width:820px;box-sizing:border-box;padding:16px 26px;border-radius:26px;background:linear-gradient(90deg,#5a2100,#2a1408);border:3px solid #ff8a00;text-align:left}
+.rofs.dim{background:#1f2636;border-color:#3a4359}.rofs .fire{font-size:70px}.rofs b{font-size:38px;display:block}.rofs small{font-size:28px;color:#ffd6a8}
+.rmis{width:820px;height:90px;border-radius:26px;border:3px solid #2ee66b;background:#0f3a22;color:#c9ffd9;font-family:inherit;font-size:34px;font-weight:800;cursor:pointer}
 .crytot{display:flex;align-items:center;gap:10px}.crytot small{font-size:30px;color:#bbb;font-weight:600}
 .mscr .pbody{padding-top:70px}
 .mtitle{font-size:72px;font-weight:900;margin-bottom:36px}
@@ -965,7 +1002,7 @@ const SCENARIOS=['Cenários/Cenário - Batalha contra os saiyajins.jpg','Cenári
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261129-185840';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261129-192747';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1037,6 +1074,7 @@ function detach(pl, inst){
 }
 const ownPl=(inst,pl)=> inst.own!=null ? P(inst.own) : pl;
 function toVoid(pl, inst){
+  if(G && pl===P(1) && pl.chars.includes(inst)) stat('destroy',1);   // Personagem do oponente saiu do campo para o vazio
   detach(pl, inst);
   if(inst.equips.length){ inst.equips.forEach(k=>{ k.equipTo=null; detach(pl,k); ownPl(k,pl).void.push(k); }); inst.equips=[]; }
   if(inst.equipTo){ const g=inst.equipTo; g.equips=g.equips.filter(k=>k!==inst); inst.equipTo=null; }
@@ -1074,7 +1112,7 @@ const A = {
     if(slot==null||pl.chars[slot]) slot=freeIdx(pl.chars);
     if(G.drop!==c.uid && pl.hand.includes(c)) await playFromHand(p,c,slotRect(p,slot));   // oponente / efeito: a carta voa até o campo
     detach(pl,c); pl.chars[(slot!=null&&!pl.chars[slot])?slot:freeIdx(pl.chars)]=c; log(`${p?'Oponente invoca':'Você invoca'} ${c.def.name}.`); render();
-    await fanClub(p,c);
+    await fanClub(p,c); if(p===0) stat('summon',1);
     if(c.id===58 || c.id===59){   // Smiley - Wrecking Ball (destrói) / Taylor Shift - Shake It Off (volta para a mão): Personagem da coluna da frente
       const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
       if(t){
@@ -1180,7 +1218,7 @@ const A = {
   async support(p, c, slot){ const pl=P(p); const si=(slot!=null&&!pl.powers[slot])?slot:freeIdx(pl.powers); if(G.drop!==c.uid) await playFromHand(p,c,{x:POS[p].powers[si][0],y:POS[p].powers[si][1],w:PW,h:PH}); detach(pl,c); pl.powers[si]=c; log(`${p?'Oponente coloca':'Você coloca'} ${c.def.name} em campo.`); render(); },
   async bulma(p, c){ const pl=P(p); c.used=true; const r=pl.deck.find(x=>x.id===13); await toHand(p,r); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} a Bulma e busca o Radar do dragão.`); },
   async tool(p, c, goku){ const pl=P(p); if(pl.hand.includes(c) && G.drop!==c.uid){ const gi=pl.chars.indexOf(goku); if(gi>=0) await playFromHand(p,c,slotRect(p,gi)); } detach(pl,c); c.equipTo=goku; goku.equips.push(c); log(`${p?'Oponente equipa':'Você equipa'} ${c.def.name} em ${goku.def.name.split(' - ')[0]} (${c.id===66?'+300 ATQ em todas as "Blondie Pop"':'+400 ATQ'}).`); render(); },
-  async dmgFx(p, c, n, name){ c.used=true; await activateFx(p,c,true); log(`${name} ${p?'Você recebe':'O oponente recebe'} ${n} de dano.`); await damage(1-p, n); },
+  async dmgFx(p, c, n, name){ c.used=true; credit(p,c,n); await activateFx(p,c,true); log(`${name} ${p?'Você recebe':'O oponente recebe'} ${n} de dano.`); await damage(1-p, n); },
   async cacique(p, c, t){ const q=1-p; c.used=true; await activateFx(p,c,true); await fieldToHand(q,t); log(`Ordem do Cacique! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); render(); },
   async herp(p, c, r){ const pl=P(p); toVoid(pl,c); render(); await toHand(p,r); shuffle(pl.deck); log(`Sapo, Perereca e Rã: ${p?'oponente busca':'você busca'} ${p?'uma carta':r.def.name}.`); },
   async material(p, c, mic){ const pl=P(p); c.used=true; await activateFx(p,c,true); await toHand(p,mic); shuffle(pl.deck); log(`Material Girl! ${p?'Oponente busca':'Você busca'} Mic Blondie Pop.`); },
@@ -1246,10 +1284,10 @@ async function doAttack(p, att, tgt){
   if(tgt && d!==atkOf(q,tgt)) await tweenChip(tgt.uid, atkOf(q,tgt), d);
   await clash(att, tgt, p);
   if(tgt && tgt.id===53 && on(tgt)){ log(`Pele dura! ${p?'O oponente recebe':'Você recebe'} 300 de dano.`); toast('Pele dura: 300 de dano'); await damage(p,300); if(G.over) return; }   // Rã Imundo
-  if(!tgt){ await damage(q, a); G.atkUid=null; render(); return; }
+  if(!tgt){ credit(p,att,a); await damage(q, a); G.atkUid=null; render(); return; }
   if(a>d){
     const sv=survive(tgt); if(!sv){ await vanish(tgt.uid,q); toVoid(P(q),tgt); } render();
-    await damage(q, a-d);
+    credit(p,att,a-d); await damage(q, a-d);
     if(G.over) return;
     if(!sv) await afterBattle(p,att,q,tgt,false,true);
   } else if(a===d){
@@ -1262,7 +1300,7 @@ async function doAttack(p, att, tgt){
     else if(!sa) await afterBattle(q,tgt,p,att,false,false);
   } else {
     const sv=survive(att); if(!sv){ await vanish(att.uid,p); toVoid(P(p),att); } render();
-    await damage(p, d-a);
+    credit(q,tgt,d-a); await damage(p, d-a);
     if(G.over) return;
     if(!sv) await afterBattle(q,tgt,p,att,false,false);
   }
@@ -1317,8 +1355,10 @@ async function chaosFx(owner, chaos, killerOwner, killer){
   if(t && freeIdx(pl.chars)>=0){ await deckToField(owner,t,freeIdx(pl.chars)); shuffle(pl.deck); log(`${owner?'Oponente invoca':'Você invoca'} Tenshinhan do baralho!`); }
   render(); await sleep(700);
 }
+function stat(k, n){ if(!G) return; const s=G.st=G.st||{summon:0,destroy:0,damage:0}; s[k]=(s[k]|0)+(n|0); }   // números da partida para as missões
+function credit(p, c, n){ if(!G||!c||!(n>0)) return; const m=G.dmgBy=G.dmgBy||{}; const k=c.uid; m[k]=m[k]||{id:c.id,p,n:0}; m[k].n+=n; m[k].p=p; }   // soma o dano causado por cada carta (carta destaque)
 async function damage(who, n){
-  const pl=P(who);
+  const pl=P(who); if(who===1 && n>0) stat('damage', n);
   if(n>0) await lifeFx(who, -n, ()=>{ pl.life=Math.max(0,pl.life-n); });
   else pl.life=Math.max(0,pl.life-n);
   render(); checkWin();
@@ -1407,7 +1447,7 @@ async function deckToField(p, inst, i){          // sai do baralho do dono (vira
   detach(pl,inst); render();
   if(!window.__NOFX) await slideCard(pileRect(p,'deck'), slotRect(p,i), mini(inst), 600, 0, backOf(p));
   pl.chars[i]=inst; G.settle=inst.uid; render();
-  await fanClub(p,inst);
+  await fanClub(p,inst); if(p===0) stat('summon',1);
 }
 async function fanClub(p,c){                       // Fã-Clube Blondie Pop: +500 de vida quando um Personagem "Blondie Pop" é invocado
   if(!isBP(c)) return; const n=P(p).powers.filter(x=>x&&x.id===64).length; if(!n) return;
@@ -2409,8 +2449,10 @@ function endGame(winner, gaveUp){
     box.appendChild(el('div','big',`<span style="font-size:130px;font-weight:900;color:${won?'#2ee66b':'#e60012'}">${won?'VITÓRIA!':'DERROTA'}</span>`));
     if(gaveUp) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">Você desistiu da partida.</span>`));
     if(oppLeft) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">${esc(oppName)} ${oppLeft==='desistiu'?'desistiu':'saiu da partida'}.</span>`));
+    const mv=mvpOf(); if(mv && DEFS[mv.id]){ const c=el('div','rmvp'); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[mv.id].mini}")`; im.onclick=()=>bigCardView(DEFS[mv.id]); c.appendChild(im);
+      c.appendChild(el('div','tx',`<small>Carta destaque</small><b>${esc(DEFS[mv.id].name.split(' - ')[0])}</b><em>causou ${mv.n.toLocaleString('pt-BR')} de dano</em>`)); box.appendChild(c); }
     const rw=el('div','rew'); rw.appendChild(el('div','note','Calculando XP...')); box.appendChild(rw);
-    const row=el('div','row'); const ev0=EVT; const again=btn('Jogar de novo','breathe',()=>{ leaveMatch(); if(net) rankedFlow(); else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); row.appendChild(again); row.appendChild(btn('Modos de batalha','sec',quitToModes)); box.appendChild(row);
+    const row=el('div','row'); const ev0=EVT; const again=btn(net?'Jogar de novo':'Revanche','breathe',()=>{ leaveMatch(); if(net) rankedFlow(); else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); box.appendChild(row);
     showModal(box);
     const rr=await reward; if(net){ if(rr.ok){ showReward(rw, rr); rankBox(rw, rr); } else { rw.innerHTML=''; rw.appendChild(el('div','note','Resultado registrado.')); } netClose(); } else { showReward(rw, rr); if(ev0) eventResult(rw, ev0, won && !gaveUp && rr.ok && !rr.guest); }
   },gaveUp?150:900);
@@ -2446,7 +2488,7 @@ const myStreak=()=>{ if(ACC.user&&ACC.profile) return ACC.profile.win_streak|0; 
 async function matchReward(won, life, gaveUp){
   const prevStreak=myStreak();
   if(SB && ACC.user){
-    try{ const {data,error}=await SB.rpc('finish_match',{p_won:won, p_life:life, p_mode:'pve', p_forfeit:!!gaveUp, p_turns:G?G.turnNo|0:0, p_played:G?G.played|0:0}); if(error) throw error;
+    try{ const {data,error}=await SB.rpc('finish_match',{p_won:won, p_life:life, p_mode:'pve', p_forfeit:!!gaveUp, p_turns:G?G.turnNo|0:0, p_played:G?G.played|0:0, p_stats:{...(G&&G.st||{}), event:EVT?(EVT.modo||'pve'):null}}); if(error) throw error;
       if(data && data.ok){ if(ACC.profile){ ACC.profile.xp=data.xp_after; ACC.profile.win_streak=data.streak|0; if(data.gold_after!=null) ACC.profile.gold=data.gold_after; if(data.crystals_after!=null) ACC.profile.crystals=data.crystals_after; ACC.profile.games=(ACC.profile.games|0)+1; ACC.profile[won?'wins':'losses']=(ACC.profile[won?'wins':'losses']|0)+1; } return {...data, saved:true, prevStreak}; }
       return {ok:false, reason:data&&data.reason};
     }catch(e){ return {ok:false, reason:'erro'}; }
@@ -2462,31 +2504,42 @@ async function matchReward(won, life, gaveUp){
   const pct=streakPct(gs), t0=(base+bonus)*MULT, g0=won?12:4, sxp=Math.round(t0*pct/100), sg=Math.round(g0*pct/100);
   return {ok:true, guest:true, base, bonus, tags, mult:MULT, total:t0+sxp, gold:g0+sg, streak:gs, streak_pct:pct, streak_xp:sxp, streak_gold:sg, prevStreak};
 }
-function showReward(rw, r){
-  rw.replaceChildren();
+function showReward(rw, r){                         // fim de partida (modelo C): nível subindo, etiquetas de XP e Ouro, ofensiva e missões
+  rw.replaceChildren(); rw.classList.add('rewc');
   if(!r.ok){ rw.appendChild(el('div','note', r.reason==='rapida_demais'?'Partida muito curta: ela não valeu XP nem Ouro.':r.reason==='sem_partida'?'Não foi possível registrar esta partida.':'Sem conexão: o XP desta partida não foi salvo.')); return; }
-  if(r.forfeit){ rw.appendChild(el('div','ln',`<span>Desistência</span><b>+0 XP</b>`)); rw.appendChild(el('div','note','Quem desiste não ganha XP nem Ouro.'));
-    if(r.lost_streak>=2) saveStreakBox(rw,r); else if(r.prevStreak>=2) rw.appendChild(el('div','note','Sua sequência de vitórias acabou.')); if(!r.guest) setTimeout(loadMissions,300); return; }
-  rw.appendChild(el('div','ln',`<span>${r.base===100?'Vitória':'Derrota'}</span><b>+${r.base} XP</b>`));
-  (r.tags||[]).forEach(t=>{ const m=t.match(/^(.*) \+(\d+)$/); rw.appendChild(el('div','ln',`<span>${m?m[1]:t}</span><b>+${m?m[2]:''} XP</b>`)); });
-  if(r.mult>1) rw.appendChild(el('div','ln',`<span>Multiplicador</span><b>×${r.mult}</b>`));
-  if(r.streak_pct>0) rw.appendChild(el('div','ln streakln',`<span><i class="fire">🔥<em>${r.streak}</em></i> Vitórias seguidas +${r.streak_pct}%</span><b>+${r.streak_xp} XP${r.streak_gold?` · +${r.streak_gold} ${GOLD_SVG}`:''}</b>`));
+  if(r.forfeit){ rw.appendChild(el('div','note','Quem desiste não ganha XP nem Ouro.'));
+    if(r.lost_streak>=2) saveStreakBox(rw,r); else if(r.prevStreak>=2) rw.appendChild(el('div','note','Sua sequência de vitórias acabou.')); if(!r.guest) setTimeout(()=>misLine(rw),300); return; }
+  const lv=el('div','rlv'); rw.appendChild(lv);                                   // retângulo largo: o nível subindo
+  const tags=el('div','rtags'); rw.appendChild(tags);
+  tags.appendChild(el('div','rtag xp',`<b>+${r.total.toLocaleString('pt-BR')}</b><small>XP</small>`));
+  const gt=el('div','rtag gd',`${GOLD_SVG}<b>+${(r.gold|0).toLocaleString('pt-BR')}</b><small>Ouro</small>`); tags.appendChild(gt);
+  if(r.gold && !r.guest) setTimeout(()=>{ if(!gt.isConnected) return; const q=stageRectS(gt); flyCoins({x:q.x+q.w/2,y:q.y+q.h/2},r.gold,'gold'); },900);
+  const chips=[`${r.base===100?'Vitória':'Derrota'} +${r.base}`, ...(r.tags||[])]; if(r.mult>1) chips.push(`Multiplicador ×${r.mult}`);
+  rw.appendChild(el('div','rchips',chips.map(t=>`<span>${esc(t)}</span>`).join('')));
+  if(r.streak_pct>0) rw.appendChild(el('div','rofs',`<i class="fire">🔥<em>${r.streak}</em></i><div><b>${r.streak} vitórias seguidas</b><small>Bônus de +${r.streak_pct}% de XP e Ouro: +${r.streak_xp} XP${r.streak_gold?` · +${r.streak_gold} de Ouro`:''}</small></div>`));
   else if(r.lost_streak>=2) saveStreakBox(rw,r);
   else if(r.base===25 && r.streak===0 && r.prevStreak>=2) rw.appendChild(el('div','note','Sua sequência de vitórias acabou.'));
-  rw.appendChild(el('div','tot',`+${r.total.toLocaleString('pt-BR')} XP`));
-  if(r.gold){ const ct=el('div','tot crytot',`+${GOLD_SVG}<b>${r.gold}</b> <small>Ouro</small>`); rw.appendChild(ct); if(!r.guest) setTimeout(()=>{ if(!ct.isConnected) return; const q=stageRectS(ct); flyCoins({x:q.x+q.w/2,y:q.y+q.h/2},r.gold,'gold'); },700); }
-  if(!r.guest) setTimeout(loadMissions,300);
-  if(r.guest){ rw.appendChild(el('div','note','Crie uma conta para salvar seu progresso.')); if(SB) rw.appendChild(btn('Criar conta','',()=>{ quitToModes(); setTimeout(()=>authModal('signup'),300); })); return; }
+  else if(r.base===100 && r.streak===1) rw.appendChild(el('div','rofs dim','<i class="fire">🔥<em>1</em></i><div><b>Ofensiva começou</b><small>Vença a próxima para ganhar +5% de XP e Ouro</small></div>'));
+  if(r.guest){ lv.appendChild(el('div','note','Crie uma conta para salvar seu progresso.')); if(SB) lv.appendChild(btn('Criar conta','',()=>{ quitToModes(); setTimeout(()=>authModal('signup'),300); })); return; }
+  setTimeout(()=>misLine(rw),300);
   const a=levelInfo(r.xp_before), b=levelInfo(r.xp_after);
-  const tag=el('span','lvl','Nível '+a.lvl); rw.appendChild(tag);
-  const bar=el('div','xpbar'), fill=el('i'), lbl=el('span'); bar.appendChild(fill); bar.appendChild(lbl); rw.appendChild(bar);
+  const tag=el('span','lvl','Nível '+a.lvl); lv.appendChild(tag);
+  const bar=el('div','xpbar'), fill=el('i'), lbl=el('span'); bar.appendChild(fill); bar.appendChild(lbl); lv.appendChild(bar);
   const setBar=(into,need,anim)=>{ fill.style.transition=anim?'width .9s ease-out':'none'; fill.style.width=(need?100*into/need:100)+'%'; lbl.textContent=need?`${into.toLocaleString('pt-BR')} / ${need.toLocaleString('pt-BR')} XP`:'Nível máximo'; };
   setBar(a.into,a.need,false);
   (async()=>{ await sleep(250);
     for(let L=a.lvl; L<b.lvl; L++){ setBar(xpNeed(L),xpNeed(L),true); await sleep(1000); tag.textContent='Nível '+(L+1); setBar(0,xpNeed(L+1),false); await sleep(60); }   // enche, zera e a sobra começa o próximo
     setBar(b.into,b.need,true);
-    if(b.lvl>a.lvl) rw.appendChild(el('div','up',`Subiu de nível! ${b.lvl>a.lvl+1?`(+${b.lvl-a.lvl}) `:''}Nível ${b.lvl}`));
+    if(b.lvl>a.lvl) lv.appendChild(el('div','up',`Subiu de nível! ${b.lvl>a.lvl+1?`(+${b.lvl-a.lvl}) `:''}Nível ${b.lvl}`));
   })();
+}
+async function misLine(rw){                         // missões completas esperando resgate
+  await loadMissions(); if(!rw.isConnected) return;
+  const n=chestsReady(); if(!n) return;
+  const x=el('button','rmis',`🎁 ${n} ${n>1?'baús de missão prontos':'baú de missão pronto'} · resgatar`); x.onclick=()=>{ leaveMatch(); try{ history.replaceState({s:'mis'},''); }catch(e){} missionsScreen(); }; rw.appendChild(x);
+}
+function mvpOf(){                                   // carta destaque: a sua que mais causou dano na partida
+  const m=G&&G.dmgBy||{}; let best=null; for(const k in m){ const v=m[k]; if(v.p===0 && (!best||v.n>best.n)) best=v; } return best;
 }
 
 async function beginMatch(first){
@@ -2983,14 +3036,13 @@ function accChip(){
     c.appendChild(el('div','',`<b>${ACC.user?'Complete seu perfil':'Entrar'}</b>${ACC.user?'':'<small>Crie uma conta para salvar seu progresso</small>'}`)); c.onclick=()=>ACC.user?profileEdit(true):authModal('login'); }
   home.appendChild(c);
   if(!home.querySelector('.gear')){ const gb=el('button','gear','⚙️'); gb.setAttribute('aria-label','Configurações'); gb.onclick=settingsModal; home.appendChild(gb); }
-  if(!home.querySelector('.tbn.gift')){ const b=el('button','tbn gift','🎁'); b.setAttribute('aria-label','Presentes'); b.onclick=giftsScreen; home.appendChild(b); }
   if(!home.querySelector('.tbn.mail')){ const b=el('button','tbn mail','✉️'); b.setAttribute('aria-label','Notícias'); b.onclick=newsScreen; home.appendChild(b); }
-  home.querySelector('.tbn.gift').classList.toggle('dot', !!ACC.user && GIFTS.some(g=>!g.claimed));
+  home.querySelectorAll('.hgf').forEach(b=>b.classList.toggle('dot', !!ACC.user && GIFTS.some(g=>!g.claimed)));
   home.querySelector('.tbn.mail').classList.toggle('dot', NEWS.length>0 && NEWS[0].id>newsSeen());
   home.querySelectorAll('.crybox,.coins').forEach(x=>x.remove());
   if(ACC.user && ACC.profile && ACC.profile.nickname){ const row=el('div','coins'); const gb=el('div','crybox goldbox',golds(ACC.profile.gold)); gb.title='Ouro'; row.appendChild(gb); home.appendChild(row);
     const cc=el('div','crybox cry2',crys(ACC.profile.crystals)); cc.title='Cristais AMV'; row.appendChild(cc); }
-  document.querySelectorAll('.tab.t-mis').forEach(t=>t.classList.toggle('dot', MIS.some(m=>m.progress>=m.goal && !m.claimed)));
+  document.querySelectorAll('.tab.t-mis').forEach(t=>t.classList.toggle('dot', misDot()));
   let fs=home.querySelector('.streak'); if(fs) fs.remove();
   const sk=myStreak(); if(sk>=2){ fs=el('div','streak',`<span>🔥</span><b>${sk}</b>`); fs.title=`${sk} vitórias seguidas: +${streakPct(sk)}% de XP e ouro`; fs.onclick=()=>toast(`🔥 ${sk} vitórias seguidas: +${streakPct(sk)}% de XP e Ouro`); home.appendChild(fs); const ch=home.querySelector('.acc'); if(ch){ fs.style.left=(ch.offsetLeft+ch.offsetWidth+14)+'px'; fs.style.top=(ch.offsetTop+ch.offsetHeight/2)+'px'; fs.style.transform='translateY(-50%)'; } }
   let fv=home.querySelector('.hfav'); if(fv) fv.remove();
@@ -3120,7 +3172,10 @@ function nameEdit(){
 }
 /* ---- missões (estrutura; o conteúdo será definido) ---- */
 let MIS=[];                                                     // missões com o progresso do jogador
-const missionsPending=()=>!!(ACC.user && MIS.some(m=>m.kind==='daily' && !m.claimed));
+let TRAIL={};                                                   // trilha de pontos: {daily:{points,chests:[{pts,gold,xp,claimed}]}, weekly:{...}}
+const chestsReady=()=>['daily','weekly'].reduce((t,k)=>{ const T=TRAIL[k]; return t+(T?T.chests.filter(c=>!c.claimed&&T.points>=c.pts).length:0); },0);
+const misDot=()=>chestsReady()>0 || MIS.some(m=>m.kind==='event' && m.progress>=m.goal && !m.claimed);
+const missionsPending=()=>!!(ACC.user && MIS.some(m=>m.kind==='daily' && m.progress<m.goal));
 /* ---- Coleção: cartas que o jogador possui (convidado = baralho padrão) ---- */
 let COLL=null;
 const owned=id=> (ACC.user && COLL) ? (COLL[id]|0) : (DEFAULT_DECK[id]|0);
@@ -3153,7 +3208,7 @@ async function checkStarter(){                       // conta nova escolhe 1 dos
   box.appendChild(ok); showModal(box);
 }
 const PRICE={gold:[0,200,1000,2000,4000,10000], normal:[0,400,2000,4000,8000,20000], crynormal:[0,1,2,5,10,20], dust:[0,40,200,400,800,2000]};   // promoção só com ouro
-async function loadMissions(){ if(!SB) return; try{ const {data}=await SB.rpc('get_missions'); MIS=Array.isArray(data)?data:[]; }catch(e){} accChip(); }
+async function loadMissions(){ if(!SB) return; try{ const [a,b]=await Promise.all([SB.rpc('get_missions'),SB.rpc('get_trail')]); MIS=Array.isArray(a.data)?a.data:[]; TRAIL=(b&&b.data&&typeof b.data==='object')?b.data:{}; }catch(e){} accChip(); }
 let LOGIN_TOUCHED=false;
 async function touchLogin(){ if(!SB||!ACC.user||LOGIN_TOUCHED) return; LOGIN_TOUCHED=true; try{ await SB.rpc('touch_login'); }catch(e){} loadMissions(); }
 function resetIn(kind){                                          // tempo até renovar (horário de Brasília, UTC-3)
@@ -3178,6 +3233,12 @@ async function missionsScreen(tab){
   await loadMissions(); if(CUR_TAB!=='mis' || !ov.isConnected) return;
   const L=MIS.filter(m=>m.kind===tab);
   if(!L.length){ list.appendChild(el('div','mempty',tab==='event'?'Nenhum evento no momento. Fique de olho!':'Nenhuma missão.')); return; }
+  if(tab!=='event'){ trailView(list, tab, ()=>missionsScreen(tab));                                    // trilha de pontos com baús
+    L.forEach(m=>{ const done=m.progress>=m.goal, row=el('div','mrow'+(done?' done':''));
+      const info=el('div','minfo'); info.appendChild(el('div','mname',m.title));
+      const bar=el('div','mbar'); const f=el('i'); f.style.width=Math.min(100,100*m.progress/m.goal)+'%'; bar.appendChild(f); bar.appendChild(el('span','',`${m.progress.toLocaleString('pt-BR')}/${m.goal.toLocaleString('pt-BR')}`)); info.appendChild(bar);
+      row.appendChild(info); row.appendChild(el('div','mpts'+(done?' ok':''),done?`✓ +${m.points|0}`:`+${m.points|0}`)); list.appendChild(row); });
+    return; }
   L.forEach(m=>{
     const done=m.progress>=m.goal, row=el('div','mrow'+(m.claimed?' claimed':done?' done':''));
     const info=el('div','minfo'); info.appendChild(el('div','mname',m.title));
@@ -3194,6 +3255,21 @@ async function missionsScreen(tab){
     else act=el('div','mstat',done?'Completa':'Em andamento');
     row.appendChild(act); list.appendChild(row);
   });
+}
+function trailView(host, kind, redraw){
+  const T=TRAIL[kind]||{points:0,chests:[]}, max=Math.max(1,...T.chests.map(c=>c.pts)), pts=Math.min(T.points|0,max);
+  const w=el('div','trail'); w.appendChild(el('div','trh',`<b>${kind==='daily'?'Pontos de hoje':'Pontos da semana'}</b><span>${pts}/${max}</span>`));
+  const tr=el('div','trk'); const fill=el('i'); fill.style.width=(100*pts/max)+'%'; tr.appendChild(fill); w.appendChild(tr);
+  const nodes=el('div','trn');
+  T.chests.forEach(c=>{ const ready=!c.claimed && T.points>=c.pts, n=el('button','trc'+(c.claimed?' got':ready?' ready':''),`<span>${c.claimed?'✓':c.pts===max?'👑':'🎁'}</span><b>${c.pts}</b><small>${golds(c.gold)}${c.xp?`<em>+${c.xp} XP</em>`:''}</small>`);
+    n.style.left=(100*c.pts/max)+'%';
+    n.onclick=async()=>{ sfx('click'); if(c.claimed){ toast('Baú já resgatado.'); return; } if(!ready){ toast(`Faltam ${c.pts-T.points} pontos para este baú.`); return; }
+      if(!ACC.user){ authModal('signup'); return; } n.disabled=true;
+      const {data,error}=await SB.rpc('claim_chest',{p_kind:kind,p_pts:c.pts});
+      if(error||!data||!data.ok){ toast('Não foi possível resgatar agora.'); n.disabled=false; return; }
+      gotReward(data, n, ()=>{ loadMissions().then(redraw); }); };
+    nodes.appendChild(n); });
+  w.appendChild(nodes); host.appendChild(w);
 }
 function settingsModal(){
   const box=el('div','mbox'); const f=el('div','form cfg'); box.appendChild(f); f.appendChild(el('h2','','Configurações'));
@@ -3293,13 +3369,22 @@ if(SB){
 function titleScreen(){
   closeModal();
   const s=el('div','scr home');
-  s.appendChild(el('div','spin')); const ui=el('img','ui'); ui.src=vq('Menus/Menu - Tela inicial - Interface.png'); ui.alt=''; s.appendChild(ui);
+  s.appendChild(el('div','spin')); const ui=el('img','ui hlogo'); ui.src=vq('Logo/AMV - Logotipo 2 - web.png'); ui.alt='AMV'; s.appendChild(ui);
   const ids=shuffle(Object.keys(DEFS).map(Number)).slice(0,3);         // três cartas aleatórias, mesmas posições
   const fan=el('div','fan');
   [[60,40,-12],[350,10,0],[640,40,12]].forEach(([x,y,r],k)=>{ const d=el('div'); d.style.cssText=`left:${x}px;top:${y}px;transform:rotate(${r}deg);background-image:url("${DEFS[ids[k]].mini}")`; d.onclick=()=>{ sfx('click'); bigCardView(DEFS[ids[k]]); }; fan.appendChild(d); });
   s.appendChild(fan);
-  const shop=el('button','shopc breathe','<span>🛍️</span><b>Loja</b><small>Cartas com desconto</small>'); shop.setAttribute('aria-label','Loja');
-  shop.onclick=()=>{ sfx('click'); shopScreen('cards','daily'); }; s.appendChild(shop);   // a Loja sempre abre nas Cartas do dia
+  const play=el('button','hplay breathe',`<b>JOGAR</b><small>Contra a máquina · ${esc((decksAll().find(d=>d.id===deckOnId())||{}).nome||'Baralho')}</small>`);   // botão principal: partida rápida com o baralho em uso
+  play.onclick=()=>{ sfx('click'); startFlow(null); }; s.appendChild(play);
+  const row=el('div','hrow');
+  const ev=el('button','hev','<span class="hk pve">Evento PvE</span><b>Carregando eventos...</b><small></small>'); ev.onclick=()=>{ sfx('click'); const e=ev._e; if(e) eventOpen(e); else goTab('modes'); }; row.appendChild(ev);
+  const pk=el('button','hpk','<span>📦</span><b>Pack do dia</b><small>novo a cada 12h</small>'); pk.onclick=()=>{ sfx('click'); shopScreen('cards','daily'); }; row.appendChild(pk);
+  const gf=el('button','hgf tbn-gift','<span>🎁</span><b>Presentes</b>'); gf.onclick=()=>{ sfx('click'); giftsScreen(); }; row.appendChild(gf);
+  s.appendChild(row);
+  loadEvents().then(()=>{ if(!s.isConnected) return; const e=EVTS.filter(x=>x.modo==='pve').sort((a,b)=>(b.ativo?1:0)-(a.ativo?1:0))[0]; ev._e=e||null;   // evento PvE em destaque: nome e quando termina
+    if(!e){ ev.querySelector('b').textContent='Nenhum evento agora'; ev.querySelector('small').textContent='Ver modos de batalha'; return; }
+    const w=evWindow(e), end=w.on?w.end:w.start; ev.querySelector('b').textContent=e.nome||'Evento';
+    ev.querySelector('small').textContent=end?`${w.on?'Termina':'Começa'} ${new Date(end).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''; });
   CUR_TAB='home'; DECK_LEAVE=null; tabBar(s,'home');
   s.classList.add('enter'); setTimeout(()=>s.classList.remove('enter'),1100);
   setScreen(s); accChip(); guardHome(); loadNews(); loadGifts();
@@ -3738,11 +3823,11 @@ function sortSheet(v, done){
 
 // ===== Barra inferior: Início · Baralhos · Modos de batalha =====
 let CUR_TAB='home', DECK_LEAVE=null;
-const TABS=[['home','🏠','Início'],['mis','📋','Missões'],['deck','🃏','Baralhos'],['modes','⚔️','Modos de batalha']];
+const TABS=[['home','🏠','Início'],['mis','📋','Missões'],['shop','🛍️','Loja'],['deck','🃏','Baralhos'],['modes','⚔️','Modos de batalha']];
 function tabBar(scr,on){
   const b=el('nav','tabbar');
   TABS.forEach(([k,ic,n])=>{ const t=el('button','tab t-'+k+(k===on?' on':''),`<span>${ic}</span><small>${n}</small>`); t.onclick=()=>goTab(k); b.appendChild(t); });
-  b.querySelector('.t-mis').classList.toggle('dot', MIS.some(m=>m.progress>=m.goal && !m.claimed));
+  b.querySelector('.t-mis').classList.toggle('dot', misDot());
   scr.appendChild(b);
 }
 function exchangeModal(){                           // trocar Cristais AMV por Ouro (1 = 200)
@@ -3769,6 +3854,7 @@ function goTab(k){
   if(CUR_TAB==='deck' && DECK_LEAVE && !DECK_LEAVE()) return;
   sfx('click');
   if(k==='home'){ goHome(); return; }
+  if(k==='shop'){ shopScreen('cards','daily'); return; }   // a Loja abre por cima, sempre nas Cartas do dia
   if(CUR_TAB!=='home'){ try{ history.replaceState({s:k},''); }catch(e){} }
   if(k==='deck') deckScreen(); else if(k==='mis') missionsScreen(); else modesScreen();
 }
