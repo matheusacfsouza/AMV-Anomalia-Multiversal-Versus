@@ -566,6 +566,8 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .trc span{width:84px;height:84px;border-radius:22px;background:#2a3142;border:4px solid #3a4359;display:flex;align-items:center;justify-content:center;font-size:48px}
 .trc b{font-size:28px}.trc small{font-size:20px;color:#ffe9a8;display:flex;flex-direction:column;align-items:center}.trc small .cry{width:24px;height:24px}.trc em{font-style:normal;color:#9fe8b6}
 .trc.ready span{background:#a16a00;border-color:#ffd84d;animation:breathe 1.4s ease-in-out infinite}.trc.got span{background:#13623a;border-color:#2ee66b}
+.mtab{position:relative}.mtab.dot::after,.mrow.dot::after,.trc.dot::after{content:'';position:absolute;width:30px;height:30px;border-radius:50%;background:#e60012;border:4px solid #fff;box-shadow:0 2px 6px #000a}
+.mtab.dot::after{right:-4px;top:-6px}.mrow{position:relative}.mrow.dot::after{right:-10px;top:-10px}.trc.dot::after{right:8px;top:-8px}
 .mpts{font-size:40px;font-weight:900;color:#ffd84d;min-width:120px;text-align:right}.mpts.ok{color:#2ee66b}
 .rmvp{display:flex;align-items:center;gap:30px;width:900px;box-sizing:border-box;padding:24px 34px;margin:6px 0 14px;background:#141824f2;border:3px solid #ffd84d;border-radius:36px}
 .rmvp .im{width:190px;aspect-ratio:5/7;border-radius:14px;background-size:100% 100%;box-shadow:0 10px 24px #000;cursor:pointer;flex:none}
@@ -858,8 +860,8 @@ const isHerp=c=>/Sapo|Perereca|Rã/.test(c.def.name);                 // cartas 
 const fieldOn=()=>(G&&(P(0).field||P(1).field))||null;
 const isBP=c=>!!c&&/Blondie Pop/.test(c.def.name);                    // cartas "Blondie Pop"
 const on=c=>!!c&&!c.neg;                                                // Hipnose Vocal: habilidades canceladas até o fim do turno
-const micN=()=>[0,1].flatMap(x=>chars(x)).reduce((t,c)=>t+c.equips.filter(k=>k.id===66).length,0);   // Mic Blondie Pop em campo
-const bpOnField=p=>[...chars(p),...P(p).powers.filter(Boolean),...(P(p).field?[P(p).field]:[]),...chars(p).flatMap(c=>c.equips)].some(isBP);
+const micN=p=>chars(p).reduce((t,c)=>t+c.equips.filter(k=>k.id===66).length,0);   // Mic Blondie Pop: só os Mics do seu lado do campo
+const bpOnField=p=>chars(p).some(isBP);                                            // Debbie Bee - Call Me: um PERSONAGEM "Blondie Pop" seu em campo
 const survive=c=>{ if(c && c.id===55 && on(c) && !c.lav){ c.lav=true; log('Like a Virgin! Mara Donna não é destruída (1x por partida).'); toast('Like a Virgin: Mara Donna resiste!'); return true; } return false; };
 const DS={31:200,32:300,33:500,36:100};                         // Duplo Sentido (valor fixo)
 const DS_MASTER=new Set([34,35]);                               // Mestre do Duplo Sentido (metade do ATQ do alvo)
@@ -1002,7 +1004,7 @@ const SCENARIOS=['Cenários/Cenário - Batalha contra os saiyajins.jpg','Cenári
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261129-192747';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261129-205746';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1049,7 +1051,7 @@ function atkOf(p, inst){
     if(inst.id===42&&on(inst)) a += 100 * ownPl(inst,P(p)).void.filter(c=>/Tronco/.test(c.def.name)).length;   // Tronco Queimado: +100 por "Tronco" no vazio do dono
   }
   if(inst.id===62&&on(inst)) a += Math.min(900, 300 * ownPl(inst,P(p)).void.filter(isBP).length);   // Caguillera - Lady Marmalade (máx 900)
-  if(isBP(inst)) a += 300 * micN();                                             // Mic Blondie Pop: +300 por Mic em campo
+  if(isBP(inst) && P(p).chars.includes(inst)) a += 300 * micN(p);              // Mic Blondie Pop: +300 por Mic do seu lado
   if(inst.id===48&&on(inst)) a += 200 * ownPl(inst,P(p)).void.filter(isHerp).length;   // Cururu - Vingança dos Herpetos
   const fo=fieldOn(); if(fo && fo.id===47 && inst.def.el==='agua') a += 300;     // Toró: Personagens ÁGUA +300
   a += 400 * inst.equips.filter(k=>k.id!==66).length;                                                 // Kaioken: +400 cada (pode ter vários)
@@ -2655,7 +2657,7 @@ function vsScreen(mv){
 }
 async function rankReward(won, life, gaveUp){
   const id=NET&&NET.id; if(!id||!SB) return {ok:false};
-  for(let i=0;i<3;i++){ try{ const {data}=await SB.rpc('rank_finish',{p_match:id,p_won:won,p_life:life,p_forfeit:!!gaveUp});
+  for(let i=0;i<3;i++){ try{ const {data}=await SB.rpc('rank_finish',{p_match:id,p_won:won,p_life:life,p_forfeit:!!gaveUp,p_stats:{...(G&&G.st||{})}});
       if(data && data.ok){ if(ACC.profile){ ACC.profile.xp=data.xp_after; ACC.profile.gold=data.gold_after; ACC.profile.honor=data.honor_after; ACC.profile.rank_streak=data.rank_streak; }
         if(data.card){ if(!COLL) COLL={}; COLL[data.card]=(COLL[data.card]|0)+1; }
         return {...data, ranked:true, prevStreak:0}; }
@@ -3174,7 +3176,13 @@ function nameEdit(){
 let MIS=[];                                                     // missões com o progresso do jogador
 let TRAIL={};                                                   // trilha de pontos: {daily:{points,chests:[{pts,gold,xp,claimed}]}, weekly:{...}}
 const chestsReady=()=>['daily','weekly'].reduce((t,k)=>{ const T=TRAIL[k]; return t+(T?T.chests.filter(c=>!c.claimed&&T.points>=c.pts).length:0); },0);
-const misDot=()=>chestsReady()>0 || MIS.some(m=>m.kind==='event' && m.progress>=m.goal && !m.claimed);
+const brtDay=()=>new Date(Date.now()-3*36e5).toISOString().slice(0,10);
+const misKey=m=>{ const d=new Date(Date.now()-3*36e5); if(m.kind==='weekly'){ d.setUTCDate(d.getUTCDate()-d.getUTCDay()); } return m.id+':'+(m.kind==='event'?'ev':d.toISOString().slice(0,10)); };
+const misSeen=()=>{ try{ return JSON.parse(localStorage.getItem('amv_mis_seen')||'[]'); }catch(e){ return []; } };
+const misNew=m=>m.kind!=='event' && m.progress>=m.goal && !misSeen().includes(misKey(m));            // missão completa que o jogador ainda não viu
+const markSeen=L=>{ const s=misSeen(); L.forEach(m=>{ const k=misKey(m); if(!s.includes(k)) s.push(k); }); try{ localStorage.setItem('amv_mis_seen',JSON.stringify(s.slice(-300))); }catch(e){} };
+const kindDot=k=>{ const T=TRAIL[k]; return (T&&T.chests.some(c=>!c.claimed&&T.points>=c.pts)) || MIS.some(m=>m.kind===k&&misNew(m)) || (k==='event'&&MIS.some(m=>m.kind==='event'&&m.progress>=m.goal&&!m.claimed)); };
+const misDot=()=>['daily','weekly','event'].some(kindDot);
 const missionsPending=()=>!!(ACC.user && MIS.some(m=>m.kind==='daily' && m.progress<m.goal));
 /* ---- Coleção: cartas que o jogador possui (convidado = baralho padrão) ---- */
 let COLL=null;
@@ -3224,7 +3232,8 @@ async function missionsScreen(tab){
   CUR_TAB='mis'; DECK_LEAVE=null;
   const ov=el('div','scr profscr mscr'); const sc=el('div','pbody'); ov.appendChild(sc);
   sc.appendChild(el('div','mtitle','Lista de Missões'));
-  const tabs=el('div','mtabs'); MIS_TABS.forEach(T=>{ const b=el('div','mtab'+(T.k===tab?' on':''),T.n); b.onclick=()=>missionsScreen(T.k); tabs.appendChild(b); }); sc.appendChild(tabs);
+  const tabs=el('div','mtabs'); MIS_TABS.forEach(T=>{ const b=el('div','mtab'+(T.k===tab?' on':''),T.n); b.dataset.k=T.k; b.onclick=()=>missionsScreen(T.k); tabs.appendChild(b); }); sc.appendChild(tabs);
+  const tabDots=()=>tabs.querySelectorAll('.mtab').forEach(b=>b.classList.toggle('dot',kindDot(b.dataset.k)));   // bolinha vermelha nas abas com algo novo
   if(tab!=='event') sc.appendChild(el('div','mtimer',`🕒 Renova em ${resetIn(tab)}`));
   if(!ACC.user){ const g=el('div','mguest','<b>Crie uma conta e pegue os seus prêmios</b>'); if(SB) g.appendChild(btn('Criar conta','',()=>authModal('signup'))); sc.appendChild(g); }
   const list=el('div','mlist'); sc.appendChild(list);
@@ -3234,10 +3243,12 @@ async function missionsScreen(tab){
   const L=MIS.filter(m=>m.kind===tab);
   if(!L.length){ list.appendChild(el('div','mempty',tab==='event'?'Nenhum evento no momento. Fique de olho!':'Nenhuma missão.')); return; }
   if(tab!=='event'){ trailView(list, tab, ()=>missionsScreen(tab));                                    // trilha de pontos com baús
-    L.forEach(m=>{ const done=m.progress>=m.goal, row=el('div','mrow'+(done?' done':''));
+    tabDots();
+    L.forEach(m=>{ const done=m.progress>=m.goal, row=el('div','mrow'+(done?' done':'')+(misNew(m)?' dot':''));
       const info=el('div','minfo'); info.appendChild(el('div','mname',m.title));
       const bar=el('div','mbar'); const f=el('i'); f.style.width=Math.min(100,100*m.progress/m.goal)+'%'; bar.appendChild(f); bar.appendChild(el('span','',`${m.progress.toLocaleString('pt-BR')}/${m.goal.toLocaleString('pt-BR')}`)); info.appendChild(bar);
       row.appendChild(info); row.appendChild(el('div','mpts'+(done?' ok':''),done?`✓ +${m.points|0}`:`+${m.points|0}`)); list.appendChild(row); });
+    markSeen(L.filter(m=>m.progress>=m.goal)); setTimeout(()=>{ tabDots(); accChip(); },50);   // vistas: a bolinha some na próxima vez
     return; }
   L.forEach(m=>{
     const done=m.progress>=m.goal, row=el('div','mrow'+(m.claimed?' claimed':done?' done':''));
@@ -3261,7 +3272,7 @@ function trailView(host, kind, redraw){
   const w=el('div','trail'); w.appendChild(el('div','trh',`<b>${kind==='daily'?'Pontos de hoje':'Pontos da semana'}</b><span>${pts}/${max}</span>`));
   const tr=el('div','trk'); const fill=el('i'); fill.style.width=(100*pts/max)+'%'; tr.appendChild(fill); w.appendChild(tr);
   const nodes=el('div','trn');
-  T.chests.forEach(c=>{ const ready=!c.claimed && T.points>=c.pts, n=el('button','trc'+(c.claimed?' got':ready?' ready':''),`<span>${c.claimed?'✓':c.pts===max?'👑':'🎁'}</span><b>${c.pts}</b><small>${golds(c.gold)}${c.xp?`<em>+${c.xp} XP</em>`:''}</small>`);
+  T.chests.forEach(c=>{ const ready=!c.claimed && T.points>=c.pts, n=el('button','trc'+(c.claimed?' got':ready?' ready dot':''),`<span>${c.claimed?'✓':c.pts===max?'👑':'🎁'}</span><b>${c.pts}</b><small>${golds(c.gold)}${c.xp?`<em>+${c.xp} XP</em>`:''}</small>`);
     n.style.left=(100*c.pts/max)+'%';
     n.onclick=async()=>{ sfx('click'); if(c.claimed){ toast('Baú já resgatado.'); return; } if(!ready){ toast(`Faltam ${c.pts-T.points} pontos para este baú.`); return; }
       if(!ACC.user){ authModal('signup'); return; } n.disabled=true;
