@@ -453,17 +453,22 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .xch{display:flex;align-items:center;justify-content:center;gap:24px;margin:20px 0}.xch b{font-size:64px;min-width:140px;text-align:center}
 .xch .btn{width:100px;height:100px;padding:0;font-size:56px}
 .xres{font-size:38px;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px}.xres .cry{width:48px;height:48px}
-.scr.home .fan{position:absolute;left:40px;top:500px;margin:0}
-.scr.home .hlogo{left:270px;top:250px;width:540px;height:auto;clip-path:none}
+.scr.home .fan{position:absolute;left:40px;top:600px;margin:0}
+.scr.home .hlogo{left:270px;top:320px;width:540px;height:auto;clip-path:none}
 .hplay{position:absolute;left:60px;right:60px;top:1010px;height:210px;z-index:5;background:var(--bgi);border:5px solid #fff;border-radius:46px;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 12px 0 #7a0009,0 18px 30px #000a;--bgi:linear-gradient(180deg,#ff3b3b,#e60012 55%,#b8000e)}
 .hplay b{font-size:110px;line-height:1;letter-spacing:6px;text-shadow:0 6px 0 #0006}.hplay small{font-size:32px;color:#ffe3e3}
 .hplay:active{transform:translateY(8px);box-shadow:0 4px 0 #7a0009}
-.hrow{position:absolute;left:60px;right:60px;top:1270px;height:280px;z-index:5;display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:26px}
+.hrow{position:absolute;left:50px;right:50px;top:1280px;height:400px;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:30px}
 .hrow button{position:relative;border:4px solid #ffffffd9;border-radius:34px;color:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;box-shadow:0 8px 0 #0008}
 .hrow button:active{transform:scale(.94)}
 .hrow span{font-size:96px;line-height:1}.hrow b{font-size:36px;line-height:1.1;text-align:center}.hrow small{font-size:26px;color:#ffe9a8;text-align:center}
+.hrow button{align-items:flex-start!important;justify-content:flex-end!important;text-align:left;padding:24px 26px!important;background-repeat:no-repeat;overflow:hidden}
+.hrow button.art b,.hrow button.art small{text-shadow:0 3px 8px #000}
+.hpk .hk{font-size:26px!important;font-weight:900;background:#2a1a6e;border:2px solid #fff;border-radius:20px;padding:4px 16px;margin-bottom:auto}
+.hev .hk.pvp{background:#7a0009}
+.hpk b{font-size:44px!important;text-align:left!important}.hpk small{font-size:28px!important;text-align:left!important}
 .hev{background:linear-gradient(170deg,#1fbf63,#0d7a3c);align-items:flex-start!important;text-align:left}.hev b{text-align:left!important;font-size:44px!important}.hev small{text-align:left!important;font-size:28px!important}
-.hev .hk{font-size:26px!important;font-weight:900;background:#08361b;border:2px solid #fff;border-radius:20px;padding:4px 16px;margin-bottom:8px}
+.hev .hk{font-size:26px!important;font-weight:900;background:#08361b;border:2px solid #fff;border-radius:20px;padding:4px 16px;margin-bottom:auto}
 .hpk{background:linear-gradient(170deg,#7b5cff,#3420a0)}.hgf{background:linear-gradient(170deg,#ffb020,#c25400)}
 .scr.home .hlogo,.scr.home .fan,.hplay,.hrow{margin-top:calc(var(--oy,0px) * .8)}   /* telas altas: o bloco central desce junto */
 .tabbar .tab small{font-size:23px}
@@ -1004,7 +1009,7 @@ const SCENARIOS=['Cenários/Cenário - Batalha contra os saiyajins.jpg','Cenári
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261129-205746';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261129-210748';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3039,7 +3044,8 @@ function accChip(){
   home.appendChild(c);
   if(!home.querySelector('.gear')){ const gb=el('button','gear','⚙️'); gb.setAttribute('aria-label','Configurações'); gb.onclick=settingsModal; home.appendChild(gb); }
   if(!home.querySelector('.tbn.mail')){ const b=el('button','tbn mail','✉️'); b.setAttribute('aria-label','Notícias'); b.onclick=newsScreen; home.appendChild(b); }
-  home.querySelectorAll('.hgf').forEach(b=>b.classList.toggle('dot', !!ACC.user && GIFTS.some(g=>!g.claimed)));
+  if(!home.querySelector('.tbn.gift')){ const b=el('button','tbn gift','🎁'); b.setAttribute('aria-label','Presentes'); b.onclick=giftsScreen; home.appendChild(b); }   // presentes: embaixo do e-mail
+  home.querySelector('.tbn.gift').classList.toggle('dot', !!ACC.user && GIFTS.some(g=>!g.claimed));
   home.querySelector('.tbn.mail').classList.toggle('dot', NEWS.length>0 && NEWS[0].id>newsSeen());
   home.querySelectorAll('.crybox,.coins').forEach(x=>x.remove());
   if(ACC.user && ACC.profile && ACC.profile.nickname){ const row=el('div','coins'); const gb=el('div','crybox goldbox',golds(ACC.profile.gold)); gb.title='Ouro'; row.appendChild(gb); home.appendChild(row);
@@ -3385,17 +3391,21 @@ function titleScreen(){
   const fan=el('div','fan');
   [[60,40,-12],[350,10,0],[640,40,12]].forEach(([x,y,r],k)=>{ const d=el('div'); d.style.cssText=`left:${x}px;top:${y}px;transform:rotate(${r}deg);background-image:url("${DEFS[ids[k]].mini}")`; d.onclick=()=>{ sfx('click'); bigCardView(DEFS[ids[k]]); }; fan.appendChild(d); });
   s.appendChild(fan);
-  const play=el('button','hplay breathe',`<b>JOGAR</b><small>Contra a máquina · ${esc((decksAll().find(d=>d.id===deckOnId())||{}).nome||'Baralho')}</small>`);   // botão principal: partida rápida com o baralho em uso
-  play.onclick=()=>{ sfx('click'); startFlow(null); }; s.appendChild(play);
-  const row=el('div','hrow');
-  const ev=el('button','hev','<span class="hk pve">Evento PvE</span><b>Carregando eventos...</b><small></small>'); ev.onclick=()=>{ sfx('click'); const e=ev._e; if(e) eventOpen(e); else goTab('modes'); }; row.appendChild(ev);
-  const pk=el('button','hpk','<span>📦</span><b>Pack do dia</b><small>novo a cada 12h</small>'); pk.onclick=()=>{ sfx('click'); shopScreen('cards','daily'); }; row.appendChild(pk);
-  const gf=el('button','hgf tbn-gift','<span>🎁</span><b>Presentes</b>'); gf.onclick=()=>{ sfx('click'); giftsScreen(); }; row.appendChild(gf);
+  const row=el('div','hrow');                                                    // Pack do dia (esquerda) e evento do dia (direita), meio a meio, com a arte dos banners
+  const pk=el('button','hpk','<span class="hk">Pack do dia</span><b>Loja</b><small>novo a cada 12h</small>'); pk.onclick=()=>{ sfx('click'); shopScreen('cards','daily'); }; row.appendChild(pk);
+  const ev=el('button','hev','<span class="hk pve">Evento</span><b>Carregando...</b><small></small>'); ev.onclick=()=>{ sfx('click'); const e=ev._e; if(e) eventOpen(e); else goTab('modes'); }; row.appendChild(ev);
   s.appendChild(row);
-  loadEvents().then(()=>{ if(!s.isConnected) return; const e=EVTS.filter(x=>x.modo==='pve').sort((a,b)=>(b.ativo?1:0)-(a.ativo?1:0))[0]; ev._e=e||null;   // evento PvE em destaque: nome e quando termina
+  const homeArt=(btn,b,folder)=>{ const bg=(b&&b.bg)||{}, f=(bg.files&&bg.files[0])||bg.file; if(!f) return; const q={size:bg.size||100,x:bg.x??50,y:bg.y??50,...((b&&b.home)||{})};   // posição escolhida no Arsenal (banner.home)
+    btn.style.backgroundImage=`linear-gradient(180deg,#0000 30%,#000c 100%),url("${vq(f.includes('/')?f:folder+'/'+f)}")`; btn.style.backgroundSize=`100% 100%,${q.size}%`; btn.style.backgroundPosition=`0 0,${q.x}% ${q.y}%`; btn.classList.add('art'); };
+  (async()=>{ try{ if(!SHOP && SB){ const {data}=await SB.rpc('get_shop'); SHOP=data; } }catch(e){} if(!s.isConnected) return;
+    const p=SHOP&&Array.isArray(SHOP.packs)?SHOP.packs[0]:null; if(!p) return;
+    pk.querySelector('b').textContent=p.nome||'Pack'; pk.querySelector('small').textContent=`${(p.cartas||[]).length} cartas`; homeArt(pk,p.banner,'Banners/Packs'); })();
+  loadEvents().then(()=>{ if(!s.isConnected) return;                              // evento do dia: o que está valendo agora, ou o próximo
+    const L=EVTS.filter(x=>x.modo==='pve'||x.modo==='pvp').map(x=>({x,w:evWindow(x)})).sort((a,b)=>(b.w.on?1:0)-(a.w.on?1:0)||((a.w.start||9e15)-(b.w.start||9e15)));
+    const e=L.length?L[0].x:null; ev._e=e;
     if(!e){ ev.querySelector('b').textContent='Nenhum evento agora'; ev.querySelector('small').textContent='Ver modos de batalha'; return; }
-    const w=evWindow(e), end=w.on?w.end:w.start; ev.querySelector('b').textContent=e.nome||'Evento';
-    ev.querySelector('small').textContent=end?`${w.on?'Termina':'Começa'} ${new Date(end).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''; });
+    const w=evWindow(e), end=w.on?w.end:w.start, k=ev.querySelector('.hk'); k.textContent=e.modo==='pvp'?'Evento PvP':'Evento PvE'; k.className='hk '+(e.modo==='pvp'?'pvp':'pve');
+    ev.querySelector('b').textContent=e.nome||'Evento'; homeArt(ev,e.banner,'Banners/Eventos');    ev.querySelector('small').textContent=end?`${w.on?'Termina':'Começa'} ${new Date(end).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''; });
   CUR_TAB='home'; DECK_LEAVE=null; tabBar(s,'home');
   s.classList.add('enter'); setTimeout(()=>s.classList.remove('enter'),1100);
   setScreen(s); accChip(); guardHome(); loadNews(); loadGifts();
@@ -3834,7 +3844,7 @@ function sortSheet(v, done){
 
 // ===== Barra inferior: Início · Baralhos · Modos de batalha =====
 let CUR_TAB='home', DECK_LEAVE=null;
-const TABS=[['home','🏠','Início'],['mis','📋','Missões'],['shop','🛍️','Loja'],['deck','🃏','Baralhos'],['modes','⚔️','Modos de batalha']];
+const TABS=[['shop','🛍️','Loja'],['mis','📋','Missões'],['home','🏠','Início'],['deck','🃏','Baralhos'],['modes','⚔️','Modos de batalha']];
 function tabBar(scr,on){
   const b=el('nav','tabbar');
   TABS.forEach(([k,ic,n])=>{ const t=el('button','tab t-'+k+(k===on?' on':''),`<span>${ic}</span><small>${n}</small>`); t.onclick=()=>goTab(k); b.appendChild(t); });
