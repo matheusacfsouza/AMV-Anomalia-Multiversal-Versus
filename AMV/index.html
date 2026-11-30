@@ -4,9 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Anomalia Multiversal Versus</title>
-<link rel="icon" href="Logo/AMV - Logomarca.png">
-<link rel="apple-touch-icon" href="Logo/AMV - Logomarca.png">
+<title>AMV</title>
+<meta name="description" content="Anomalia Multiversal Versus: jogo de cartas.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AMV">
+<meta property="og:title" content="AMV">
+<meta property="og:description" content="Anomalia Multiversal Versus: jogo de cartas.">
+<meta property="og:url" content="https://amv.cofesoapp.com.br/">
+<meta property="og:image" content="https://amv.cofesoapp.com.br/Logo/preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AMV">
+<meta name="twitter:image" content="https://amv.cofesoapp.com.br/Logo/preview.jpg">
+<link rel="icon" type="image/png" href="Logo/favicon.png">
+<link rel="apple-touch-icon" href="Logo/apple-touch-icon.png">
 <style>
 :root{--red:#e60012;--gold:#ffd400;--green:#2ee66b}
 *{box-sizing:border-box}
@@ -1014,7 +1025,7 @@ const SCENARIOS=['Cenários/Cenário - Batalha contra os saiyajins.jpg','Cenári
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261129-214039';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261129-232903';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
