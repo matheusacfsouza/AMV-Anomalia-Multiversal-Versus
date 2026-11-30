@@ -1021,16 +1021,17 @@ if(window.visualViewport) visualViewport.addEventListener('resize',fitStage);
 addEventListener('resize', fitStage); fitStage();
 
 /* verso opcional: se existir Cartas/verso.png ele é usado */
-const SCENARIOS=['Cenários/Cenário - Batalha contra os saiyajins.jpg','Cenários/Cenário - Casa do Kame.jpg'];   // novos cenários: só acrescentar o nome aqui
+const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - Deserto.jpg", "Cenários/Cenário - Dojo.jpg", "Cenários/Cenário - Estrada no meio do deserto.jpg", "Cenários/Cenário - Floresta a noite.jpg", "Cenários/Cenário - Floresta com cachoeira.jpg", "Cenários/Cenário - Floresta da Tribo Papaxana.jpg", "Cenários/Cenário - Floresta destruida.jpg", "Cenários/Cenário - Floresta ponte.jpg", "Cenários/Cenário - Fábrica Destruída.jpg", "Cenários/Cenário - Geleiras.jpg", "Cenários/Cenário - Planalto.jpg", "Cenários/Cenário - Praia.jpg", "Cenários/Cenário - Ringue AMV.jpg", "Cenários/Cenário - Rua da Pastelaria Ma Mei.jpg", "Cenários/Cenário - Show do grupo Blondie Pop.jpg", "Cenários/Cenário - Vulcão.jpg"];   // novos cenários: só acrescentar o nome aqui
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261129-232903';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261130-161149';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
 SCENARIOS.forEach((f,i)=>{ SCENARIOS[i]=vq(f); });
-const SCEN_IMG={}; SCENARIOS.forEach(f=>{ SCEN_IMG[f]=preload(f); });
+const SCEN_IMG={}; const scenImg=f=>SCEN_IMG[f]||(SCEN_IMG[f]=preload(f));   // carrega só o cenário sorteado (são muitos)
+const pickScen=ev=>{ const c=ev&&ev.cenario; const hit=c&&SCENARIOS.find(x=>x.split('?')[0]===c); return hit||SCENARIOS[Math.floor(Math.random()*SCENARIOS.length)]; };   // evento com cenário escolhido no Arsenal; senão aleatório
 const mini=inst=>(inst.def||inst).mini;
 function setScenario(on){
   const st=$('#stage');
@@ -2568,7 +2569,7 @@ function mvpOf(){                                   // carta destaque: a sua que
 async function beginMatch(first){
   RNGF=Math.random;
   const myDeck=loadDeck();
-  const scen=SCENARIOS[Math.floor(Math.random()*SCENARIOS.length)], si=SCEN_IMG[scen];
+  const scen=pickScen(EVT), si=scenImg(scen);
   if(si && !si.complete) await new Promise(r=>{ si.addEventListener('load',r,{once:true}); si.addEventListener('error',r,{once:true}); setTimeout(r,6000); });
   if(si && si.decode) await si.decode().catch(()=>{});
   LF=[MAX_LIFE,MAX_LIFE];
@@ -2594,7 +2595,7 @@ async function beginMatch(first){
 
 async function beginNetMatch(mv){                    // mesmas cartas, mesma ordem e mesmo embaralhamento nas duas pontas
   seedRng(mv.seed); uidN=1;
-  const scen=SCENARIOS[mv.seed%SCENARIOS.length], si=SCEN_IMG[scen];
+  const scen=SCENARIOS[mv.seed%SCENARIOS.length], si=scenImg(scen);
   if(si && !si.complete) await new Promise(r=>{ si.addEventListener('load',r,{once:true}); si.addEventListener('error',r,{once:true}); setTimeout(r,6000); });
   LF=[MAX_LIFE,MAX_LIFE];
   const pa=newPlayer(mv.deck_a), pb=newPlayer(mv.deck_b);

@@ -7,3 +7,6 @@
 /cards.json
   Cache-Control: no-store
   Access-Control-Allow-Origin: *
+/cenarios.json
+  Cache-Control: no-store
+  Access-Control-Allow-Origin: *
