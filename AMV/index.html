@@ -1060,7 +1060,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-171247';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-174951';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -2120,17 +2120,6 @@ let TUT_FORCE=false;                                   // tutorial pedido pelo j
 const tutOn=()=>{ if(TUT_FORCE) return true; try{ return !localStorage.getItem('amv_tut'); }catch(e){ return false; } };
 const tutPaid=()=>!!(ACC.profile&&ACC.profile.tutorial_at);
 function tutStart(){ TUT_FORCE=true; startFlow(null); }
-function tutOffer(n=0){                                 // 1º acesso: oferece a partida guiada (pode pular)
-  if(!ACC.user||!ACC.profile||tutPaid()||(ACC.profile.games|0)>0) return;
-  try{ if(localStorage.getItem('amv_tut_offer')) return; }catch(e){}
-  if(!document.querySelector('.scr.home')) return;
-  if($('#modal').classList.contains('on')||document.querySelector('.profscr')){ if(n<20) setTimeout(()=>tutOffer(n+1),1500); return; }
-  try{ localStorage.setItem('amv_tut_offer','1'); }catch(e){}
-  const box=el('div','mbox tutoff'); box.appendChild(el('div','xres','<b>🎓 Sua primeira batalha</b>'));
-  box.appendChild(el('div','pvnote','Jogue uma partida guiada contra a máquina e aprenda o básico em poucos minutos. Ao terminar, você ganha <b style="color:#ffd84a">3000 de Ouro</b>.'));
-  box.appendChild(btn('Começar tutorial','breathe',()=>{ closeModal(); tutStart(); }));
-  box.appendChild(btn('Pular','sec',()=>{ closeModal(); try{ localStorage.setItem('amv_tut','1'); }catch(e){} toast('Você pode jogar o tutorial quando quiser em Modos.'); }));
-  showModal(box); }
 async function tutReward(rw){                           // terminou a partida guiada: 3000 de Ouro, uma vez por conta
   if(!SB||!ACC.user||tutPaid()) return;
   try{ const {data}=await SB.rpc('tutorial_reward'); if(data&&data.ok){ if(ACC.profile){ ACC.profile.gold=data.gold_after; ACC.profile.tutorial_at=new Date().toISOString(); }
@@ -2568,7 +2557,7 @@ function endGame(winner, gaveUp){
     const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); box.appendChild(row);
     showModal(box);
     const rr=await reward; if(net && rr && rr.won!=null && rr.won!==won){ const bg=box.querySelector('.big span'); if(bg){ bg.textContent=rr.won?'VITÓRIA!':'DERROTA'; bg.style.color=rr.won?'#2ee66b':'#e60012'; } const ol=box.querySelector('.oleft'); if(ol && !rr.won) ol.innerHTML='<span style="font-size:40px;color:#bbb">A partida já tinha terminado: sua conexão ficou fora por mais de 30 segundos.</span>'; }   // vale o que o servidor registrou primeiro
-    if(net){ if(rr.ok&&rr.private){ rw.innerHTML=''; rw.appendChild(el('div','note','Partida privada: sem XP e sem Ouro.')); } else if(rr.ok){ showReward(rw, rr); if(rr.ranked) rankBox(rw, rr); } else { rw.innerHTML=''; rw.appendChild(el('div','note','Resultado registrado.')); } netClose(); } else { showReward(rw, rr); if(ev0) eventResult(rw, ev0, won && !gaveUp && rr.ok && !rr.guest); if(tutRun && !tutSkip && !gaveUp && rr.ok && !rr.guest) tutReward(rw); }
+    if(net){ if(rr.ok&&rr.private){ rw.innerHTML=''; rw.appendChild(el('div','note','Partida privada: sem XP e sem Ouro.')); } else if(rr.ok){ showReward(rw, rr); if(rr.ranked) rankBox(rw, rr); } else { rw.innerHTML=''; rw.appendChild(el('div','note','Resultado registrado.')); } netClose(); } else { showReward(rw, rr); if(ev0) eventResult(rw, ev0, won && !gaveUp && rr.ok && !rr.guest).then(()=>{ if((ev0.wins|0)>=evMax(ev0)) again.remove(); }); if(tutRun && !tutSkip && !gaveUp && rr.ok && !rr.guest) tutReward(rw); }
   },gaveUp?150:900);
 }
 
@@ -2579,7 +2568,7 @@ async function eventResult(rw, ev, won){              // vitória de evento: con
   try{ const {data}=await SB.rpc('event_win',{p_event:ev.id});
     if(data&&data.ok){ ev.wins=data.wins; bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${data.wins}/${evMax(ev)}</b>`;
       if(data.card && DEFS[data.card]){ if(COLL) COLL[data.card]=(COLL[data.card]|0)+1; const c=el('div','ln',`<span>Carta do evento: <b>${esc(DEFS[data.card].name)}</b></span>`); const m=el('div','pc'); m.style.cssText=`width:110px;aspect-ratio:5/7;background:url("${DEFS[data.card].mini}") center/100% 100%;border-radius:8px`; c.appendChild(m); rw.appendChild(c); sfx('heal'); } }
-    else bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${data&&data.reason==='limite'?`${evMax(ev)}/${evMax(ev)}`:data&&data.reason==='fora_do_horario'?'Evento encerrado':'Não contou'}</b>`;
+    else { if(data&&data.reason==='limite') ev.wins=evMax(ev); bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${data&&data.reason==='limite'?`${evMax(ev)}/${evMax(ev)}`:data&&data.reason==='fora_do_horario'?'Evento encerrado':'Não contou'}</b>`; }
   }catch(e){ bx.innerHTML='<span>Sem conexão: a vitória do evento não foi contada.</span>'; }
 }
 function saveStreakBox(rw, r){                      // perdeu a sequência: pode pagar 20 de ouro por vitória para salvar
@@ -3232,7 +3221,6 @@ function accRefresh(){
   accBusy=(async()=>{ try{
     await loadProfile(); accChip(); loadMult(); loadCollection(); loadCosmetics(); pixPending(); if(ACC.user) touchLogin(); else loadMissions();
     if(ACC.user && ACC.profile && !ACC.profile.nickname && !G && !$('#modal').classList.contains('on')) profileEdit(true);   // conta nova (ex.: Google) sem apelido
-    setTimeout(()=>tutOffer(),1500);
   } finally { accBusy=null; } })();
   return accBusy;
 }
@@ -3411,7 +3399,8 @@ async function checkStarter(){                       // conta nova escolhe 1 dos
     const {data:r,error}=await SB.rpc('choose_starter',{p_idx:sel});
     if(error||!r||!r.ok){ ok.disabled=false; toast(r&&r.reason==='ja_escolheu'?'Você já escolheu seu baralho.':'Não foi possível escolher agora.'); if(r&&r.reason==='ja_escolheu') closeModal(); return; }
     const deck={}; for(const k in r.cartas) if(DEFS[k]) deck[k]=r.cartas[k]|0; saveDeck(deck, data.baralhos[sel].nome);
-    closeModal(); await loadCollection(); vib([30,40,60]); sfx('heal'); toast(`${data.baralhos[sel].nome||'Baralho'} é seu!`); accChip(); });
+    closeModal(); await loadCollection(); vib([30,40,60]); sfx('heal'); toast(`${data.baralhos[sel].nome||'Baralho'} é seu!`); accChip();
+    if(!tutPaid()) setTimeout(()=>{ if(!G) tutStart(); },1200); });   // conta nova: logo depois de escolher o baralho, começa a partida guiada (dá para pular)
   ok.disabled=true;
   data.baralhos.forEach((dk,i)=>{ const it=el('div','stdeck'); const av=el('div','stav'); if(DEFS[dk.avatar]) av.appendChild(avatarEl(dk.avatar)); it.appendChild(av);
     const n=Object.values(dk.cartas||{}).reduce((a,b)=>a+(b|0),0); const info=el('div','stinfo',`<b>${esc(dk.nome||('Baralho '+(i+1)))}</b><small>${n} cartas</small>`);
@@ -3612,7 +3601,9 @@ function titleScreen(){
   s.appendChild(row);
   const homeArt=(btn,b,folder)=>{ const bg=(b&&b.bg)||{}, f=(bg.files&&bg.files[0])||bg.file; if(!f) return; const q={size:bg.size||100,x:bg.x??50,y:bg.y??50,...((b&&b.home)||{})};   // posição escolhida no Arsenal (banner.home)
     btn.style.backgroundImage=`linear-gradient(180deg,#0000 30%,#000c 100%),url("${vq(f.includes('/')?f:folder+'/'+f)}")`; btn.style.backgroundSize=`100% 100%,${q.size}%`; btn.style.backgroundPosition=`0 0,${q.x}% ${q.y}%`; btn.classList.add('art'); };
-  (async()=>{ try{ if(!SHOP && SB){ const {data}=await SB.rpc('get_shop'); SHOP=data; } }catch(e){} if(!s.isConnected) return;
+  (async()=>{ for(let i=0;i<12 && s.isConnected && !(SHOP&&Array.isArray(SHOP.packs)&&SHOP.packs.length);i++){   // a conexão pode ainda não estar pronta: tenta de novo por alguns segundos
+      if(i) await sleep(1500); try{ if(SB){ const {data}=await SB.rpc('get_shop'); if(data&&Array.isArray(data.packs)) SHOP=data; } }catch(e){} }
+    if(!s.isConnected) return;
     const p=SHOP&&Array.isArray(SHOP.packs)?SHOP.packs[0]:null; if(!p) return;
     pk.querySelector('b').textContent=p.nome||'Pack'; pk.querySelector('small').textContent=`${(p.cartas||[]).length} cartas`; homeArt(pk,p.banner,'Banners/Packs'); })();
   loadEvents().then(()=>{ if(!s.isConnected) return;                              // evento do dia: o que está valendo agora, ou o próximo
@@ -3621,7 +3612,7 @@ function titleScreen(){
     if(!e){ ev.querySelector('b').textContent='Nenhum evento agora'; ev.querySelector('small').textContent='Ver modos de batalha'; return; }
     const w=evWindow(e), end=w.on?w.end:w.start, k=ev.querySelector('.hk'); k.textContent=e.modo==='pvp'?'Evento PvP':'Evento PvE'; k.className='hk '+(e.modo==='pvp'?'pvp':'pve');
     ev.querySelector('b').textContent=e.nome||'Evento'; homeArt(ev,e.banner,'Banners/Eventos');    ev.querySelector('small').textContent=end?`${w.on?'Termina':'Começa'} ${new Date(end).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''; });
-  CUR_TAB='home'; DECK_LEAVE=null; tabBar(s,'home'); setTimeout(()=>tutOffer(),1200);
+  CUR_TAB='home'; DECK_LEAVE=null; tabBar(s,'home');
   s.classList.add('enter'); setTimeout(()=>s.classList.remove('enter'),1100);
   setScreen(s); accChip(); guardHome(); loadNews(); loadGifts();
 }
@@ -4230,7 +4221,6 @@ function modesScreen(){
   L.appendChild(el('div','bempty','Carregando eventos...')); loadEvents().then(()=>{ if(s.isConnected) draw(); });
   const rk=el('button','brank',`<span>🏆</span><div><b>Ranqueada</b><small>${ACC.user&&ACC.profile?`${rankName(ACC.profile.honor)} · ${ACC.profile.honor|0} de honra`:'Suba de patente contra outros jogadores.'}</small></div><i>›</i>`);
   rk.onclick=rankedFlow; s.appendChild(rk);
-  const tb=el('button','btutb',`🎓 Tutorial${ACC.user&&ACC.profile&&!tutPaid()?' <em>+3000 de Ouro</em>':''}`); tb.onclick=()=>{ sfx('click'); tutStart(); }; s.insertBefore(tb,L);   // jogar a partida guiada de novo                                               // bem embaixo, perto do dedo
   tabBar(s,'modes'); setScreen(s);
 }
 // ===== Notícias =====
