@@ -169,6 +169,31 @@
    "x": 50,
    "y": 30,
    "off": true
+  },
+  "69": {
+   "size": 205,
+   "x": 54,
+   "y": 3
+  },
+  "70": {
+   "size": 175,
+   "x": 48,
+   "y": 57
+  },
+  "71": {
+   "size": 410,
+   "x": 52,
+   "y": 9
+  },
+  "72": {
+   "size": 350,
+   "x": 54,
+   "y": 5
+  },
+  "73": {
+   "size": 460,
+   "x": 50,
+   "y": 45
   }
  },
  "banners": {
@@ -284,6 +309,161 @@
    "fade": 55,
    "cristais": 10
   },
+  "69": {
+   "bg": {
+    "size": 130,
+    "x": 0,
+    "y": 18.9,
+    "every": 4,
+    "file": "Banners/Fundos/Bisonn.jpg"
+   },
+   "card": {
+    "x": 3.5,
+    "y": 14.2,
+    "h": 64
+   },
+   "name": {
+    "x": 97,
+    "y": 70.9,
+    "s": 10.5
+   },
+   "stars": {
+    "x": 98.2,
+    "y": 83,
+    "s": 13
+   },
+   "avatar": {
+    "x": 28.2,
+    "y": 23.4,
+    "s": 40
+   },
+   "fade": 55,
+   "cristais": 10
+  },
+  "70": {
+   "bg": {
+    "size": 135,
+    "x": 0,
+    "y": 55.7,
+    "every": 4,
+    "file": "Banners/Fundos/Hyggdrasil.jpg"
+   },
+   "card": {
+    "x": 3.5,
+    "y": 14.2,
+    "h": 64
+   },
+   "name": {
+    "x": 97,
+    "y": 70.9,
+    "s": 10.5
+   },
+   "stars": {
+    "x": 98.2,
+    "y": 83,
+    "s": 13
+   },
+   "avatar": {
+    "x": 28.2,
+    "y": 23.4,
+    "s": 40
+   },
+   "fade": 55,
+   "cristais": 10
+  },
+  "71": {
+   "bg": {
+    "size": 130,
+    "x": 0,
+    "y": 13.1,
+    "every": 4,
+    "file": "Banners/Fundos/Ou Ken.jpg"
+   },
+   "card": {
+    "x": 3.5,
+    "y": 14.2,
+    "h": 64
+   },
+   "name": {
+    "x": 97,
+    "y": 70.9,
+    "s": 10.5
+   },
+   "stars": {
+    "x": 98.2,
+    "y": 83,
+    "s": 13
+   },
+   "avatar": {
+    "x": 28.2,
+    "y": 23.4,
+    "s": 40
+   },
+   "fade": 55,
+   "cristais": 10
+  },
+  "72": {
+   "bg": {
+    "size": 130,
+    "x": 0,
+    "y": 10.7,
+    "every": 4,
+    "file": "Banners/Fundos/Solomon.jpg"
+   },
+   "card": {
+    "x": 3.5,
+    "y": 14.2,
+    "h": 64
+   },
+   "name": {
+    "x": 97,
+    "y": 70.9,
+    "s": 10.5
+   },
+   "stars": {
+    "x": 98.2,
+    "y": 83,
+    "s": 13
+   },
+   "avatar": {
+    "x": 28.2,
+    "y": 23.4,
+    "s": 40
+   },
+   "fade": 55,
+   "cristais": 10
+  },
+  "73": {
+   "bg": {
+    "size": 155,
+    "x": 19.4,
+    "y": 46.8,
+    "every": 4,
+    "file": "Banners/Fundos/Thoronhir.jpg"
+   },
+   "card": {
+    "x": 3.5,
+    "y": 14.2,
+    "h": 64
+   },
+   "name": {
+    "x": 97,
+    "y": 70.9,
+    "s": 10.5
+   },
+   "stars": {
+    "x": 98.2,
+    "y": 83,
+    "s": 13
+   },
+   "avatar": {
+    "x": 28.2,
+    "y": 23.4,
+    "s": 40
+   },
+   "fade": 55,
+   "cristais": 10
+  },
   "__default": {
    "card": {
     "x": 3.5,
@@ -328,7 +508,6 @@
      "y": 13.3,
      "file": "Banners/Fundos/Zé do Trovão - Velha Guarda.jpg",
      "every": 3,
-     "_multi": true,
      "pos": {
       "Banners/Fundos/Zé do Trovão - Velha Guarda.jpg": {
        "size": 220,
@@ -432,7 +611,6 @@
      "y": 14.7,
      "file": "Banners/Fundos/Lady Dada - Blondie Pop.jpg",
      "every": 4,
-     "_multi": true,
      "files": [
       "Banners/Fundos/Lady Dada - Blondie Pop.jpg",
       "Banners/Fundos/Britney Sparks - Blondie Pop.jpg",
@@ -468,13 +646,83 @@
      "y": 15.4
     }
    }
+  },
+  {
+   "id": "pk1796086823349",
+   "nome": "Família Ma Mei",
+   "cartas": [
+    34,
+    33,
+    32,
+    36
+   ],
+   "ouro": 10000,
+   "cristais": 10,
+   "quando": "aleatorio",
+   "inicio": "",
+   "fim": "",
+   "banner": {
+    "name": {
+     "x": 96.7,
+     "y": 72.2,
+     "s": 10.5,
+     "al": "r"
+    },
+    "fade": 55,
+    "stars": {
+     "n": 4,
+     "x": 98.1,
+     "y": 82.8,
+     "s": 13
+    },
+    "cards": {
+     "x": 3.4,
+     "y": 13.1,
+     "h": 69,
+     "per": 2
+    },
+    "bg": {
+     "size": 135,
+     "x": 0,
+     "y": 33.7,
+     "file": "Banners/Fundos/Shizu Ma Mei - Velha Guarda.jpg",
+     "every": 3,
+     "files": [
+      "Banners/Fundos/Shizu Ma Mei - Velha Guarda.jpg",
+      "Banners/Fundos/Shifu Ma Mei.jpg",
+      "Banners/Fundos/Mee Ma Mei.jpg"
+     ],
+     "pos": {
+      "Banners/Fundos/Shizu Ma Mei - Velha Guarda.jpg": {
+       "size": 135,
+       "x": 0,
+       "y": 33.7
+      },
+      "Banners/Fundos/Shifu Ma Mei.jpg": {
+       "size": 135,
+       "x": 37,
+       "y": 44.2
+      },
+      "Banners/Fundos/Mee Ma Mei.jpg": {
+       "size": 145,
+       "x": 34.2,
+       "y": 14.2
+      }
+     }
+    },
+    "home": {
+     "size": 180,
+     "x": 46,
+     "y": 24.7
+    }
+   }
   }
  ],
  "iniciante": {
   "avatares": [
-   32,
-   21,
-   41
+   41,
+   57,
+   33
   ],
   "baralhos": [
    {
@@ -492,19 +740,19 @@
     }
    },
    {
-    "nome": "Blondie Pop",
+    "nome": "Raio - Blondie Pop",
     "avatar": 57,
     "cartas": {
      "56": 1,
      "57": 1,
-     "58": 2,
-     "59": 2,
+     "58": 1,
+     "59": 1,
      "60": 2,
      "61": 2,
      "62": 2,
      "63": 2,
-     "64": 1,
-     "65": 1,
+     "64": 2,
+     "65": 2,
      "66": 2,
      "67": 2
     }
@@ -562,7 +810,6 @@
      "y": 45.6,
      "file": "Banners/Fundos/Shifu Ma Mei.jpg",
      "every": 4,
-     "_multi": true,
      "files": [
       "Banners/Fundos/Shifu Ma Mei.jpg",
       "Banners/Fundos/Shizu Ma Mei - Velha Guarda.jpg"
@@ -591,7 +838,8 @@
      "t": "Apenas cartas PERSONAGEM do tipo ÁGUA",
      "x": 4.6,
      "y": 88.4,
-     "s": 5
+     "s": 5,
+     "al": "l"
     },
     "stars": {
      "n": 4,
@@ -619,12 +867,11 @@
    },
    "maquina": [
     {
-     "nome": "Máquina 1",
+     "nome": "Mee Ma Mei",
      "avatar": 32,
      "cartas": {
-      "26": 2,
+      "26": 3,
       "27": 2,
-      "28": 1,
       "29": 1,
       "30": 1,
       "31": 3,
@@ -633,30 +880,71 @@
       "34": 2,
       "36": 3
      }
+    },
+    {
+     "nome": "Britney Sparks",
+     "avatar": 57,
+     "cartas": {
+      "56": 2,
+      "57": 2,
+      "58": 1,
+      "59": 1,
+      "60": 2,
+      "61": 2,
+      "62": 1,
+      "63": 1,
+      "64": 3,
+      "65": 2,
+      "66": 2,
+      "67": 2
+     }
     }
    ],
    "loot": {
-    "21": 0.35,
-    "22": 3,
-    "23": 0.35,
-    "24": 4.667,
-    "25": 0.35,
-    "26": 4.667,
-    "27": 4.667,
-    "28": 0.35,
-    "29": 0.35,
-    "30": 3,
-    "31": 30,
-    "32": 4.667,
-    "33": 0.35,
-    "34": 0.35,
-    "35": 0.1,
-    "36": 4.667,
-    "38": 0.1,
-    "39": 4.667,
-    "40": 0.35,
-    "41": 3,
-    "42": 30
+    "21": 0.216,
+    "22": 0.694,
+    "23": 0.216,
+    "24": 2.338,
+    "25": 0.694,
+    "26": 2.338,
+    "27": 2.338,
+    "28": 0.216,
+    "29": 0.216,
+    "30": 0.694,
+    "31": 2.338,
+    "32": 0.694,
+    "33": 0.216,
+    "34": 0.216,
+    "36": 10.02,
+    "39": 2.338,
+    "40": 0.216,
+    "41": 0.694,
+    "42": 10.02,
+    "43": 0.694,
+    "44": 2.338,
+    "45": 0.216,
+    "46": 0.216,
+    "47": 0.694,
+    "48": 0.216,
+    "49": 0.694,
+    "50": 2.338,
+    "51": 2.338,
+    "52": 0.694,
+    "53": 2.338,
+    "54": 10.02,
+    "56": 0.216,
+    "57": 0.216,
+    "58": 0.694,
+    "59": 0.694,
+    "60": 2.338,
+    "61": 2.338,
+    "62": 10.02,
+    "63": 10.02,
+    "64": 2.338,
+    "65": 0.694,
+    "66": 0.694,
+    "67": 10.02,
+    "68": 0.216
    },
    "banner": {
     "name": {
@@ -682,14 +970,35 @@
     "bg": {
      "size": 100,
      "x": 0,
-     "y": 36.7,
-     "file": "Banners/Fundos/Shizu Ma Mei - Velha Guarda.jpg",
-     "every": 4
+     "y": 43.8,
+     "file": "Banners/Fundos/Shifu Ma Mei.jpg",
+     "every": 4,
+     "pos": {
+      "Banners/Fundos/Shifu Ma Mei.jpg": {
+       "size": 100,
+       "x": 0,
+       "y": 43.8
+      },
+      "Banners/Fundos/Taylor Shift - Blondie Pop.jpg": {
+       "size": 100,
+       "x": 0,
+       "y": 9.5
+      },
+      "Banners/Fundos/Britney Sparks - Blondie Pop.jpg": {
+       "size": 100,
+       "x": 0,
+       "y": 12.8
+      }
+     },
+     "files": [
+      "Banners/Fundos/Shifu Ma Mei.jpg",
+      "Banners/Fundos/Britney Sparks - Blondie Pop.jpg"
+     ]
     },
     "home": {
-     "size": 130,
-     "x": 43.2,
-     "y": 6.7
+     "size": 170,
+     "x": 71.1,
+     "y": 46.8
     }
    },
    "dias": [
@@ -779,7 +1088,6 @@
      "y": 14.2,
      "file": "Banners/Fundos/Lady Dada - Blondie Pop.jpg",
      "every": 2,
-     "_multi": true,
      "files": [
       "Banners/Fundos/Lady Dada - Blondie Pop.jpg",
       "Banners/Fundos/Britney Sparks - Blondie Pop.jpg"
