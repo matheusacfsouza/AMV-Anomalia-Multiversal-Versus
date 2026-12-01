@@ -181,6 +181,10 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .btn.sm.sec{box-shadow:0 4px 0 #0b0d12,inset 0 2px 0 #ffffff30}
 .btn.sm::after{display:none}
 .btn[disabled]{opacity:.4;pointer-events:none;filter:grayscale(.6)}
+.btutb{font-family:inherit;align-self:center;margin:6px 0 4px;background:#ffffff12;border:2px solid #ffffff30;color:#fff;font-size:30px;font-weight:700;padding:10px 30px;border-radius:40px}.btutb em{font-style:normal;color:#ffd84a;font-size:26px;margin-left:8px}.ln.tutok b{color:#ffd84a!important}
+.legal{font-size:24px;color:#8e98a8;line-height:1.4;text-align:center;margin:14px 10px 6px}.legal a{color:#7cc0ff}
+.mmq{font-size:32px;color:#aab3c2;margin:-10px 0 30px;text-align:center}.mmq b{color:#fff}
+.netbar{position:absolute;left:50%;top:205px;transform:translateX(-50%);z-index:40;display:none;background:#000c;border:2px solid #ffb020;color:#ffd27a;font-size:30px;font-weight:700;padding:14px 26px;border-radius:18px;white-space:nowrap;pointer-events:none}.netbar.on{display:block}
 .tmr{position:absolute;left:937px;top:740px;width:104px;height:104px;border-radius:50%;z-index:3;display:none;align-items:center;justify-content:center;pointer-events:none;
   background:conic-gradient(var(--tc,#2ee66b) calc(var(--tp,1)*360deg), rgba(255,255,255,.18) 0);box-shadow:0 4px 14px #000}
 .tmr.on{display:flex}
@@ -983,10 +987,12 @@ async function netChoice(fn,args){
   if(REPLAYING) return decC(REPLAY && REPLAY.length ? REPLAY.shift() : null);
   const v=await fn(...args); if(REC) REC.push(encC(v)); return v;
 }
-function netSend(m){ if(!NET||!NET.tx) return; m.q=++NET.out; try{ NET.tx(m); }catch(e){} }
+function netSend(m){ if(!NET||!NET.tx) return; m.q=++NET.out; NET.sent[m.q]=m; try{ NET.tx(m); }catch(e){} }   // guarda até o oponente confirmar: se cair, reenvia
 function netRecv(m){
   if(!NET||!m) return;
   NET.lastSeen=Date.now();
+  if(m.a!=null){ for(const k in NET.sent) if(+k<=m.a) delete NET.sent[k];                       // o oponente confirmou até aqui
+    if(NET.out>m.a && Date.now()-(NET.resentAt||0)>1500){ NET.resentAt=Date.now(); for(let q=m.a+1;q<=NET.out;q++) if(NET.sent[q]) try{ NET.tx(NET.sent[q]); }catch(e){} } }
   if(m.t==='hi'){ if(!NET.peer){ NET.peer=true; try{ NET.tx({t:'hi'}); }catch(e){} } return; }
   if(m.t==='hb') return;
   if(m.q==null || m.q<=NET.inq || NET.buf[m.q]) return;          // repetida
@@ -1054,7 +1060,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-170029';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-171247';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1764,7 +1770,6 @@ setInterval(()=>{
   TMR.style.setProperty('--tp',r.toFixed(3)); TMR.style.setProperty('--tc', `hsl(${Math.round(120*r)},85%,50%)`);   // verde -> amarelo -> laranja -> vermelho, como a vida
   TMR.classList.toggle('low', sec<=10);
   if(left<=0 && G.turn===0 && !G.tOut && G.phase!=='end') timeUp();
-  if(NET && !G.over && Date.now()-(NET.lastSeen||Date.now())>45000){ NET.oppLeft='saiu'; endGame(0); }   // oponente sumiu (sem sinal há 45 s)
 },200);
 async function timeUp(){                           // acabou o tempo: o turno termina sozinho
   G.tOut=true; const g=G;
@@ -2111,7 +2116,26 @@ function cardModal(inst, p, where, noActs){
   showModal(box);
 }
 // ===== Primeira partida guiada =====
-const tutOn=()=>{ try{ return !localStorage.getItem('amv_tut'); }catch(e){ return false; } };
+let TUT_FORCE=false;                                   // tutorial pedido pelo jogador (Modos) ou oferecido no 1º acesso
+const tutOn=()=>{ if(TUT_FORCE) return true; try{ return !localStorage.getItem('amv_tut'); }catch(e){ return false; } };
+const tutPaid=()=>!!(ACC.profile&&ACC.profile.tutorial_at);
+function tutStart(){ TUT_FORCE=true; startFlow(null); }
+function tutOffer(n=0){                                 // 1º acesso: oferece a partida guiada (pode pular)
+  if(!ACC.user||!ACC.profile||tutPaid()||(ACC.profile.games|0)>0) return;
+  try{ if(localStorage.getItem('amv_tut_offer')) return; }catch(e){}
+  if(!document.querySelector('.scr.home')) return;
+  if($('#modal').classList.contains('on')||document.querySelector('.profscr')){ if(n<20) setTimeout(()=>tutOffer(n+1),1500); return; }
+  try{ localStorage.setItem('amv_tut_offer','1'); }catch(e){}
+  const box=el('div','mbox tutoff'); box.appendChild(el('div','xres','<b>🎓 Sua primeira batalha</b>'));
+  box.appendChild(el('div','pvnote','Jogue uma partida guiada contra a máquina e aprenda o básico em poucos minutos. Ao terminar, você ganha <b style="color:#ffd84a">3000 de Ouro</b>.'));
+  box.appendChild(btn('Começar tutorial','breathe',()=>{ closeModal(); tutStart(); }));
+  box.appendChild(btn('Pular','sec',()=>{ closeModal(); try{ localStorage.setItem('amv_tut','1'); }catch(e){} toast('Você pode jogar o tutorial quando quiser em Modos.'); }));
+  showModal(box); }
+async function tutReward(rw){                           // terminou a partida guiada: 3000 de Ouro, uma vez por conta
+  if(!SB||!ACC.user||tutPaid()) return;
+  try{ const {data}=await SB.rpc('tutorial_reward'); if(data&&data.ok){ if(ACC.profile){ ACC.profile.gold=data.gold_after; ACC.profile.tutorial_at=new Date().toISOString(); }
+      rw.appendChild(el('div','ln tutok','<span>🎓 Tutorial concluído!</span><b>+3000 de Ouro</b>')); try{ const r=rw.getBoundingClientRect(); flyCoins({x:r.left+r.width/2,y:r.bottom},30,'gold'); }catch(e){} sfx('heal'); }
+    else if(data&&data.reason==='ja_recebeu' && ACC.profile) ACC.profile.tutorial_at=ACC.profile.tutorial_at||new Date().toISOString(); }catch(e){} }
 function tutDone(){ try{ localStorage.setItem('amv_tut','1'); }catch(e){} if(G) G.tut=null; tutHide(); }
 function tutHide(){ document.querySelectorAll('.tut,.tutring').forEach(e=>e.remove()); }
 const TUT_STEPS=[
@@ -2129,7 +2153,7 @@ function tutCheck(){
   if(st.k==='played' && !G.tut.shown.has('hand')) return;
   G.tut.shown.add(st.k);
   const b=el('div','tut'+(st.arrow?' '+st.arrow:'')); b.style.top=st.top+'px'; if(st.ax) b.style.setProperty('--ax',st.ax);
-  b.appendChild(el('div','',st.txt)); const r=el('div','tr'); const sk=el('small','','Pular tutorial'); sk.onclick=()=>{ tutDone(); };
+  b.appendChild(el('div','',st.txt)); const r=el('div','tr'); const sk=el('small','','Pular tutorial'); sk.onclick=()=>{ if(G) G.tutSkip=true; tutDone(); };
   r.appendChild(st.last?el('span'):sk); r.appendChild(btn(st.ok||'Entendi','',()=>{ tutHide(); if(st.last) tutDone(); else setTimeout(tutCheck,250); })); b.appendChild(r);
   if(st.ring){ const g=el('div','tutring'); g.style.cssText=`left:${st.ring[0]}px;top:${st.ring[1]}px;width:${st.ring[2]}px;height:${st.ring[3]}px`; GL().appendChild(g); }
   GL().appendChild(b); sfx('click');
@@ -2530,19 +2554,21 @@ async function endTurnHuman(){            // botão da direita: preparação -> 
 function forfeit(){ if(!G || G.over){ quitToModes(); return; } closeModal(); netSend({t:'ff'}); endGame(1, true); }
 function endGame(winner, gaveUp){
   if(G.over) return; if(G.tut) tutDone(); G.over=true; G.busy=true; musicStop(); render();
-  const won=winner===0, life=Math.max(0,P(0).life), net=!!NET, oppLeft=NET&&NET.oppLeft, oppName=NET&&NET.opp?NET.opp.nickname:'';
+  const won=winner===0, life=Math.max(0,P(0).life), net=!!NET, tutRun=!!G.tutRun, tutSkip=!!G.tutSkip, oppLeft=NET&&NET.oppLeft, meLeft=NET&&NET.meLeft, oppName=NET&&NET.opp?NET.opp.nickname:'';
   const reward=net?rankReward(won, life, !!gaveUp):matchReward(won, life, !!gaveUp);
   setTimeout(async()=>{
     const box=el('div','mbox endbox');
     box.appendChild(el('div','big',`<span style="font-size:130px;font-weight:900;color:${won?'#2ee66b':'#e60012'}">${won?'VITÓRIA!':'DERROTA'}</span>`));
     if(gaveUp) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">Você desistiu da partida.</span>`));
-    if(oppLeft) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">${esc(oppName)} ${oppLeft==='desistiu'?'desistiu':'saiu da partida'}.</span>`));
+    if(oppLeft) box.appendChild(el('div','oleft',`<span style="font-size:40px;color:#bbb">${esc(oppName)} ${oppLeft==='desistiu'?'desistiu':'saiu da partida'}.</span>`));
+    if(meLeft) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">Sua conexão caiu por mais de 30 segundos.</span>`));
     const mv=mvpOf(); if(mv && DEFS[mv.id]){ const c=el('div','rmvp'); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[mv.id].mini}")`; im.onclick=()=>bigCardView(DEFS[mv.id]); c.appendChild(im);
       c.appendChild(el('div','tx',`<small>Carta destaque</small><b>${esc(DEFS[mv.id].name.split(' - ')[0])}</b><em>causou ${mv.n.toLocaleString('pt-BR')} de dano</em>`)); box.appendChild(c); }
     const rw=el('div','rew'); rw.appendChild(el('div','note','Calculando XP...')); box.appendChild(rw);
     const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); box.appendChild(row);
     showModal(box);
-    const rr=await reward; if(net){ if(rr.ok&&rr.private){ rw.innerHTML=''; rw.appendChild(el('div','note','Partida privada: sem XP e sem Ouro.')); } else if(rr.ok){ showReward(rw, rr); if(rr.ranked) rankBox(rw, rr); } else { rw.innerHTML=''; rw.appendChild(el('div','note','Resultado registrado.')); } netClose(); } else { showReward(rw, rr); if(ev0) eventResult(rw, ev0, won && !gaveUp && rr.ok && !rr.guest); }
+    const rr=await reward; if(net && rr && rr.won!=null && rr.won!==won){ const bg=box.querySelector('.big span'); if(bg){ bg.textContent=rr.won?'VITÓRIA!':'DERROTA'; bg.style.color=rr.won?'#2ee66b':'#e60012'; } const ol=box.querySelector('.oleft'); if(ol && !rr.won) ol.innerHTML='<span style="font-size:40px;color:#bbb">A partida já tinha terminado: sua conexão ficou fora por mais de 30 segundos.</span>'; }   // vale o que o servidor registrou primeiro
+    if(net){ if(rr.ok&&rr.private){ rw.innerHTML=''; rw.appendChild(el('div','note','Partida privada: sem XP e sem Ouro.')); } else if(rr.ok){ showReward(rw, rr); if(rr.ranked) rankBox(rw, rr); } else { rw.innerHTML=''; rw.appendChild(el('div','note','Resultado registrado.')); } netClose(); } else { showReward(rw, rr); if(ev0) eventResult(rw, ev0, won && !gaveUp && rr.ok && !rr.guest); if(tutRun && !tutSkip && !gaveUp && rr.ok && !rr.guest) tutReward(rw); }
   },gaveUp?150:900);
 }
 
@@ -2640,7 +2666,7 @@ async function beginMatch(first){
   if(SB && ACC.user) SB.rpc('start_match').then(()=>{},()=>{});       // o servidor marca o início (confere a duração no fim)
   const botDeck=EVT_BOT?Object.fromEntries(Object.entries(EVT_BOT.cartas).filter(([k])=>DEFS[k]).map(([k,v])=>[k,v|0])):BOT_DECK;
   G={p:[newPlayer(myDeck),newPlayer(botDeck)],turn:0,first,over:false,busy:true,pick:null,log:[],index:new Map(),turnNo:0,scen,deckIn:{...myDeck}};
-  G.tut=tutOn()?{shown:new Set()}:null;
+  G.tut=tutOn()?{shown:new Set()}:null; G.tutRun=!!G.tut; TUT_FORCE=false;
   G.p.forEach((pl,i)=>pl.deck.forEach(c=>{ c.own=i; }));        // dono da carta (o vazio é sempre o do dono)
   for(const p of [0,1]){
     const pl=P(p);
@@ -2680,15 +2706,40 @@ async function beginNetMatch(mv){                    // mesmas cartas, mesma ord
 }
 /* ---------- conexão em tempo real (Supabase Realtime) ---------- */
 function netOpen(mv){
-  NET={id:mv.id, side:mv.side, opp:mv.opp, mv, out:0, inq:0, buf:{}, inbox:[], wait:null, peer:false, lastSeen:Date.now(), tx:null};
-  if(window.__netTx){ NET.tx=window.__netTx; window.__netRecv=netRecv; NET.hb=setInterval(()=>NET&&NET.tx({t:'hb'}),5000); return; }       // testes locais
-  const ch=SB.channel('amv-m-'+mv.id,{config:{broadcast:{self:false}}});
-  ch.on('broadcast',{event:'m'},({payload})=>netRecv(payload));
-  ch.subscribe(st=>{ if(NET && st==='SUBSCRIBED') NET.ready=true; });
-  NET.ch=ch; NET.tx=m=>{ if(NET && NET.ready) ch.send({type:'broadcast',event:'m',payload:m}); else setTimeout(()=>NET&&NET.tx&&NET.tx(m),300); };
-  NET.hb=setInterval(()=>{ if(NET&&NET.ready) try{ ch.send({type:'broadcast',event:'m',payload:{t:'hb'}}); }catch(e){} },5000);
+  NET={id:mv.id, side:mv.side, opp:mv.opp, mv, out:0, inq:0, buf:{}, sent:{}, inbox:[], wait:null, peer:false, lastSeen:Date.now(), readyAt:Date.now(), tx:null};
+  if(window.__netTx){ NET.ready=true; NET.tx=m=>window.__netTx(m); window.__netRecv=netRecv; NET.hb=setInterval(()=>NET&&NET.tx({t:'hb',a:NET.inq}),3000); return; }       // testes locais
+  netChan();
+  NET.tx=m=>{ if(NET && NET.ready && NET.ch) try{ NET.ch.send({type:'broadcast',event:'m',payload:m}); }catch(e){} };   // sem conexão: a jogada fica guardada e vai quando voltar
+  NET.hb=setInterval(()=>{ if(!NET) return; if(NET.ready) NET.tx({t:'hb',a:NET.inq});                  // sinal de vida a cada 3 s, com a confirmação do que já chegou
+    else if(Date.now()-(NET.downAt||Date.now())>6000) netChan(); },3000);                                // caiu e não voltou sozinho: abre a conexão de novo
 }
-function netClose(){ if(!NET) return; try{ clearInterval(NET.hb); if(NET.ch) SB.removeChannel(NET.ch); }catch(e){} NET=null; }
+function netChan(){                                   // (re)abre o canal da partida
+  if(!NET||!SB) return; const old=NET.ch; if(old) try{ SB.removeChannel(old); }catch(e){}
+  NET.ready=false; NET.downAt=Date.now();
+  const ch=SB.channel('amv-m-'+NET.id,{config:{broadcast:{self:false}}}); NET.ch=ch;
+  ch.on('broadcast',{event:'m'},({payload})=>netRecv(payload));
+  ch.subscribe(st=>{ if(!NET||NET.ch!==ch) return;
+    if(st==='SUBSCRIBED'){ NET.ready=true; NET.readyAt=Date.now(); try{ ch.send({type:'broadcast',event:'m',payload:{t:'hb',a:NET.inq}}); }catch(e){} }
+    else if(NET.ready){ NET.ready=false; NET.downAt=Date.now(); } });
+}
+function netClose(){ if(!NET) return; try{ clearInterval(NET.hb); if(NET.ch) SB.removeChannel(NET.ch); }catch(e){} NET=null; netBar(); }
+document.addEventListener('visibilitychange',()=>{ if(!NET) return;                 // voltou para o jogo: dá um tempo para a conexão se refazer antes de julgar o oponente
+  if(document.hidden){ NET.hidAt=Date.now(); return; }
+  NET.readyAt=Date.now(); if(Date.now()-(NET.hidAt||Date.now())>4000 && !window.__netTx) netChan(); });
+window.addEventListener('online',()=>{ if(NET && !NET.ready && !window.__netTx) netChan(); });
+const NETBAR=document.createElement('div'); NETBAR.className='netbar'; setTimeout(()=>GL().appendChild(NETBAR),0);
+const NET_TOL=30000;                                   // tolerância de queda: 30 s
+function netBar(){                                     // aviso de conexão instável na partida online
+  if(!NET||!G||G.over){ NETBAR.classList.remove('on'); return; }
+  const now=Date.now(), meDown=!NET.ready||navigator.onLine===false, gone=now-(NET.lastSeen||now);
+  let t='';
+  if(meDown){ const d=now-(NET.downAt||now), left=Math.max(0,Math.ceil((NET_TOL-d)/1000)); t=`📶 Sua conexão caiu. Reconectando... ${left}s`;
+    if(d>NET_TOL){ NET.meLeft=true; endGame(1); return; } }
+  else if(gone>7000 && now-NET.readyAt>4000){ const left=Math.max(0,Math.ceil((NET_TOL-gone)/1000)); t=`📶 ${esc(NET.opp?NET.opp.nickname:'Oponente')} está com a conexão instável... ${left}s`;
+    if(gone>NET_TOL && now-NET.readyAt>8000){ NET.oppLeft='saiu'; endGame(0); return; } }
+  NETBAR.innerHTML=t; NETBAR.classList.toggle('on',!!t);
+}
+setInterval(netBar,500);
 async function netHandshake(){                       // espera os dois estarem conectados
   const t0=Date.now();
   while(NET && !NET.peer && Date.now()-t0<25000){ try{ NET.tx({t:'hi'}); }catch(e){} await sleep(700); }
@@ -2710,6 +2761,7 @@ async function rankedFlow(mode){
   const sp=el('div','mmspin'); s.appendChild(sp);
   const st=el('div','mms','Procurando oponente...'); s.appendChild(st);
   const tm=el('div','mmtm','0:00'); s.appendChild(tm);
+  const qn=el('div','mmq',''); s.appendChild(qn);                                     // quantos estão procurando e jogando agora
   let alive=true; const t0=Date.now(); const tick=setInterval(()=>{ const e=Math.floor((Date.now()-t0)/1000); tm.textContent=`${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}`; },500);
   const stop=()=>{ alive=false; clearInterval(tick); };
   s.appendChild(btn('Cancelar','sec',async()=>{ stop(); try{ await SB.rpc('rank_leave'); }catch(e){} quitToModes(); }));
@@ -2720,6 +2772,7 @@ async function rankedFlow(mode){
   while(alive && !mv){
     await sleep(1500); if(!alive) return;
     let q; try{ q=(await SB.rpc('rank_poll')).data; }catch(e){}
+    if(q && q.fila!=null) qn.innerHTML=`👥 Procurando agora: <b>${q.fila|0}</b> · ⚔️ Jogando agora: <b>${q.jogando|0}</b>`;
     if(q && q.match) mv=q.match;
     else if(q && q.gone){ try{ const j=(await SB.rpc('rank_join',{p_deck:deck,p_mode:mode})).data; if(j&&j.match) mv=j.match; }catch(e){} }
   }
@@ -3163,7 +3216,7 @@ const ERR_PT=[[/Invalid login credentials/i,'E-mail ou senha incorretos.'],[/Ema
   [/valid email|invalid format|Unable to validate email/i,'Digite um e-mail válido.'],[/provider is not enabled|Unsupported provider/i,'O login com Google ainda não foi ativado.'],
   [/rate limit|too many/i,'Muitas tentativas. Espere um pouco e tente de novo.'],[/Failed to fetch|NetworkError/i,'Sem conexão com o servidor. Verifique sua internet.']];
 const errPt=e=>{ const m=(e&&(e.message||e.error_description))||String(e); const f=ERR_PT.find(([r])=>r.test(m)); return f?f[1]:'Algo deu errado: '+m; };
-const fetchProfile=async()=>{ const {data,error}=await SB.from('profiles').select('nickname,avatar,xp,games,wins,losses,status,favs,crystals,gold,win_streak,honor,rank_streak,rank_wins,best_honor').eq('id',ACC.user.id).maybeSingle(); if(error) throw error; return data; };
+const fetchProfile=async()=>{ const {data,error}=await SB.from('profiles').select('nickname,avatar,xp,games,wins,losses,status,favs,crystals,gold,win_streak,honor,rank_streak,rank_wins,best_honor,tutorial_at').eq('id',ACC.user.id).maybeSingle(); if(error) throw error; return data; };
 async function loadProfile(){
   ACC.profile=null; if(!SB||!ACC.user) return;
   try{
@@ -3179,6 +3232,7 @@ function accRefresh(){
   accBusy=(async()=>{ try{
     await loadProfile(); accChip(); loadMult(); loadCollection(); loadCosmetics(); pixPending(); if(ACC.user) touchLogin(); else loadMissions();
     if(ACC.user && ACC.profile && !ACC.profile.nickname && !G && !$('#modal').classList.contains('on')) profileEdit(true);   // conta nova (ex.: Google) sem apelido
+    setTimeout(()=>tutOffer(),1500);
   } finally { accBusy=null; } })();
   return accBusy;
 }
@@ -3232,6 +3286,7 @@ function authModal(mode){
   const em=mode==='login'?inp('E-mail ou nome de usuário'):inp('E-mail','email'), pw=inp('Senha (mínimo 6 caracteres)','password');
   if(mode==='login'){ em.autocomplete='username'; em.autocapitalize='none'; }
   const err=el('div','err'); f.appendChild(err);
+  if(mode==='signup') f.appendChild(el('div','legal','Ao criar a conta, você concorda com os <a href="termos.html" target="_blank">Termos de Uso</a> e a <a href="privacidade.html" target="_blank">Política de Privacidade</a>. Menores de 18 anos precisam da autorização dos pais ou responsáveis.'));
   const go=btn(mode==='login'?'Entrar':'Criar conta','',async()=>{
     err.textContent=''; go.disabled=true;
     try{
@@ -3439,7 +3494,8 @@ function settingsModal(){
   tg('🎵 Música','music',()=>{ musicOn=CFG.music; if(!musicOn) MUSIC.pause(); else if(G&&!G.over) musicStart(); });
   tg('🔊 Som','sfx'); tg('📳 Vibração','vib');
   if(ACC.user){ const pid=playerId(ACC.user.id); const r=el('div','tgl id',`<span>🆔 ID do jogador</span><b>${pid}</b>`); r.onclick=()=>{ try{ navigator.clipboard.writeText(pid); toast('ID copiado!'); }catch(e){} }; f.appendChild(r); }
-  const tb=el('div','tgl go','<span>🎓 Rever o tutorial</span><b>›</b>'); tb.onclick=()=>{ try{ localStorage.removeItem('amv_tut'); }catch(e){} toast('O tutorial vai aparecer na próxima partida contra a máquina.'); }; f.appendChild(tb);
+  const tb=el('div','tgl go','<span>🎓 Rever o tutorial</span><b>›</b>'); tb.onclick=()=>{ closeModal(); setTimeout(tutStart,50); }; f.appendChild(tb);
+  const lg=el('div','tgl go','<span>📄 Termos e Privacidade</span><b>›</b>'); lg.onclick=()=>window.open('termos.html','_blank'); f.appendChild(lg);
   const rb=el('div','tgl go','<span>📖 Regras</span><b>›</b>'); rb.onclick=()=>{ closeModal(); setTimeout(()=>{ nav('rules'); rulesModal(); },50); }; f.appendChild(rb);
   const IG='<svg viewBox="0 0 48 48" width="120" height="120"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".85" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="3" y="3" width="42" height="42" rx="12" fill="url(#igg)"/><rect x="12" y="12" width="24" height="24" rx="7" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="24" cy="24" r="5.6" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="32.4" cy="15.6" r="2" fill="#fff"/></svg>';
   const TT='<svg viewBox="0 0 48 48" width="120" height="120"><rect x="3" y="3" width="42" height="42" rx="12" fill="#000"/><g transform="translate(13 9)"><path d="M14 0h5c.3 4 2.8 6.6 7 7v5c-2.6 0-5-.8-7-2.2V20a9 9 0 1 1-9-9h1v5.2a4 4 0 1 0 3 3.8z" fill="#25f4ee" transform="translate(-1 -1)"/><path d="M14 0h5c.3 4 2.8 6.6 7 7v5c-2.6 0-5-.8-7-2.2V20a9 9 0 1 1-9-9h1v5.2a4 4 0 1 0 3 3.8z" fill="#fe2c55" transform="translate(1 1)"/><path d="M14 0h5c.3 4 2.8 6.6 7 7v5c-2.6 0-5-.8-7-2.2V20a9 9 0 1 1-9-9h1v5.2a4 4 0 1 0 3 3.8z" fill="#fff"/></g></svg>';
@@ -3565,7 +3621,7 @@ function titleScreen(){
     if(!e){ ev.querySelector('b').textContent='Nenhum evento agora'; ev.querySelector('small').textContent='Ver modos de batalha'; return; }
     const w=evWindow(e), end=w.on?w.end:w.start, k=ev.querySelector('.hk'); k.textContent=e.modo==='pvp'?'Evento PvP':'Evento PvE'; k.className='hk '+(e.modo==='pvp'?'pvp':'pve');
     ev.querySelector('b').textContent=e.nome||'Evento'; homeArt(ev,e.banner,'Banners/Eventos');    ev.querySelector('small').textContent=end?`${w.on?'Termina':'Começa'} ${new Date(end).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''; });
-  CUR_TAB='home'; DECK_LEAVE=null; tabBar(s,'home');
+  CUR_TAB='home'; DECK_LEAVE=null; tabBar(s,'home'); setTimeout(()=>tutOffer(),1200);
   s.classList.add('enter'); setTimeout(()=>s.classList.remove('enter'),1100);
   setScreen(s); accChip(); guardHome(); loadNews(); loadGifts();
 }
@@ -3771,6 +3827,7 @@ function crystalShop(){
   SB.rpc('crystal_first_available').then(({data})=>{ if(data===true) { fb.style.display=''; box.classList.add('first'); } }).catch(()=>{});
   CPACKS.forEach(n=>{ const b=CBONUS[n]||0; const c=el('div','cpk',`${b?`<i class="cpb">+${b} bônus</i>`:''}<i class="cp2">x2</i><img src="${vq('Icones/Pacotes/'+n+'.webp')}" alt=""><b>${n}${b?`<small> +${b}</small>`:''} cristais</b><em>${brl(n)}</em>`); c.onclick=()=>{ sfx('click'); pixBuy(n); }; g.appendChild(c); });
   box.appendChild(el('div','cpwho',PIX_WHO));   // aviso: o Pix aparece no nome do titular da conta
+  box.appendChild(el('div','legal','Sem reembolso após a entrega dos cristais. Menores de 18 anos: só com autorização dos pais ou responsáveis. <a href="termos.html" target="_blank">Termos de Uso</a> · <a href="privacidade.html" target="_blank">Privacidade</a>'));
   box.appendChild(btn('Fechar','sec',closeModal)); showModal(box);
 }
 async function pixBuy(n){
@@ -4172,7 +4229,8 @@ function modesScreen(){
     if(!list.length){ L.appendChild(el('div','bempty','Nenhum evento agora. Volte mais tarde!')); return; } const ends=[]; list.forEach(e=>L.appendChild(eventBanner(e,ends))); clearInterval(s._t); s._t=setInterval(()=>{ if(!s.isConnected){ clearInterval(s._t); return; } ends.forEach(f=>f()); },1000); };
   L.appendChild(el('div','bempty','Carregando eventos...')); loadEvents().then(()=>{ if(s.isConnected) draw(); });
   const rk=el('button','brank',`<span>🏆</span><div><b>Ranqueada</b><small>${ACC.user&&ACC.profile?`${rankName(ACC.profile.honor)} · ${ACC.profile.honor|0} de honra`:'Suba de patente contra outros jogadores.'}</small></div><i>›</i>`);
-  rk.onclick=rankedFlow; s.appendChild(rk);                                               // bem embaixo, perto do dedo
+  rk.onclick=rankedFlow; s.appendChild(rk);
+  const tb=el('button','btutb',`🎓 Tutorial${ACC.user&&ACC.profile&&!tutPaid()?' <em>+3000 de Ouro</em>':''}`); tb.onclick=()=>{ sfx('click'); tutStart(); }; s.insertBefore(tb,L);   // jogar a partida guiada de novo                                               // bem embaixo, perto do dedo
   tabBar(s,'modes'); setScreen(s);
 }
 // ===== Notícias =====
