@@ -1033,7 +1033,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261130-210156';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261130-212216';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3739,7 +3739,7 @@ function bannerView(ban, d, c){
   const st=el('div','bstars','<img src="Icones/16.png" alt="">'.repeat(STARS[d.id]||5)); st.style.cssText=`right:${100-sr.x}%;top:${sr.y}%;height:${sr.s}cqh`; ban.appendChild(st);
   ban.style.backgroundImage=`url("${vq(bg.file?bg.file:'Banners/'+d.id+'.jpg')}")`; ban.style.backgroundSize=bg.size+'%'; ban.style.backgroundPosition=`${bg.x}% ${bg.y}%`; bgSlides(ban,bg,'Banners');   // fundo: arte do banner ou outra arte escolhida no Arsenal
   const buy=()=>buyCard(d,{...c,cry:cf.cristais|0},false,true);
-  const a=el('div','bava'+(ACC.user&&ownAvatar(d.id)?' own':'')); a.appendChild(avatarEl(d.id));   // avatar já comprado: cor apagada, como as cartas a.appendChild(el('div','bavt','+ Avatar')); a.style.cssText=`left:${av.x}%;top:${av.y}%;height:${av.s}%`; ban.appendChild(a);
+  const a=el('div','bava'+(ACC.user&&ownAvatar(d.id)?' own':'')); a.appendChild(avatarEl(d.id)); a.appendChild(el('div','bavt','+ Avatar')); a.style.cssText=`left:${av.x}%;top:${av.y}%;height:${av.s}%`; ban.appendChild(a);   // avatar já comprado: cor apagada, como as cartas
   ban.onclick=buy; ban.style.cursor='pointer';   // tocar em qualquer lugar do banner abre a compra
   const cry=cf.cristais|0; ban.appendChild(el('div','ppr',golds(c.gold)+(cry?crys(cry):'')));   // preço do banner (cristais só se marcado no Arsenal)
   const t=shopTile(d, '', buy); t.classList.add('bcard'); t.onclick=null;
