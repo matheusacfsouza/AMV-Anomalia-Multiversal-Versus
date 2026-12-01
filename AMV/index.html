@@ -361,7 +361,8 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .sbq{font-size:34px;color:#cfd6e0}
 .sbrow{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center;gap:24px}.sbrow .btn.sbuy{width:auto;min-width:300px;font-size:48px;padding:20px 30px}.sbrow .btn.sbuy .cry{width:60px;height:60px}
 .sht{flex:1;text-align:left;padding-left:6px;font-size:64px;font-weight:900;font-style:italic}
-.cry.gold{object-fit:contain;vertical-align:middle}
+img.cry{object-fit:contain;vertical-align:middle}
+.crybox.cry2 .cplus{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#2bc26b;color:#fff;font-size:40px;line-height:1;margin-left:4px}.crybox.cry2:not(.coinhud){cursor:pointer}
 .shc{cursor:pointer}.shc .cplus{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#2bc26b;color:#fff;font-size:34px;line-height:1;margin-left:4px}
 .cshop{width:960px;max-width:96vw}.cshop .xres{font-size:46px}.cpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:24px 0}
 .cpk{background:linear-gradient(180deg,#2a2f63,#151935);border:3px solid #5a63c7;border-radius:28px;padding:16px 10px 20px;text-align:center;cursor:pointer;transition:transform .12s}.cpk:active{transform:scale(.96)}
@@ -1040,7 +1041,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261130-235335';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-000653';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3038,7 +3039,7 @@ function xpBar(xp){ const li=levelInfo(xp), b=el('div','xpbar'); const f=el('i')
   requestAnimationFrame(()=>{ f.style.width=(li.need?100*li.into/li.need:100)+'%'; }); return b; }
 let MULT=1;
 /* ---- Cristais AMV: ícone provisório (será trocado pela arte definitiva) ---- */
-const CRYSTAL_SVG='<svg class="cry" viewBox="0 0 64 64"><defs><linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9f3ff"/><stop offset=".5" stop-color="#5aa8ff"/><stop offset="1" stop-color="#8a4dff"/></linearGradient></defs><path d="M32 3 54 22 32 61 10 22Z" fill="url(#cg1)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 22h44M32 3l-9 19 9 39 9-39z" fill="none" stroke="#ffffffaa" stroke-width="2" stroke-linejoin="round"/></svg>';
+const CRYSTAL_SVG='<img class="cry" src="Icones/cristal.png" alt="Cristais AMV" draggable="false">';   // ícone dos Cristais AMV (Icones/Cristais AMV - 5.png)
 const GOLD_SVG='<img class="cry gold" src="Icones/ouro.png" alt="Ouro" draggable="false">';   // ícone do ouro (Icones/Ouro.png)
 const golds=n=>`${GOLD_SVG}<b>${(n|0).toLocaleString('pt-BR')}</b>`;
 function flyCoins(from, n, kind){                   // moedas voando até o contador, que aparece no topo e sobe o número
@@ -3114,7 +3115,7 @@ function accChip(){
   home.querySelector('.tbn.mail').classList.toggle('dot', NEWS.length>0 && NEWS[0].id>newsSeen());
   home.querySelectorAll('.crybox,.coins').forEach(x=>x.remove());
   if(ACC.user && ACC.profile && ACC.profile.nickname){ const row=el('div','coins'); const gb=el('div','crybox goldbox',golds(ACC.profile.gold)); gb.title='Ouro'; row.appendChild(gb); home.appendChild(row);
-    const cc=el('div','crybox cry2',crys(ACC.profile.crystals)); cc.title='Cristais AMV'; row.appendChild(cc); }
+    const cc=el('div','crybox cry2',crys(ACC.profile.crystals)+'<span class="cplus">+</span>'); cc.title='Comprar Cristais AMV'; cc.onclick=e=>{ e.stopPropagation(); sfx('click'); crystalShop(); }; row.appendChild(cc); }   // + verde: comprar cristais
   document.querySelectorAll('.tab.t-mis').forEach(t=>t.classList.toggle('dot', misDot()));
   let fs=home.querySelector('.streak'); if(fs) fs.remove();
   const sk=myStreak(); if(sk>=2){ fs=el('div','streak',`<span>🔥</span><b>${sk}</b>`); fs.title=`${sk} vitórias seguidas: +${streakPct(sk)}% de XP e ouro`; fs.onclick=e=>{ e.stopPropagation(); toast(`🔥 ${sk} vitórias seguidas: +${streakPct(sk)}% de XP e Ouro`); }; const ch=home.querySelector('.acc'); if(ch){ ch.appendChild(fs); } else home.appendChild(fs); if(0){ fs.style.left=(ch.offsetLeft+ch.offsetWidth+14)+'px'; fs.style.top=(ch.offsetTop+ch.offsetHeight/2)+'px'; fs.style.transform='translateY(-50%)'; } }
