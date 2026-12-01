@@ -367,6 +367,9 @@ img.cry{object-fit:contain;vertical-align:middle}
 .cshop{width:960px;max-width:96vw}.cshop .xres{font-size:46px}.cpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:24px 0}
 .cpk{background:linear-gradient(180deg,#2a2f63,#151935);border:3px solid #5a63c7;border-radius:28px;padding:16px 10px 20px;text-align:center;cursor:pointer;transition:transform .12s}.cpk:active{transform:scale(.96)}
 .cpk img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 18px #000a)}.cpk b{display:block;font-size:40px;color:#bfe3ff}.cpk em{display:inline-block;margin-top:8px;font-style:normal;font-size:34px;font-weight:900;color:#fff;background:linear-gradient(180deg,#36d17c,#169a50);border-radius:20px;padding:6px 22px}
+.pixok{text-align:center;padding:10px 0 6px}.pixok h2{font-size:64px;margin:6px 0;color:#5dff8f;text-shadow:0 0 24px #5dff8f88}.pixok img{width:360px;height:360px;object-fit:contain;filter:drop-shadow(0 12px 26px #7a5cffaa);animation:pixPop .7s cubic-bezier(.2,1.6,.4,1)}
+.pixok .pq{font-size:52px;font-weight:900;color:#bfe3ff;display:flex;align-items:center;justify-content:center;gap:12px}.pixok .pq .cry{width:60px;height:60px}.pixok p{font-size:30px;color:#cfd6e0;margin:10px 0 22px}
+@keyframes pixPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
 .cpnote{font-size:26px;color:#9aa3b8;line-height:1.35}.pixbox{text-align:center}.pixbox .qr{width:520px;height:520px;background:#fff;border-radius:24px;padding:16px;box-sizing:border-box;margin:16px auto;display:block}
 .pixbox textarea{width:100%;height:120px;font-size:22px;border-radius:16px;background:#0d1020;color:#cfd6e0;border:2px solid #39406a;padding:12px;box-sizing:border-box;resize:none}.pixst{font-size:32px;color:#ffd84d;margin:14px 0}.pixst.ok{color:#5dff8f}
 .shg,.shc{display:flex;align-items:center;gap:8px;font-size:34px;font-weight:900;padding:8px 18px;border-radius:30px;background:#000a;border:3px solid #fff}.shg .cry,.shc .cry{width:44px;height:44px}
@@ -1041,7 +1044,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-000653';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-005231';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3095,7 +3098,7 @@ let accBusy=null;
 function accRefresh(){
   if(accBusy) return accBusy;
   accBusy=(async()=>{ try{
-    await loadProfile(); accChip(); loadMult(); loadCollection(); loadCosmetics(); if(ACC.user) touchLogin(); else loadMissions();
+    await loadProfile(); accChip(); loadMult(); loadCollection(); loadCosmetics(); pixPending(); if(ACC.user) touchLogin(); else loadMissions();
     if(ACC.user && ACC.profile && !ACC.profile.nickname && !G && !$('#modal').classList.contains('on')) profileEdit(true);   // conta nova (ex.: Google) sem apelido
   } finally { accBusy=null; } })();
   return accBusy;
@@ -3653,6 +3656,23 @@ async function shopScreen(tab, side){
 }
 const CPACKS=[5,10,20,50,100,200];                                     // pacotes de Cristais AMV (preço real vem do servidor: game_config cristais_pacotes)
 const brl=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
+const pixSeenL=()=>{ try{ return JSON.parse(localStorage.getItem('amv_pix_seen')||'[]'); }catch(e){ return []; } };
+const pixSeen=id=>{ try{ const l=pixSeenL(); if(!l.includes(id)){ l.push(id); localStorage.setItem('amv_pix_seen',JSON.stringify(l.slice(-50))); } }catch(e){} };
+function pixApproved(n, total){                                          // mensagem de Pix aprovado na tela do jogador
+  if(total!=null && ACC.profile) ACC.profile.crystals=total;
+  const pk=CPACKS.includes(n)?n:CPACKS.filter(x=>x<=n).pop()||5;
+  const box=el('div','mbox cshop pixok',`<h2>✅ Pix aprovado!</h2><img src="${vq('Icones/Pacotes/'+pk+'.webp')}" alt=""><div class="pq">+${n} ${CRYSTAL_SVG}</div><p>Os Cristais AMV já estão na sua conta. Obrigado pela compra!</p>`);
+  box.appendChild(btn('Oba!','',()=>{ closeModal(); accChip(); flyCoins({x:540,y:900},Math.min(20,6+n/10|0),'cry'); const sh=document.querySelector('.shopscr .shc'); if(sh) sh.innerHTML=crys(ACC.profile.crystals)+'<span class="cplus">+</span>'; }));
+  showModal(box); sfx('heal'); vib([30,40,60]);
+}
+async function pixPending(){                                             // Pix pago com o jogo fechado: avisa quando o jogador voltar
+  if(!SB||!ACC.user) return; try{
+    const since=new Date(Math.max(Date.now()-7*864e5, Date.parse('2026-12-01T04:05:00Z'))).toISOString();   // só compras feitas depois que este aviso entrou no jogo
+    const {data}=await SB.from('crystal_orders').select('id,crystals,paid_at').eq('credited',true).gte('paid_at',since).order('paid_at',{ascending:true});
+    const seen=pixSeenL(), novos=(data||[]).filter(o=>!seen.includes(o.id)); if(!novos.length) return;
+    novos.forEach(o=>pixSeen(o.id)); const n=novos.reduce((t,o)=>t+(o.crystals|0),0);
+    const wait=()=>{ if(G||$('#modal').classList.contains('on')){ setTimeout(wait,3000); return; } pixApproved(n); }; wait();
+  }catch(e){} }
 function crystalShop(){
   if(!ACC.user||!ACC.profile){ toast('Entre na sua conta para comprar Cristais AMV.'); return; }
   if(!SB){ toast('Sem conexão com o servidor.'); return; }
@@ -3681,7 +3701,7 @@ async function pixBuy(n){
     try{ const {data}=await SB.functions.invoke('pix',{body:{action:'check',order:r.order}});
       if(data&&data.status==='approved'){ alive=false; st.className='pixst ok'; st.textContent=`Pagamento confirmado! +${n} cristais`;
         if(data.total!=null) ACC.profile.crystals=data.total; else ACC.profile.crystals=(ACC.profile.crystals|0)+n;
-        sfx('heal'); vib([30,40,60]); setTimeout(()=>{ closeModal(); accChip(); flyCoins({x:540,y:900},Math.min(20,6+n/10|0),'cry'); const sh=document.querySelector('.shopscr .shc'); if(sh) sh.innerHTML=crys(ACC.profile.crystals)+'<span class="cplus">+</span>'; },1400); return; }
+        pixSeen(r.order); setTimeout(()=>pixApproved(n),600); return; }
       if(data&&['expired','canceled','cancelled','failed'].includes(data.status)){ st.textContent='Este Pix não está mais válido. Gere outro.'; return; } }catch(e){}
     setTimeout(tick,4000); };
   setTimeout(tick,3000);
