@@ -727,7 +727,7 @@
   "baralhos": [
    {
     "nome": "Água - Família Ma Mei",
-    "avatar": 32,
+    "avatar": 33,
     "cartas": {
      "26": 3,
      "27": 2,
@@ -791,11 +791,10 @@
    ],
    "quando": "semanal",
    "dias": [
-    3,
-    4
+    1
    ],
-   "de": "00:00",
-   "ate": "24:00",
+   "de": "08:00",
+   "ate": "20:00",
    "loot": {
     "31": 55.934,
     "32": 15.385,
@@ -867,8 +866,8 @@
    },
    "maquina": [
     {
-     "nome": "Mee Ma Mei",
-     "avatar": 32,
+     "nome": "Shifu Ma Mei",
+     "avatar": 33,
      "cartas": {
       "26": 3,
       "27": 2,
