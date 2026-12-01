@@ -361,6 +361,13 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .sbq{font-size:34px;color:#cfd6e0}
 .sbrow{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center;gap:24px}.sbrow .btn.sbuy{width:auto;min-width:300px;font-size:48px;padding:20px 30px}.sbrow .btn.sbuy .cry{width:60px;height:60px}
 .sht{flex:1;text-align:left;padding-left:6px;font-size:64px;font-weight:900;font-style:italic}
+.cry.gold{object-fit:contain;vertical-align:middle}
+.shc{cursor:pointer}.shc .cplus{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#2bc26b;color:#fff;font-size:34px;line-height:1;margin-left:4px}
+.cshop{width:960px;max-width:96vw}.cshop .xres{font-size:46px}.cpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:24px 0}
+.cpk{background:linear-gradient(180deg,#2a2f63,#151935);border:3px solid #5a63c7;border-radius:28px;padding:16px 10px 20px;text-align:center;cursor:pointer;transition:transform .12s}.cpk:active{transform:scale(.96)}
+.cpk img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 18px #000a)}.cpk b{display:block;font-size:40px;color:#bfe3ff}.cpk em{display:inline-block;margin-top:8px;font-style:normal;font-size:34px;font-weight:900;color:#fff;background:linear-gradient(180deg,#36d17c,#169a50);border-radius:20px;padding:6px 22px}
+.cpnote{font-size:26px;color:#9aa3b8;line-height:1.35}.pixbox{text-align:center}.pixbox .qr{width:520px;height:520px;background:#fff;border-radius:24px;padding:16px;box-sizing:border-box;margin:16px auto;display:block}
+.pixbox textarea{width:100%;height:120px;font-size:22px;border-radius:16px;background:#0d1020;color:#cfd6e0;border:2px solid #39406a;padding:12px;box-sizing:border-box;resize:none}.pixst{font-size:32px;color:#ffd84d;margin:14px 0}.pixst.ok{color:#5dff8f}
 .shg,.shc{display:flex;align-items:center;gap:8px;font-size:34px;font-weight:900;padding:8px 18px;border-radius:30px;background:#000a;border:3px solid #fff}.shg .cry,.shc .cry{width:44px;height:44px}
 .stabs{display:flex;border-bottom:3px solid #2a3150}
 .stab{flex:1;text-align:center;font-size:42px;font-weight:900;font-style:italic;padding:18px 0;color:#7f8fc4;cursor:pointer}.stab.on{color:#fff;box-shadow:inset 0 -8px 0 #7fd6f5}
@@ -1033,7 +1040,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261130-212216';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261130-235335';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3032,7 +3039,7 @@ function xpBar(xp){ const li=levelInfo(xp), b=el('div','xpbar'); const f=el('i')
 let MULT=1;
 /* ---- Cristais AMV: ícone provisório (será trocado pela arte definitiva) ---- */
 const CRYSTAL_SVG='<svg class="cry" viewBox="0 0 64 64"><defs><linearGradient id="cg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9f3ff"/><stop offset=".5" stop-color="#5aa8ff"/><stop offset="1" stop-color="#8a4dff"/></linearGradient></defs><path d="M32 3 54 22 32 61 10 22Z" fill="url(#cg1)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 22h44M32 3l-9 19 9 39 9-39z" fill="none" stroke="#ffffffaa" stroke-width="2" stroke-linejoin="round"/></svg>';
-const GOLD_SVG='<svg class="cry gold" viewBox="0 0 64 64"><defs><radialGradient id="gg1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffc928"/><stop offset="1" stop-color="#c47a00"/></radialGradient></defs><circle cx="32" cy="32" r="28" fill="url(#gg1)" stroke="#7a4a00" stroke-width="3"/><circle cx="32" cy="32" r="19" fill="none" stroke="#a86400" stroke-width="3" opacity=".7"/><path d="M26 22h12l-3 6h4l-11 15 3-11h-5z" fill="#fff3b8" stroke="#a86400" stroke-width="1.5"/></svg>';
+const GOLD_SVG='<img class="cry gold" src="Icones/ouro.png" alt="Ouro" draggable="false">';   // ícone do ouro (Icones/Ouro.png)
 const golds=n=>`${GOLD_SVG}<b>${(n|0).toLocaleString('pt-BR')}</b>`;
 function flyCoins(from, n, kind){                   // moedas voando até o contador, que aparece no topo e sobe o número
   kind=kind||'cry'; const G1=kind==='gold', key=G1?'gold':'crystals', fmt=G1?golds:crys, ico=G1?GOLD_SVG:CRYSTAL_SVG;
@@ -3623,7 +3630,7 @@ async function shopScreen(tab, side){
   const ov=el('div','shopscr');
   const hd=el('div','shd');
   hd.appendChild(el('div','sht','Loja'));
-  hd.appendChild(el('div','shc',crys(ACC.profile?ACC.profile.crystals:0)));
+  const shc=el('div','shc',crys(ACC.profile?ACC.profile.crystals:0)+'<span class="cplus">+</span>'); shc.onclick=()=>{ sfx('click'); crystalShop(); }; hd.appendChild(shc);   // tocar nos cristais: comprar cristais
   hd.appendChild(el('div','shg',golds(ACC.profile?ACC.profile.gold:0)));
   ov.appendChild(hd);
   const body=el('div','sbody'); ov.appendChild(body);
@@ -3642,6 +3649,41 @@ async function shopScreen(tab, side){
   else if(SHOPV.side==='all') shopAll(mn);
   else if(SHOPV.side==='av') shopAvatars(mn);
   else shopBacks(mn);
+}
+const CPACKS=[5,10,20,50,100,200];                                     // pacotes de Cristais AMV (preço real vem do servidor: game_config cristais_pacotes)
+const brl=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
+function crystalShop(){
+  if(!ACC.user||!ACC.profile){ toast('Entre na sua conta para comprar Cristais AMV.'); return; }
+  if(!SB){ toast('Sem conexão com o servidor.'); return; }
+  const box=el('div','mbox cshop'); box.appendChild(el('div','xres','<b>Cristais AMV</b>'));
+  const g=el('div','cpgrid'); box.appendChild(g);
+  CPACKS.forEach(n=>{ const c=el('div','cpk',`<img src="${vq('Icones/Pacotes/'+n+'.webp')}" alt=""><b>${n} cristais</b><em>${brl(n)}</em>`); c.onclick=()=>{ sfx('click'); pixBuy(n); }; g.appendChild(c); });
+  box.appendChild(el('div','cpnote','Pagamento por Pix pelo Mercado Pago. Os cristais entram na sua conta assim que o pagamento é confirmado.'));
+  box.appendChild(btn('Fechar','sec',closeModal)); showModal(box);
+}
+async function pixBuy(n){
+  const box=el('div','mbox cshop pixbox'); box.appendChild(el('div','xres',`<b>${n} Cristais AMV · ${brl(n)}</b>`));
+  const st=el('div','pixst','Gerando o Pix...'); box.appendChild(st); showModal(box);
+  let alive=true; const stop=()=>{ alive=false; };
+  const back=btn('Voltar','sec',()=>{ stop(); crystalShop(); });
+  let r; try{ const {data,error}=await SB.functions.invoke('pix',{body:{cristais:n}}); r=error?{ok:false,reason:'rede'}:data; }catch(e){ r={ok:false,reason:'rede'}; }
+  if(!r||!r.ok){ st.textContent={config:'Compra de cristais indisponível no momento.',limite:'Muitos Pix gerados em pouco tempo. Espere alguns minutos.',login:'Entre de novo na sua conta.',pacote:'Pacote indisponível.'}[r&&r.reason]||('Não foi possível gerar o Pix agora.'+(r&&r.detail?` (${r.detail})`:'')); box.appendChild(back); return; }
+  if(r.qr_b64){ const im=el('img','qr'); im.src='data:image/png;base64,'+r.qr_b64; box.insertBefore(im,st); }
+  const ta=el('textarea'); ta.readOnly=true; ta.value=r.qr||''; box.insertBefore(ta,st);
+  const cp=btn('📋 Copiar código Pix','',async()=>{ try{ await navigator.clipboard.writeText(ta.value); toast('Código copiado! Cole no app do seu banco.'); }catch(e){ ta.select(); document.execCommand('copy'); toast('Código copiado!'); } }); box.insertBefore(cp,st);
+  const end=new Date(r.expires_at).getTime();
+  st.textContent='Aguardando o pagamento...';
+  box.appendChild(el('div','cpnote','Abra o app do seu banco, escolha Pix → Copia e Cola (ou leia o QR Code) e pague. Pode deixar esta tela aberta: os cristais entram sozinhos.')); box.appendChild(back);
+  const tick=async()=>{ if(!alive||!document.body.contains(box)) return;
+    const left=end-Date.now(); if(left<=0){ st.textContent='Este Pix expirou. Gere outro se ainda quiser comprar.'; return; }
+    const mm=Math.floor(left/60000), ss=Math.floor(left%60000/1000); st.textContent=`Aguardando o pagamento... (${mm}:${String(ss).padStart(2,'0')})`;
+    try{ const {data}=await SB.functions.invoke('pix',{body:{action:'check',order:r.order}});
+      if(data&&data.status==='approved'){ alive=false; st.className='pixst ok'; st.textContent=`Pagamento confirmado! +${n} cristais`;
+        if(data.total!=null) ACC.profile.crystals=data.total; else ACC.profile.crystals=(ACC.profile.crystals|0)+n;
+        sfx('heal'); vib([30,40,60]); setTimeout(()=>{ closeModal(); accChip(); flyCoins({x:540,y:900},Math.min(20,6+n/10|0),'cry'); const sh=document.querySelector('.shopscr .shc'); if(sh) sh.innerHTML=crys(ACC.profile.crystals)+'<span class="cplus">+</span>'; },1400); return; }
+      if(data&&['expired','canceled','cancelled','failed'].includes(data.status)){ st.textContent='Este Pix não está mais válido. Gere outro.'; return; } }catch(e){}
+    setTimeout(tick,4000); };
+  setTimeout(tick,3000);
 }
 const starRow=n=>`<img src="Icones/16.png" alt="">×${n}`;
 function shopTile(d, line, onClick){
@@ -3715,7 +3757,7 @@ function buyPack(pk, ids){
   box.appendChild(el('div','sbq',`Você leva as ${ids.length} cartas de uma vez. Toque numa carta pequena para ver grande.`));
   const br=el('div','row sbrow');
   const go=cur=>async()=>{ const price=cur==='gold'?pk.ouro:pk.cristais, bal=cur==='gold'?(ACC.profile.gold|0):(ACC.profile.crystals|0);
-    if(bal<price){ toast(cur==='gold'?'Você não tem ouro suficiente.':'Você não tem Cristais AMV suficientes.'); return; }
+    if(bal<price){ (cur==='gold'?toast('Você não tem ouro suficiente.'):(toast('Você não tem Cristais AMV suficientes.'),crystalShop())); return; }
     const {data,error}=await SB.rpc('buy_pack',{p_pack:pk.id,p_cur:cur});
     if(error||!data||!data.ok){ toast({saldo:'Saldo insuficiente.',fora_da_loja:'Esse pack não está mais na Loja.'}[data&&data.reason]||'Não foi possível comprar agora.'); return; }
     if(!COLL) COLL={}; ids.forEach(id=>{ COLL[id]=(COLL[id]|0)+1; }); ACC.profile.gold=data.total_gold; ACC.profile.crystals=data.total_crystals;
@@ -3798,7 +3840,7 @@ function buyCos(kind, item, name, preview, price, after){
   box.appendChild(el('div','xres',`<b>${esc(name)}</b>`));
   const row=el('div','row sbrow');
   const go=cur=>async()=>{ const bal=cur==='gold'?(ACC.profile.gold|0):(ACC.profile.crystals|0);
-    if(bal<price[cur]){ toast(cur==='gold'?'Você não tem ouro suficiente.':'Você não tem Cristais AMV suficientes.'); return; }
+    if(bal<price[cur]){ (cur==='gold'?toast('Você não tem ouro suficiente.'):(toast('Você não tem Cristais AMV suficientes.'),crystalShop())); return; }
     const {data,error}=await SB.rpc('buy_cosmetic',{p_kind:kind,p_item:item,p_cur:cur});
     if(error||!data||!data.ok){ toast({saldo:'Saldo insuficiente.',possui:'Você já tem esse item.'}[data&&data.reason]||'Não foi possível comprar agora.'); return; }
     ACC.profile.gold=data.total_gold; ACC.profile.crystals=data.total_crystals;
@@ -3815,7 +3857,7 @@ function buyCard(d, c, full, bundle){
   if(bundle){ const b=el('div','sbund'+(ownAvatar(d.id)?' own':'')); b.appendChild(avatarEl(d.id)); b.appendChild(el('div','',ownAvatar(d.id)?`<b>Carta + Avatar</b><small>Você já tem este avatar: leva só a carta.</small>`:`<b>Carta + Avatar</b><small>O avatar de ${esc(d.name.split(' - ')[0])} vem junto, pelo mesmo preço.</small>`)); box.appendChild(b); }
   const row=el('div','row sbrow');
   const go=cur=>async()=>{ const price=cur==='gold'?(full?PRICE.normal[st]:c.gold):(full?PRICE.crynormal[st]:c.cry), bal=cur==='gold'?(ACC.profile.gold|0):(ACC.profile.crystals|0);
-    if(bal<price){ toast(cur==='gold'?'Você não tem ouro suficiente.':'Você não tem Cristais AMV suficientes.'); return; }
+    if(bal<price){ (cur==='gold'?toast('Você não tem ouro suficiente.'):(toast('Você não tem Cristais AMV suficientes.'),crystalShop())); return; }
     const {data,error}=await SB.rpc('buy_card',{p_card:d.id,p_cur:cur,p_full:!!full});
     if(error||!data||!data.ok){ toast({saldo:'Saldo insuficiente.',fora_da_loja:'Essa carta não está mais na vitrine.'}[data&&data.reason]||'Não foi possível comprar agora.'); return; }
     if(!COLL) COLL={}; COLL[d.id]=data.qty; if(data.avatar && COS && !COS.avatars.includes(d.id)) COS.avatars.push(d.id); ACC.profile.gold=data.total_gold; ACC.profile.crystals=data.total_crystals;
