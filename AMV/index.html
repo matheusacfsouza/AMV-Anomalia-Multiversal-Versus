@@ -1049,7 +1049,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-133811';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-155818';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1322,6 +1322,17 @@ const A = {
 /* ============================================================
    COMBATE
    ============================================================ */
+async function battleGone(owner, card, killer, kp){                     // Personagem destruído em batalha: vai para o vazio, ou (Thoronhir) volta para o topo do baralho do dono
+  const thr = killer && killer.id===73 && on(killer) && card.def.kind==='char' && !survive(card);
+  if(!thr){ await vanish(card.uid, owner); toVoid(P(owner), card); return; }
+  const ow = card.own!=null ? card.own : owner;
+  await activateFx(kp, killer, P(kp).chars.includes(killer));
+  log(`A Volta Dos Que Não Foram! ${card.def.name} volta para o topo do baralho ${ow?'do oponente':'seu'}.`);
+  const e=document.querySelector(`[data-uid="${card.uid}"]`);
+  if(e && !window.__NOFX){ const a=stageRect(e); e.style.visibility='hidden'; await slideCard(a, pileRect(ow,'deck'), mini(card), 620, 0, backOf(ow)); }
+  toVoid(P(owner), card);                                              // sai do campo como destruído (contagens e efeitos de destruição)
+  const ov=P(ow).void, k=ov.indexOf(card); if(k>=0){ ov.splice(k,1); P(ow).deck.unshift(card); card.thr=true; }   // não fica no vazio: vai direto para o topo do baralho
+}
 async function doAttack(p, att, tgt){
   const q=1-p;
   if(att.id===57 && on(att) && !att.atk2){ att.atk2=true; att.attacked=false; } else att.attacked=true;   // Britney - Oops! I Did It Again: 2 ataques
@@ -1343,20 +1354,19 @@ async function doAttack(p, att, tgt){
   if(tgt && tgt.id===53 && on(tgt)){ log(`Pele dura! ${p?'O oponente recebe':'Você recebe'} 300 de dano.`); toast('Pele dura: 300 de dano'); await damage(p,300); if(G.over) return; }   // Rã Imundo
   if(!tgt){ credit(p,att,a); await damage(q, a); G.atkUid=null; render(); return; }
   if(a>d){
-    const sv=survive(tgt); if(!sv){ await vanish(tgt.uid,q); toVoid(P(q),tgt); } render();
+    const sv=survive(tgt); if(!sv) await battleGone(q,tgt,att,p); render();
     credit(p,att,a-d); await damage(q, a-d);
     if(G.over) return;
     if(!sv) await afterBattle(p,att,q,tgt,false,true);
   } else if(a===d){
     const sa=survive(att), st=survive(tgt);
     log(`Empate! ${[!sa&&att.def.name,!st&&tgt.def.name].filter(Boolean).join(' e ')||'Ninguém'} vai para o vazio.`); toast('Empate');
-    await Promise.all([sa?0:vanish(att.uid,p), st?0:vanish(tgt.uid,q)]);
-    if(!sa) toVoid(P(p),att); if(!st) toVoid(P(q),tgt); render();
+    await Promise.all([sa?0:battleGone(p,att,tgt,q), st?0:battleGone(q,tgt,att,p)]); render();
     if(!sa&&!st) await afterBattle(p,att,q,tgt,true,false);
     else if(!st) await afterBattle(p,att,q,tgt,false,true);
     else if(!sa) await afterBattle(q,tgt,p,att,false,false);
   } else {
-    const sv=survive(att); if(!sv){ await vanish(att.uid,p); toVoid(P(p),att); } render();
+    const sv=survive(att); if(!sv) await battleGone(p,att,tgt,q); render();
     credit(q,tgt,d-a); await damage(p, d-a);
     if(G.over) return;
     if(!sv) await afterBattle(q,tgt,p,att,false,false);
@@ -1372,9 +1382,7 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
   for(const [pw,cw,pl_,cl] of sides){ if(G.over) return;
     if(cw.id===69 && on(cw)){                                      // Bisonn - Impacto Brutal: dano igual ao ATQ do destruído
       const v=(G.preAtk||{})[cl.uid]|0; if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,v); log(`Impacto Brutal! ${pw?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(pl_,v); if(G.over) return; } }
-    if(cw.id===73 && on(cw)){                                      // Thoronhir - A Volta Dos Que Não Foram: o destruído vai para o topo do baralho do dono
-      const ow=cl.own!=null?cl.own:pl_, ov=P(ow).void, k=ov.indexOf(cl);
-      if(k>=0){ ov.splice(k,1); P(ow).deck.unshift(cl); await activateFx(pw,cw,P(pw).chars.includes(cw)); log(`A Volta Dos Que Não Foram! ${cl.def.name} vai para o topo do baralho ${ow?'do oponente':'seu'}.`); render(); } }
+    // Thoronhir - A Volta Dos Que Não Foram: já tratado em battleGone (a carta vai direto para o topo do baralho, sem passar pelo vazio)
     if(cw.id===72 && on(cw) && P(pw).chars.includes(cw) && (STARS[cl.id]||1)<=4 && freeIdx(P(pw).chars)>=0){   // Solomon - Erga-se: pode invocar o destruído no seu lado
       const ow=cl.own!=null?cl.own:pl_, ov=P(ow).void, k=ov.indexOf(cl);
       if(k>=0){ let ok=true; if(pw===0||NET){ render(); ok=!!(await chooseFromList(`Erga-se: invocar ${cl.def.name} no seu lado do campo? (feche para recusar)`,[cl])); }
