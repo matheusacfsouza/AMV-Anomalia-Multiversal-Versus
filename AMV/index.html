@@ -375,7 +375,8 @@ img.cry{object-fit:contain;vertical-align:middle}
 .pixok{text-align:center;padding:10px 0 6px}.pixok h2{font-size:64px;margin:6px 0;color:#5dff8f;text-shadow:0 0 24px #5dff8f88}.pixok img{width:360px;height:360px;object-fit:contain;filter:drop-shadow(0 12px 26px #7a5cffaa);animation:pixPop .7s cubic-bezier(.2,1.6,.4,1)}
 .pixok .pq{font-size:52px;font-weight:900;color:#bfe3ff;display:flex;align-items:center;justify-content:center;gap:12px}.pixok .pq .cry{width:60px;height:60px}.pixok p{font-size:30px;color:#cfd6e0;margin:10px 0 22px}
 @keyframes pixPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
-.pixcp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;background:#16a34a;color:#fff;font-size:40px;font-weight:900;padding:28px 46px;border-radius:26px;box-shadow:0 14px 40px #000c,0 0 0 4px #5dff8f66;white-space:nowrap;animation:pixcpIn .25s cubic-bezier(.2,1.5,.4,1);pointer-events:none;transition:opacity .35s}.pixcp.bad{background:#b91c1c}.pixcp.out{opacity:0}@keyframes pixcpIn{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.pixcw{position:relative;display:inline-block}.btn.pixgo{background:linear-gradient(180deg,#5be38a 0%,#1fb158 48%,#12893f 100%);box-shadow:0 9px 0 #0a5a27,0 14px 22px #000a,inset 0 4px 0 #ffffff70,inset 0 -6px 0 #00000030}
+.btn.pixcp{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;pointer-events:none;animation:pixcpIn .22s cubic-bezier(.2,1.5,.4,1);transition:opacity .35s;background:linear-gradient(180deg,#5aa8ff 0%,#1f6fe0 48%,#1250b0 100%);box-shadow:0 9px 0 #0b3270,0 14px 22px #000a,inset 0 4px 0 #ffffff70,inset 0 -6px 0 #00000030}.btn.pixcp.bad{background:linear-gradient(180deg,#ff5468 0%,#ee1132 48%,#c8001c 100%)}.btn.pixcp.out{opacity:0}@keyframes pixcpIn{0%{transform:scale(.7);opacity:0}}
 .cpwho{background:#ffd84d;color:#1a1400;font-size:28px;font-weight:800;line-height:1.35;text-align:center;border-radius:20px;padding:16px 22px;margin:4px 0 14px}.cpnote.cpc{color:#fff;text-align:center}.cptit b{font-size:64px}.cshop .cptit{margin-bottom:6px}
 .cpnote{font-size:26px;color:#9aa3b8;line-height:1.35}.pixbox{text-align:center}.pixbox .qr{width:520px;height:520px;background:#fff;border-radius:24px;padding:16px;box-sizing:border-box;margin:16px auto;display:block}
 .pixbox textarea{width:100%;height:120px;font-size:22px;border-radius:16px;background:#0d1020;color:#cfd6e0;border:2px solid #39406a;padding:12px;box-sizing:border-box;resize:none}.pixst{font-size:32px;color:#ffd84d;margin:14px 0}.pixst.ok{color:#5dff8f}
@@ -1051,7 +1052,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-162149';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-162704';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3778,8 +3779,8 @@ async function pixBuy(n){
   const code=r.qr||'';
   const cp=btn('📋 Copiar código Pix','',async()=>{                     // copia e, no celular, abre a lista de apps para escolher o banco
     let ok=false; try{ await navigator.clipboard.writeText(code); ok=true; }catch(e){ try{ const t=el('textarea'); t.value=code; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove(); }catch(_){} }
-    const m=$('#modal'); m.querySelectorAll('.pixcp').forEach(x=>x.remove()); const t=el('div','pixcp'+(ok?'':' bad'),ok?'✅ Código Pix copiado':'Não deu para copiar. Leia o QR Code.'); m.appendChild(t);   // aviso por cima da tela
-    setTimeout(()=>t.classList.add('out'),1500); setTimeout(()=>t.remove(),1900); }); box.insertBefore(cp,st);
+    cw.querySelectorAll('.pixcp').forEach(x=>x.remove()); const t=el('div','btn pixcp'+(ok?'':' bad'),ok?'✅ Código Pix copiado':'Leia o QR Code'); cw.appendChild(t);   // aviso em cima do próprio botão
+    setTimeout(()=>t.classList.add('out'),1500); setTimeout(()=>t.remove(),1900); }); cp.classList.add('pixgo'); const cw=el('div','pixcw'); cw.appendChild(cp); box.insertBefore(cw,st);
   box.insertBefore(el('div','cpwho',PIX_WHO),st);
   const end=new Date(r.expires_at).getTime();
   st.textContent='Aguardando o pagamento...';
