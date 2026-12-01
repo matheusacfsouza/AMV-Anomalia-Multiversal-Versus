@@ -302,7 +302,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .stile .im{position:relative;overflow:hidden}
 .stile.holo .im::after,.savt.holo .av::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,#ffffffaa 50%,transparent 62%);background-size:260% 100%;background-repeat:no-repeat;animation:bcSheen 3.6s ease-in-out infinite;pointer-events:none}
 .savt.holo .av{position:relative;overflow:hidden}
-.stile.own .im,.savt.own .av{filter:saturate(.15)}.sbanner .bcard.own .im::after{display:none}
+.stile.own .im,.savt.own .av,.sbanner .bava.own .av,.sbund.own .av{filter:saturate(.15)}.sbanner .bcard.own .im::after{display:none}
 .spackw{margin-top:40px}.spack{margin-top:0;border-color:#b98cff}.spack .pcards{position:absolute;display:flex;gap:1.5cqh;z-index:2}
 .spack .pcards.rows{flex-direction:column}.spack .prow{display:flex;gap:1.5cqh;flex:1;min-height:0}
 .spack .pc{height:100%;aspect-ratio:5/7;background:center/100% 100%;border-radius:1.2cqh;box-shadow:0 0 18px #b98cff88,0 8px 18px #000c;animation:bcFloat 3.2s ease-in-out infinite}
@@ -423,7 +423,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .dbox .dname.inuse{background:linear-gradient(180deg,#5dff8f,#16a34a 60%,#0b6b2e);box-shadow:inset 0 3px 0 #ffffff60,0 5px 0 #064d20}.dbox .dname.inuse b{color:#fff;text-shadow:0 2px 0 #0007}.dbox .dname.inuse small{color:#eafff0}
 .dbox .dcopy{position:absolute;right:16px;top:98px;width:66px;height:66px;border-radius:50%;background:#3d9bd6;color:#fff;font-size:34px;font-weight:900;border:4px solid #fff;z-index:2}
 .dbox.unav .dnum,.dbox.unav .dcase,.dbox.unav .dname{opacity:.35;filter:grayscale(.7)}.dbox .dunav{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);white-space:nowrap;background:#3a4256f0;color:#fff;font-size:28px;font-weight:800;border-radius:30px;padding:10px 24px;border:2px solid #ffffff40;z-index:2}
-.deacts{display:flex;width:100%}.deacts .btn{flex:1;font-size:32px!important;padding:20px 10px!important;white-space:nowrap}.deacts .btn:first-child{flex:1.6}
+.deacts{display:flex;width:100%}.deacts .btn{flex:1;font-size:32px!important;padding:20px 10px!important;white-space:nowrap}.deacts .btn{flex:1 1 0}.ddock .dm{padding:16px 10px}.dm.duse.on{background:linear-gradient(180deg,#5dff8f,#16a34a 60%,#0b6b2e);color:#fff}
 .pickgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;width:900px;max-height:1050px;overflow-y:auto;background:#0b0e1a;border:3px solid #ffffff22;border-radius:28px;padding:24px;box-sizing:border-box}
 .pickgrid .pk{aspect-ratio:5/7;border-radius:12px;background:center/100% 100% no-repeat;cursor:pointer;box-shadow:0 6px 14px #000a;position:relative}
 .pickgrid .pk.sel{box-shadow:0 0 0 6px #ffd84d,0 0 30px 8px #ffd84dcc}.pickgrid .pk.lock{filter:brightness(.35)}.pickgrid .pk.lock::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px}
@@ -1033,7 +1033,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261130-204205';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261130-210156';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3538,7 +3538,7 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
   const nm=el('input','dename'); nm.value=nome; nm.maxLength=24; nm.oninput=()=>{ nome=nm.value; }; top.appendChild(nm);
   const info=el('div','deinfo'); top.appendChild(info);
   const acts=el('div','row deacts'); s.appendChild(acts);
-  const useB=btn('','sec',()=>{ try{ localStorage.setItem('amv_deck_on',id); }catch(e){} sfx('click'); upd(); }); acts.appendChild(useB);
+  const useB=el('div','dm duse'); useB.onclick=()=>{ try{ localStorage.setItem('amv_deck_on',id); }catch(e){} sfx('click'); upd(); };   // fica na barra de baixo, à direita do Salvar
   const capaB=btn('🖼️ Capa','sec',()=>{ const ids=Object.keys(counts).filter(k=>counts[k]>0); if(!ids.length){ toast('Ponha cartas no baralho primeiro.'); return; }
     const box=el('div','mbox'); box.appendChild(el('div','xres','<b>Escolha a capa</b>')); const g=el('div','pickgrid'); ids.forEach(k=>{ const c=el('div','pk'); c.style.backgroundImage=`url("${DEFS[k].mini}")`; if(+k===+(capa||deckCover({cartas:counts}))) c.classList.add('sel'); c.onclick=()=>{ capa=+k; closeModal(); upd(); }; g.appendChild(c); }); box.appendChild(g); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); });
   let back=myBack();
@@ -3563,7 +3563,7 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
   function applyView(){ const list=deckView(DV).filter(d=>owned(d.id)>0||counts[d.id]>0); grid.replaceChildren(...list.map(d=>tiles[d.id]));
     if(!list.length) grid.appendChild(el('div','',`<span style="font-size:36px;color:#aaa">Nenhuma carta com esses filtros.</span>`));
     const n=filterCount(DV); fb.innerHTML=`🔍 Filtro${n?` <b>(${n})</b>`:''}`; }
-  const dock=el('div','dmode ddock'); const cancel=el('div','dm','Cancelar'), save=el('div','dm on','Salvar'); dock.appendChild(cancel); dock.appendChild(save); s.appendChild(dock);
+  const dock=el('div','dmode ddock'); const cancel=el('div','dm','Cancelar'), save=el('div','dm on','Salvar'); dock.appendChild(cancel); dock.appendChild(save); dock.appendChild(useB); s.appendChild(dock);
   const doSave=()=>{ const L2=decksAll(), d2=L2.find(x=>x.id===id); if(!d2) return; d2.cartas=deckClean(counts); d2.nome=(nome||'').trim()||'Baralho'; if(capa) d2.capa=capa; else delete d2.capa; decksSave(L2); try{ localStorage.setItem('amv_back',back); }catch(e){} };
   cancel.onclick=()=>{ sfx('click'); if(isNew && !Object.values(counts).some(v=>v>0)) decksSave(decksAll().filter(x=>x.id!==id)); DECK_LEAVE=null; deckScreen(); };
   save.onclick=()=>{ doSave(); sfx('heal'); const v=validDeck(deckClean(counts)); toast(v?`Salvo, mas ainda incompleto: ${v}`:'Baralho salvo!'); DECK_LEAVE=null; deckScreen(); };
@@ -3739,7 +3739,7 @@ function bannerView(ban, d, c){
   const st=el('div','bstars','<img src="Icones/16.png" alt="">'.repeat(STARS[d.id]||5)); st.style.cssText=`right:${100-sr.x}%;top:${sr.y}%;height:${sr.s}cqh`; ban.appendChild(st);
   ban.style.backgroundImage=`url("${vq(bg.file?bg.file:'Banners/'+d.id+'.jpg')}")`; ban.style.backgroundSize=bg.size+'%'; ban.style.backgroundPosition=`${bg.x}% ${bg.y}%`; bgSlides(ban,bg,'Banners');   // fundo: arte do banner ou outra arte escolhida no Arsenal
   const buy=()=>buyCard(d,{...c,cry:cf.cristais|0},false,true);
-  const a=el('div','bava'); a.appendChild(avatarEl(d.id)); a.appendChild(el('div','bavt','+ Avatar')); a.style.cssText=`left:${av.x}%;top:${av.y}%;height:${av.s}%`; ban.appendChild(a);
+  const a=el('div','bava'+(ACC.user&&ownAvatar(d.id)?' own':'')); a.appendChild(avatarEl(d.id));   // avatar já comprado: cor apagada, como as cartas a.appendChild(el('div','bavt','+ Avatar')); a.style.cssText=`left:${av.x}%;top:${av.y}%;height:${av.s}%`; ban.appendChild(a);
   ban.onclick=buy; ban.style.cursor='pointer';   // tocar em qualquer lugar do banner abre a compra
   const cry=cf.cristais|0; ban.appendChild(el('div','ppr',golds(c.gold)+(cry?crys(cry):'')));   // preço do banner (cristais só se marcado no Arsenal)
   const t=shopTile(d, '', buy); t.classList.add('bcard'); t.onclick=null;
@@ -3812,7 +3812,7 @@ function buyCard(d, c, full, bundle){
   const st=STARS[d.id]||1;
   const box=el('div','mbox shopbuy'); const big=el('div','bigcard'); bigArt(big,d); big.onclick=()=>{ $('#modal').onclick=null; closeModal(); }; box.appendChild(big);
   box.appendChild(el('div','sbq',`Você tem ${owned(d.id)}`));
-  if(bundle){ const b=el('div','sbund'); b.appendChild(avatarEl(d.id)); b.appendChild(el('div','',ownAvatar(d.id)?`<b>Carta + Avatar</b><small>Você já tem este avatar: leva só a carta.</small>`:`<b>Carta + Avatar</b><small>O avatar de ${esc(d.name.split(' - ')[0])} vem junto, pelo mesmo preço.</small>`)); box.appendChild(b); }
+  if(bundle){ const b=el('div','sbund'+(ownAvatar(d.id)?' own':'')); b.appendChild(avatarEl(d.id)); b.appendChild(el('div','',ownAvatar(d.id)?`<b>Carta + Avatar</b><small>Você já tem este avatar: leva só a carta.</small>`:`<b>Carta + Avatar</b><small>O avatar de ${esc(d.name.split(' - ')[0])} vem junto, pelo mesmo preço.</small>`)); box.appendChild(b); }
   const row=el('div','row sbrow');
   const go=cur=>async()=>{ const price=cur==='gold'?(full?PRICE.normal[st]:c.gold):(full?PRICE.crynormal[st]:c.cry), bal=cur==='gold'?(ACC.profile.gold|0):(ACC.profile.crystals|0);
     if(bal<price){ toast(cur==='gold'?'Você não tem ouro suficiente.':'Você não tem Cristais AMV suficientes.'); return; }
