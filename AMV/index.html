@@ -304,7 +304,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .savt.holo .av{position:relative;overflow:hidden}
 .stile.own .im,.savt.own .av,.sbanner .bava.own .av,.sbund.own .av{filter:saturate(.15)}.sbanner .bcard.own .im::after{display:none}
 .spackw{margin-top:40px}.spack{margin-top:0;border-color:#b98cff}.spack .pcards{position:absolute;display:flex;gap:1.5cqh;z-index:2}
-.spack .pcards.rows{flex-direction:column}.spack .prow{display:flex;gap:1.5cqh;flex:1;min-height:0}
+.spack .pcards.rows{flex-direction:column}.spack .prow{display:flex;gap:1.5cqh;flex:none}.prow .pc{flex:none}
 .spack .pc{height:100%;aspect-ratio:5/7;background:center/100% 100%;border-radius:1.2cqh;box-shadow:0 0 18px #b98cff88,0 8px 18px #000c;animation:bcFloat 3.2s ease-in-out infinite}
 .spack .pc:nth-child(2){animation-delay:-.6s}.spack .pc:nth-child(3){animation-delay:-1.2s}.spack .pc:nth-child(4){animation-delay:-1.8s}.spack .pc:nth-child(5){animation-delay:-2.4s}
 .sbanner .bcard .spb:empty{display:none}
@@ -367,6 +367,8 @@ img.cry{object-fit:contain;vertical-align:middle}
 .cshop{width:960px;max-width:96vw}.cshop .xres{font-size:46px}.cpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:24px 0}
 .cpk{background:linear-gradient(180deg,#2a2f63,#151935);border:3px solid #5a63c7;border-radius:28px;padding:16px 10px 20px;text-align:center;cursor:pointer;transition:transform .12s}.cpk:active{transform:scale(.96)}
 .cpk img{width:100%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 18px #000a)}.cpk b{display:block;font-size:40px;color:#bfe3ff}.cpk em{display:inline-block;margin-top:8px;font-style:normal;font-size:34px;font-weight:900;color:#fff;background:linear-gradient(180deg,#36d17c,#169a50);border-radius:20px;padding:6px 22px}
+.pvbox{width:900px;max-width:96vw}.pvnote{font-size:28px;color:#aab3c2;margin:10px 0 24px;line-height:1.35}.pvjoin{gap:14px;margin:22px 0}.pvcode{flex:1;font-size:48px;font-weight:900;letter-spacing:10px;text-align:center;text-transform:uppercase;border-radius:20px;border:3px solid #39406a;background:#0d1020;color:#fff;padding:14px}
+.pvbig{font-size:120px;font-weight:900;letter-spacing:18px;color:#ffd84d;text-shadow:0 0 30px #ffd84d66;margin:30px 0 10px;font-family:monospace}
 .pixok{text-align:center;padding:10px 0 6px}.pixok h2{font-size:64px;margin:6px 0;color:#5dff8f;text-shadow:0 0 24px #5dff8f88}.pixok img{width:360px;height:360px;object-fit:contain;filter:drop-shadow(0 12px 26px #7a5cffaa);animation:pixPop .7s cubic-bezier(.2,1.6,.4,1)}
 .pixok .pq{font-size:52px;font-weight:900;color:#bfe3ff;display:flex;align-items:center;justify-content:center;gap:12px}.pixok .pq .cry{width:60px;height:60px}.pixok p{font-size:30px;color:#cfd6e0;margin:10px 0 22px}
 @keyframes pixPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
@@ -1044,7 +1046,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-005231';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-011241';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -2521,9 +2523,9 @@ function endGame(winner, gaveUp){
     const mv=mvpOf(); if(mv && DEFS[mv.id]){ const c=el('div','rmvp'); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[mv.id].mini}")`; im.onclick=()=>bigCardView(DEFS[mv.id]); c.appendChild(im);
       c.appendChild(el('div','tx',`<small>Carta destaque</small><b>${esc(DEFS[mv.id].name.split(' - ')[0])}</b><em>causou ${mv.n.toLocaleString('pt-BR')} de dano</em>`)); box.appendChild(c); }
     const rw=el('div','rew'); rw.appendChild(el('div','note','Calculando XP...')); box.appendChild(rw);
-    const row=el('div','row'); const ev0=EVT; const again=btn(net?'Jogar de novo':'Revanche','breathe',()=>{ leaveMatch(); if(net) rankedFlow(); else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); box.appendChild(row);
+    const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); box.appendChild(row);
     showModal(box);
-    const rr=await reward; if(net){ if(rr.ok){ showReward(rw, rr); rankBox(rw, rr); } else { rw.innerHTML=''; rw.appendChild(el('div','note','Resultado registrado.')); } netClose(); } else { showReward(rw, rr); if(ev0) eventResult(rw, ev0, won && !gaveUp && rr.ok && !rr.guest); }
+    const rr=await reward; if(net){ if(rr.ok&&rr.private){ rw.innerHTML=''; rw.appendChild(el('div','note','Partida privada: sem XP e sem Ouro.')); } else if(rr.ok){ showReward(rw, rr); if(rr.ranked) rankBox(rw, rr); } else { rw.innerHTML=''; rw.appendChild(el('div','note','Resultado registrado.')); } netClose(); } else { showReward(rw, rr); if(ev0) eventResult(rw, ev0, won && !gaveUp && rr.ok && !rr.guest); }
   },gaveUp?150:900);
 }
 
@@ -2679,14 +2681,15 @@ async function netHandshake(){                       // espera os dois estarem c
 /* ---------- Ranqueada: fila, pareamento e tela VS ---------- */
 const RANKS=['Novato','Aprendiz','Experiente','Veterano','Especialista','Mestre','Grão-Mestre','Lenda','Panteão'];
 function rankName(h){ h=h|0; if(h<50) return 'Novato'; if(h>=1100) return 'Panteão'; const t=Math.floor((h-50)/150), sub=3-Math.floor(((h-50)%150)/50); return RANKS[t+1]+' '+sub; }
-async function rankedFlow(){
-  if(!SB){ toast('A ranqueada precisa de internet.'); return; }
-  if(!ACC.user||!ACC.profile){ toast('Entre na sua conta para jogar a ranqueada.'); authModal('login'); return; }
+async function rankedFlow(mode){
+  mode=mode==='casual'?'casual':'ranked'; const RK=mode==='ranked';
+  if(!SB){ toast(RK?'A ranqueada precisa de internet.':'Partidas contra jogadores precisam de internet.'); return; }
+  if(!ACC.user||!ACC.profile){ toast(RK?'Entre na sua conta para jogar a ranqueada.':'Entre na sua conta para jogar contra outros jogadores.'); authModal('login'); return; }
   const deck=loadDeck(), err=validDeck(deck);
   if(err){ toast('Baralho inválido: '+err); deckScreen(); return; }
   if(!history.state || history.state.s!=='game') nav('game');
-  const s=el('div','scr mm'); s.appendChild(el('div','mmt','Ranqueada'));
-  s.appendChild(el('div','mmr',`${rankName(ACC.profile.honor)} · ${ACC.profile.honor|0} de honra`));
+  const s=el('div','scr mm'); s.appendChild(el('div','mmt',RK?'Ranqueada':'Partida aleatória'));
+  s.appendChild(el('div','mmr',RK?`${rankName(ACC.profile.honor)} · ${ACC.profile.honor|0} de honra`:'Sem honra · ganha XP e Ouro'));
   const sp=el('div','mmspin'); s.appendChild(sp);
   const st=el('div','mms','Procurando oponente...'); s.appendChild(st);
   const tm=el('div','mmtm','0:00'); s.appendChild(tm);
@@ -2694,21 +2697,66 @@ async function rankedFlow(){
   const stop=()=>{ alive=false; clearInterval(tick); };
   s.appendChild(btn('Cancelar','sec',async()=>{ stop(); try{ await SB.rpc('rank_leave'); }catch(e){} quitToModes(); }));
   setScreen(s);
-  let r; try{ r=(await SB.rpc('rank_join',{p_deck:deck})).data; }catch(e){}
-  if(!r||!r.ok){ stop(); toast(r&&r.reason==='colecao'?'Seu baralho tem cartas que você não possui.':'Não foi possível entrar na fila agora.'); quitToModes(); return; }
+  let r; try{ r=(await SB.rpc('rank_join',{p_deck:deck,p_mode:mode})).data; }catch(e){}
+  if(!r||!r.ok){ stop(); toast(netErr(r)); quitToModes(); return; }
   let mv=r.match||null;
   while(alive && !mv){
     await sleep(1500); if(!alive) return;
     let q; try{ q=(await SB.rpc('rank_poll')).data; }catch(e){}
     if(q && q.match) mv=q.match;
-    else if(q && q.gone){ try{ const j=(await SB.rpc('rank_join',{p_deck:deck})).data; if(j&&j.match) mv=j.match; }catch(e){} }
+    else if(q && q.gone){ try{ const j=(await SB.rpc('rank_join',{p_deck:deck,p_mode:mode})).data; if(j&&j.match) mv=j.match; }catch(e){} }
   }
   if(!alive) return; stop();
   st.textContent='Oponente encontrado! Conectando...'; sp.classList.add('ok');
+  await netGo(mv);
+}
+const netErr=r=>({colecao:'Seu baralho tem cartas que você não possui.',baralho:'O baralho precisa ter de 20 a 25 cartas.',login:'Entre na sua conta.',codigo:'Código inválido ou expirado.',propria:'Essa sala é sua: mande o código para um amigo.',ocupada:'Essa sala já começou uma partida.'})[r&&r.reason]||'Não foi possível agora. Tente de novo.';
+async function netGo(mv){                                              // conecta e começa a partida online (qualquer modo)
   netOpen(mv);
   if(!(await netHandshake())){ netClose(); toast('Não foi possível conectar ao oponente.'); quitToModes(); return; }
   await vsScreen(mv);
   await beginNetMatch(mv);
+}
+function privateMenu(){                                                // Partida privada: criar sala ou entrar com código
+  if(!SB){ toast('Partidas contra jogadores precisam de internet.'); return; }
+  if(!ACC.user||!ACC.profile){ toast('Entre na sua conta para jogar contra outros jogadores.'); authModal('login'); return; }
+  const deck=loadDeck(), err=validDeck(deck); if(err){ toast('Baralho inválido: '+err); deckScreen(); return; }
+  const box=el('div','mbox pvbox'); box.appendChild(el('div','xres','<b>🔑 Partida privada</b>'));
+  box.appendChild(el('div','pvnote','Jogue com um amigo usando um código. Partidas privadas não dão XP, Ouro nem contam para missões.'));
+  box.appendChild(btn('Criar sala','',()=>{ closeModal(); privateHost(); }));
+  const inp=el('input','pvcode'); inp.maxLength=6; inp.placeholder='CÓDIGO'; inp.autocapitalize='characters'; inp.oninput=()=>{ inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,''); };
+  const jr=el('div','row pvjoin'); jr.appendChild(inp); jr.appendChild(btn('Entrar','sec',async()=>{ const c=inp.value.trim(); if(c.length!==6){ toast('O código tem 6 letras ou números.'); return; }
+    let r; try{ r=(await SB.rpc('room_join',{p_code:c,p_deck:loadDeck()})).data; }catch(e){}
+    if(!r||!r.ok||!r.match){ toast(netErr(r)); return; }
+    closeModal(); if(!history.state || history.state.s!=='game') nav('game'); await netGo(r.match); })); box.appendChild(jr);
+  box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); setTimeout(()=>inp.focus(),100);
+}
+async function privateHost(){
+  const deck=loadDeck();
+  if(!history.state || history.state.s!=='game') nav('game');
+  const s=el('div','scr mm'); s.appendChild(el('div','mmt','Partida privada'));
+  s.appendChild(el('div','mmr','Mande este código para o seu amigo'));
+  const cd=el('div','pvbig','······'); s.appendChild(cd);
+  const st=el('div','mms','Criando a sala...'); s.appendChild(st);
+  const tm=el('div','mmtm','5:00'); s.appendChild(tm);
+  let alive=true; const stop=()=>{ alive=false; clearInterval(tick); };
+  const cp=btn('📋 Copiar código','',async()=>{ try{ await navigator.clipboard.writeText(cd.textContent); toast('Código copiado!'); }catch(e){ toast('Código: '+cd.textContent); } }); s.appendChild(cp);
+  s.appendChild(btn('Cancelar','sec',async()=>{ stop(); try{ await SB.rpc('room_leave'); }catch(e){} quitToModes(); }));
+  setScreen(s);
+  let r; try{ r=(await SB.rpc('room_create',{p_deck:deck})).data; }catch(e){}
+  if(!r||!r.ok){ stop(); toast(netErr(r)); quitToModes(); return; }
+  cd.textContent=r.code; st.textContent='Esperando o amigo entrar...';
+  const end=new Date(r.expires_at).getTime();
+  var tick=setInterval(()=>{ const l=Math.max(0,end-Date.now()); tm.textContent=`${Math.floor(l/60000)}:${String(Math.floor(l%60000/1000)).padStart(2,'0')}`; },500);
+  let mv=null;
+  while(alive && !mv){
+    await sleep(1500); if(!alive) return;
+    let q; try{ q=(await SB.rpc('room_poll')).data; }catch(e){}
+    if(q && q.match) mv=q.match;
+    else if(q && (q.expired||q.gone) || Date.now()>end+3000){ stop(); toast('O código expirou. Crie outra sala.'); quitToModes(); return; }
+  }
+  if(!alive) return; stop();
+  st.textContent='Amigo conectado! Começando...'; await netGo(mv);
 }
 function vsScreen(mv){
   return new Promise(res=>{
@@ -2724,6 +2772,15 @@ function vsScreen(mv){
 }
 async function rankReward(won, life, gaveUp){
   const id=NET&&NET.id; if(!id||!SB) return {ok:false};
+  const md=(NET.mv&&NET.mv.mode)||'ranked';
+  if(md!=='ranked'){                                                   // casual: recompensa PvP · privada: nada
+    for(let i=0;i<3;i++){ try{ const {data}=await SB.rpc('pvp_finish',{p_match:id,p_won:won,p_life:life,p_forfeit:!!gaveUp,p_stats:{...(G&&G.st||{})}});
+        if(data && data.ok){ if(data.private) return {ok:true,private:true,mode:md};
+          if(ACC.profile){ ACC.profile.xp=data.xp_after; ACC.profile.gold=data.gold_after; if(data.streak!=null) ACC.profile.win_streak=data.streak; }
+          return {...data, mode:md}; }
+        if(data && data.reason==='ja_registrada') return {ok:false}; }catch(e){} await sleep(800); }
+    return {ok:false};
+  }
   for(let i=0;i<3;i++){ try{ const {data}=await SB.rpc('rank_finish',{p_match:id,p_won:won,p_life:life,p_forfeit:!!gaveUp,p_stats:{...(G&&G.st||{})}});
       if(data && data.ok){ if(ACC.profile){ ACC.profile.xp=data.xp_after; ACC.profile.gold=data.gold_after; ACC.profile.honor=data.honor_after; ACC.profile.rank_streak=data.rank_streak; }
         if(data.card){ if(!COLL) COLL={}; COLL[data.card]=(COLL[data.card]|0)+1; }
@@ -3755,7 +3812,8 @@ function packView(pk, ends){                                 // banner de pack e
   else ban.style.background='repeating-linear-gradient(118deg,#ffffff10 0 26px,transparent 26px 52px),linear-gradient(160deg,#5b3fd1,#1d1450)';
   ban.appendChild(el('div','bfade')).style.height=fd+'%'; if(bg.file) bgSlides(ban,bg,'Banners/Packs');
   const row=el('div','pcards'); row.style.cssText=`left:${cd.x}%;top:${cd.y}%;height:${cd.h}%`; const per=cd.per|0;
-  if(per>0 && ids.length>per){ row.classList.add('rows'); for(let i=0;i<ids.length;i+=per){ const r=el('div','prow'); ids.slice(i,i+per).forEach(id=>r.appendChild(packCard(id))); row.appendChild(r); } }   // cartas separadas por fileira (Arsenal)
+  if(per>0 && ids.length>per){ row.classList.add('rows'); const nr=Math.ceil(ids.length/per), ch=`calc((${cd.h}cqh - ${(nr-1)*1.5}cqh) / ${nr})`;   // altura de cada carta pela quantidade de fileiras (igual ao Arsenal)
+    for(let i=0;i<ids.length;i+=per){ const r=el('div','prow'); ids.slice(i,i+per).forEach(id=>{ const c=packCard(id); c.style.height=ch; r.appendChild(c); }); row.appendChild(r); } }   // cartas separadas por fileira (Arsenal)
   else ids.forEach(id=>row.appendChild(packCard(id))); ban.appendChild(row);
   starsOn(ban, b.stars);
   const n=el('div','bname',esc(pk.nome||'Pack especial')); n.style.cssText=`${alCss(nm,96)};top:${nm.y}%;font-size:${nm.s}cqh`; ban.appendChild(n);
@@ -4068,7 +4126,7 @@ function modesScreen(){
   const top=el('div','btop'); s.appendChild(top);
   const bot=el('button','bbox bot slidein','<span class="bi">🤖</span><b>Contra a máquina</b><small>Ganhe XP e Ouro.</small>'); bot.onclick=()=>startFlow(null); top.appendChild(bot);
   const pvp=el('div','bbox pvp slidein','<span class="bi">👥</span><b>Contra jogadores</b>'); pvp.style.setProperty('--d','.08s');
-  const sub=el('div','bsub'); [['🎲 Aleatória'],['🔑 Privada']].forEach(([n])=>{ const x=el('button','',`${n}<em>Em breve</em>`); x.onclick=()=>toast(`${n.slice(3)}: em breve!`); sub.appendChild(x); }); pvp.appendChild(sub); top.appendChild(pvp);
+  const sub=el('div','bsub'); [['🎲 Aleatória','XP e Ouro',()=>rankedFlow('casual')],['🔑 Privada','Com amigos',privateMenu]].forEach(([n,d,go])=>{ const x=el('button','',`${n}<em>${d}</em>`); x.onclick=()=>{ sfx('click'); go(); }; sub.appendChild(x); }); pvp.appendChild(sub); top.appendChild(pvp);
   const L=el('div','bevs'); s.appendChild(L);
   const draw=()=>{ L.replaceChildren(); const list=EVTS.filter(e=>e.modo==='pve'||e.modo==='pvp').sort((a,b)=>(b.ativo?1:0)-(a.ativo?1:0));
     if(!list.length){ L.appendChild(el('div','bempty','Nenhum evento agora. Volte mais tarde!')); return; } const ends=[]; list.forEach(e=>L.appendChild(eventBanner(e,ends))); clearInterval(s._t); s._t=setInterval(()=>{ if(!s.isConnected){ clearInterval(s._t); return; } ends.forEach(f=>f()); },1000); };
