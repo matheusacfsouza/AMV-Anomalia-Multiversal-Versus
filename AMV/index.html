@@ -202,8 +202,8 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .backs{display:flex;align-items:center;gap:18px;margin-top:16px;font-size:34px;font-weight:800}
 .backs .bk{width:96px;height:134px;border-radius:8px;background-size:100% 100%;cursor:pointer;border:5px solid transparent;opacity:.6}
 .backs .bk.sel{border-color:var(--gold);opacity:1;box-shadow:0 0 22px var(--gold)}
-.scr.home{background:#000;padding:0}
-.scr.home .hbg{position:absolute;inset:-60px;background:center 38%/cover no-repeat;transform:scale(1.5);transform-origin:50% 38%;filter:blur(14px) brightness(.5) saturate(1.2);opacity:0;transition:opacity .4s ease;pointer-events:none}.scr.home .hbg.on{opacity:1}
+.scr.home{background:#000;padding:0;overflow:hidden}
+.scr.home .hbg{position:absolute;inset:-60px;backface-visibility:hidden;background:center 38%/cover no-repeat;transform:scale(1.5);transform-origin:50% 38%;filter:blur(14px) brightness(.5) saturate(1.2);opacity:0;transition:opacity .4s ease;pointer-events:none}.scr.home .hbg.on{opacity:1}.scr.home .hbg.old{opacity:1;transition:none}
 .scr.home .hbgdim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#0000 0%,#0006 60%,#000c 100%),linear-gradient(180deg,#000a 0%,#0003 30%,#0004 60%,#000d 100%)}
 .scr.home .spin{position:absolute;left:-590px;top:-168px;width:2240px;height:2240px;background:url("Menus/Menu - Tela inicial - Giro.jpg") center/100% 100% no-repeat;animation:spin 60s linear infinite;will-change:transform;pointer-events:none;filter:brightness(.5) saturate(.9)}
 @keyframes spin{to{transform:rotate(-360deg)}}
@@ -1048,7 +1048,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-013616';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-014125';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3520,7 +3520,7 @@ function titleScreen(){
   const pool=Object.keys(DEFS).map(Number).filter(id=>id>=21&&id!==37);
   const more=n=>{ for(let i=0;i<n;i++){ const d=DEFS[pool[Math.floor(Math.random()*pool.length)]]; const c=el('div','hci'); c.style.backgroundImage=`url("${d.mini}")`; c.onclick=()=>{ if(car._drag) return; sfx('click'); bigCardView(d); }; trk.appendChild(c); } };
   more(14);
-  let bgCur=null, bgT=null; const setBg=c=>{ if(!c||c===bgCur) return; bgCur=c; clearTimeout(bgT); bgT=setTimeout(()=>{ const nx=hb.find(x=>!x.classList.contains('on')), cu=hb.find(x=>x.classList.contains('on')); nx.style.backgroundImage=c.style.backgroundImage; nx.classList.add('on'); cu.classList.remove('on'); },120); };   // só troca quando a carta do meio muda
+  let bgCur=null, bgT=null; const setBg=c=>{ if(!c||c===bgCur) return; bgCur=c; clearTimeout(bgT); bgT=setTimeout(()=>{ const nx=hb.find(x=>!x.classList.contains('on')), cu=hb.find(x=>x.classList.contains('on')); nx.style.backgroundImage=c.style.backgroundImage; nx.parentNode.insertBefore(nx,cu.nextSibling); cu.classList.add('old'); cu.classList.remove('on'); nx.classList.add('on'); setTimeout(()=>{ if(!cu.classList.contains('on')) cu.classList.remove('old'); },450); },120); };   // só troca quando a carta do meio muda
   const fx=()=>{ const r=car.getBoundingClientRect(), mid=r.left+r.width/2; let best=null, bk=2; trk.querySelectorAll('.hci').forEach(c=>{ const q=c.getBoundingClientRect(), k=Math.min(1,Math.abs(q.left+q.width/2-mid)/(r.width/2)); if(k<bk){ bk=k; best=c; } c.style.transform=`scale(${1-.28*k}) rotate(${(q.left+q.width/2<mid?-1:1)*k*8}deg)`; c.style.opacity=String(1-.35*k); c.style.zIndex=String(100-Math.round(k*50)); }); setBg(best); };
   car.addEventListener('scroll',()=>{ requestAnimationFrame(fx); if(car.scrollLeft+car.clientWidth>car.scrollWidth-900) more(8); },{passive:true});   // chegou perto do fim: entram mais cartas
   let dx0=null; car.addEventListener('pointerdown',e=>{ dx0=e.clientX; car._drag=false; }); car.addEventListener('pointermove',e=>{ if(dx0!=null && Math.abs(e.clientX-dx0)>10) car._drag=true; }); car.addEventListener('pointerup',()=>{ dx0=null; setTimeout(()=>{ car._drag=false; },50); });
