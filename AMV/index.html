@@ -375,7 +375,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .pixok{text-align:center;padding:10px 0 6px}.pixok h2{font-size:64px;margin:6px 0;color:#5dff8f;text-shadow:0 0 24px #5dff8f88}.pixok img{width:360px;height:360px;object-fit:contain;filter:drop-shadow(0 12px 26px #7a5cffaa);animation:pixPop .7s cubic-bezier(.2,1.6,.4,1)}
 .pixok .pq{font-size:52px;font-weight:900;color:#bfe3ff;display:flex;align-items:center;justify-content:center;gap:12px}.pixok .pq .cry{width:60px;height:60px}.pixok p{font-size:30px;color:#cfd6e0;margin:10px 0 22px}
 @keyframes pixPop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
-.cpwho{background:#ffd84d;color:#1a1400;font-size:28px;font-weight:800;line-height:1.35;text-align:center;border-radius:20px;padding:16px 22px;margin:4px 0 14px}.cpnote.cpc{color:#fff;text-align:center}
+.cpwho{background:#ffd84d;color:#1a1400;font-size:28px;font-weight:800;line-height:1.35;text-align:center;border-radius:20px;padding:16px 22px;margin:4px 0 14px}.cpnote.cpc{color:#fff;text-align:center}.cptit b{font-size:64px}.cshop .cptit{margin-bottom:6px}
 .cpnote{font-size:26px;color:#9aa3b8;line-height:1.35}.pixbox{text-align:center}.pixbox .qr{width:520px;height:520px;background:#fff;border-radius:24px;padding:16px;box-sizing:border-box;margin:16px auto;display:block}
 .pixbox textarea{width:100%;height:120px;font-size:22px;border-radius:16px;background:#0d1020;color:#cfd6e0;border:2px solid #39406a;padding:12px;box-sizing:border-box;resize:none}.pixst{font-size:32px;color:#ffd84d;margin:14px 0}.pixst.ok{color:#5dff8f}
 .shg,.shc{display:flex;align-items:center;gap:8px;font-size:34px;font-weight:900;padding:8px 18px;border-radius:30px;background:#000a;border:3px solid #fff}.shg .cry,.shc .cry{width:44px;height:44px}
@@ -1050,7 +1050,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-160522';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261201-161638';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3736,6 +3736,7 @@ async function shopScreen(tab, side){
   else if(SHOPV.side==='av') shopAvatars(mn);
   else shopBacks(mn);
 }
+const PIX_WHO='Meu nome é Matheus, sou o criador do AMV. Quando você realizar o pagamento, meu nome aparecerá como sendo o recebedor do Pix.';
 const CPACKS=[5,10,20,50,100,200];                                     // pacotes de Cristais AMV (preço real vem do servidor: game_config cristais_pacotes)
 const brl=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
 const pixSeenL=()=>{ try{ return JSON.parse(localStorage.getItem('amv_pix_seen')||'[]'); }catch(e){ return []; } };
@@ -3758,11 +3759,11 @@ async function pixPending(){                                             // Pix 
 function crystalShop(){
   if(!ACC.user||!ACC.profile){ toast('Entre na sua conta para comprar Cristais AMV.'); return; }
   if(!SB){ toast('Sem conexão com o servidor.'); return; }
-  const box=el('div','mbox cshop'); box.appendChild(el('div','xres','<b>Cristais AMV</b>'));
+  const box=el('div','mbox cshop'); box.appendChild(el('div','xres cptit','<b>Cristais AMV</b>'));
+  box.appendChild(el('div','cpnote cpc','Pagamento por Pix pelo Mercado Pago. Os cristais entram na sua conta assim que o pagamento é confirmado.'));
   const g=el('div','cpgrid'); box.appendChild(g);
   CPACKS.forEach(n=>{ const c=el('div','cpk',`<img src="${vq('Icones/Pacotes/'+n+'.webp')}" alt=""><b>${n} cristais</b><em>${brl(n)}</em>`); c.onclick=()=>{ sfx('click'); pixBuy(n); }; g.appendChild(c); });
-  box.appendChild(el('div','cpwho','Meu nome é Matheus, sou o criador do AMV. Quando você realizar o Pix o pagamento vai sair no meu nome.'));   // aviso: o Pix aparece no nome do titular da conta
-  box.appendChild(el('div','cpnote cpc','Pagamento por Pix pelo Mercado Pago. Os cristais entram na sua conta assim que o pagamento é confirmado.'));
+  box.appendChild(el('div','cpwho',PIX_WHO));   // aviso: o Pix aparece no nome do titular da conta
   box.appendChild(btn('Fechar','sec',closeModal)); showModal(box);
 }
 async function pixBuy(n){
@@ -3773,11 +3774,15 @@ async function pixBuy(n){
   let r; try{ const {data,error}=await SB.functions.invoke('pix',{body:{cristais:n}}); r=error?{ok:false,reason:'rede'}:data; }catch(e){ r={ok:false,reason:'rede'}; }
   if(!r||!r.ok){ st.textContent={config:'Compra de cristais indisponível no momento.',limite:'Muitos Pix gerados em pouco tempo. Espere alguns minutos.',login:'Entre de novo na sua conta.',pacote:'Pacote indisponível.'}[r&&r.reason]||('Não foi possível gerar o Pix agora.'+(r&&r.detail?` (${r.detail})`:'')); box.appendChild(back); return; }
   if(r.qr_b64){ const im=el('img','qr'); im.src='data:image/png;base64,'+r.qr_b64; box.insertBefore(im,st); }
-  const ta=el('textarea'); ta.readOnly=true; ta.value=r.qr||''; box.insertBefore(ta,st);
-  const cp=btn('📋 Copiar código Pix','',async()=>{ try{ await navigator.clipboard.writeText(ta.value); toast('Código copiado! Cole no app do seu banco.'); }catch(e){ ta.select(); document.execCommand('copy'); toast('Código copiado!'); } }); box.insertBefore(cp,st);
+  const code=r.qr||'';
+  const cp=btn('📋 Copiar código Pix','',async()=>{                     // copia e, no celular, abre a lista de apps para escolher o banco
+    let ok=false; try{ await navigator.clipboard.writeText(code); ok=true; }catch(e){ try{ const t=el('textarea'); t.value=code; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove(); }catch(_){} }
+    toast(ok?'Código Pix copiado! Cole no app do seu banco (Pix → Copia e Cola).':'Não deu para copiar. Leia o QR Code.');
+    if(navigator.share && /Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)){ try{ await navigator.share({text:code}); }catch(e){} } }); box.insertBefore(cp,st);
+  box.insertBefore(el('div','cpwho',PIX_WHO),st);
   const end=new Date(r.expires_at).getTime();
   st.textContent='Aguardando o pagamento...';
-  box.appendChild(el('div','cpnote','Abra o app do seu banco, escolha Pix → Copia e Cola (ou leia o QR Code) e pague. Pode deixar esta tela aberta: os cristais entram sozinhos.')); box.appendChild(back);
+  box.appendChild(el('div','cpnote cpc','Abra o app do seu banco, escolha Pix → Copia e Cola (ou leia o QR Code) e pague. Pode deixar esta tela aberta: os cristais entram sozinhos.')); box.appendChild(back);
   const tick=async()=>{ if(!alive||!document.body.contains(box)) return;
     const left=end-Date.now(); if(left<=0){ st.textContent='Este Pix expirou. Gere outro se ainda quiser comprar.'; return; }
     const mm=Math.floor(left/60000), ss=Math.floor(left%60000/1000); st.textContent=`Aguardando o pagamento... (${mm}:${String(ss).padStart(2,'0')})`;
