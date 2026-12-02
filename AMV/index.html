@@ -1036,41 +1036,35 @@ function sfx(kind){
   }catch(e){}
 }
 const vib=pat=>{ if(CFG.vib && navigator.vibrate) try{ navigator.vibrate(pat); }catch(e){} };
-/* música: Menu 1 nos menus, Batalha 1 nas partidas. Web Audio para repetir sem nenhuma pausa entre o fim e o começo */
-const MUS={ctx:null, out:null, want:'menu', tracks:{menu:{src:'Músicas/Menu 1.mp3'}, battle:{src:'Músicas/Batalha 1.mp3'}}};
+/* música: Menu 1 só nos menus, Batalha 1 só na partida. Toca direto do arquivo (começa rápido) e emenda o fim no começo sem pausa */
+function mkTrack(src,pre){ const a=[new Audio(src),new Audio(src)]; a.forEach(x=>{ x.preload=pre; x.crossOrigin='anonymous'; }); return {a,i:0,on:false,xf:false,g:null}; }
+const MUS={ctx:null,out:null,want:'menu',tr:{menu:mkTrack('Músicas/Menu 1.mp3','auto'), battle:mkTrack('Músicas/Batalha 1.mp3','metadata')}};
+const MUS_XF=.35;                                                                      // emenda: 0,35 s de transição entre o fim e o começo
 function musCtx(){ if(!MUS.ctx){ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); MUS.ctx=ACX; MUS.out=ACX.createGain(); MUS.out.gain.value=.5; MUS.out.connect(ACX.destination); } return MUS.ctx; }
-function musLoad(k){ const T=MUS.tracks[k]; if(T.loading) return T.loading;
-  T.loading=(async()=>{ const ab=await (await fetch(T.src)).arrayBuffer();
-    const b=await new Promise((res,rej)=>musCtx().decodeAudioData(ab,res,rej));
-    const d=b.getChannelData(0); let a=0, e=d.length-1; while(a<e && Math.abs(d[a])<.002) a++; while(e>a && Math.abs(d[e])<.002) e--;   // tira o silêncio das pontas
-    T.buf=b; T.ls=a/b.sampleRate; T.le=(e+1)/b.sampleRate; T.off=T.ls; })();
-  T.loading.catch(()=>{ T.loading=null; }); return T.loading; }
-function musPlay(k){ const T=MUS.tracks[k], c=MUS.ctx; if(!T.buf||T.node) return;
-  const src=c.createBufferSource(); src.buffer=T.buf; src.loop=true; src.loopStart=T.ls; src.loopEnd=T.le;
-  const g=c.createGain(); g.gain.setValueAtTime(0,c.currentTime); g.gain.linearRampToValueAtTime(1,c.currentTime+.8); src.connect(g); g.connect(MUS.out);
-  let off=T.off||T.ls; if(off<T.ls||off>=T.le) off=T.ls; src.start(0,off); T.node=src; T.g=g; T.t0=c.currentTime-(off-T.ls); }
-function musHalt(k,keep){ const T=MUS.tracks[k], c=MUS.ctx; if(!T.node) return;
-  T.off=keep? T.ls+((c.currentTime-T.t0)%(T.le-T.ls)) : T.ls;           // o menu continua de onde parou; a batalha recomeça
-  const n=T.node, g=T.g; T.node=null; try{ g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value,c.currentTime); g.gain.linearRampToValueAtTime(0,c.currentTime+.5); n.stop(c.currentTime+.55); }catch(e){} }
+function musRamp(g,v,d){ const t=MUS.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(v,t+d); }
+function trNodes(T){ if(T.g) return; const c=musCtx(); T.g=T.a.map(el=>{ const g=c.createGain(); g.gain.value=0; c.createMediaElementSource(el).connect(g); g.connect(MUS.out); return g; }); }
+function trPlay(T){ trNodes(T); T.on=true; const el=T.a[T.i]; el.play().catch(()=>{}); musRamp(T.g[T.i],1,.5); }
+function trPause(T,reset){ if(!T.on) return; T.on=false; T.g.forEach(g=>musRamp(g,0,.4));
+  setTimeout(()=>{ if(T.on) return; T.a.forEach((el,k)=>{ el.pause(); if(reset||k!==T.i) try{ el.currentTime=0; }catch(e){} }); if(reset) T.i=0; },450); }   // o menu guarda o ponto; a batalha volta ao início
+setInterval(()=>{ for(const k in MUS.tr){ const T=MUS.tr[k]; if(!T.on||T.xf) continue; const el=T.a[T.i];
+  if(el.duration && el.currentTime>=el.duration-MUS_XF){ T.xf=true; const old=T.i, j=1-old, nx=T.a[j];
+    try{ nx.currentTime=0; }catch(e){} nx.play().catch(()=>{}); musRamp(T.g[j],1,MUS_XF); musRamp(T.g[old],0,MUS_XF); T.i=j;
+    setTimeout(()=>{ T.a[old].pause(); try{ T.a[old].currentTime=0; }catch(e){} T.xf=false; },MUS_XF*1000+200); } } },40);
 async function musSync(){
-  if(!musicOn){ if(MUS.ctx){ musHalt('menu',true); musHalt('battle',true); } return; }
   if(document.hidden) return;
-  const c=musCtx(); if(c.state!=='running') try{ await c.resume(); }catch(e){}
-  const want=MUS.want, other=want==='menu'?'battle':'menu';
-  musHalt(other, other==='menu');
-  if(MUS.tracks[want].node) return;
-  try{ await musLoad(want); }catch(e){ return; }
-  if(MUS.want!==want||!musicOn||document.hidden) return;
-  musPlay(want);
-  if(want==='menu') setTimeout(()=>musLoad('battle').catch(()=>{}),3000);   // deixa a música de batalha pronta
+  const want=musicOn?MUS.want:'none';
+  if(want!=='none'){ const c=musCtx(); if(c.state!=='running') try{ await c.resume(); }catch(e){} }
+  for(const k in MUS.tr) if(k!==want) trPause(MUS.tr[k], k==='battle');
+  if(want!=='none' && MUS.ctx && MUS.ctx.state==='running' && !MUS.tr[want].on){ trPlay(MUS.tr[want]);
+    if(want==='menu') setTimeout(()=>MUS.tr.battle.a.forEach(x=>x.preload='auto'),4000); }   // deixa a da batalha carregando
 }
 function musicStart(){ MUS.want='battle'; musSync(); }
 function musicStop(){ MUS.want='menu'; musSync(); }
-addEventListener('pointerdown',()=>{ if(musicOn && (!MUS.ctx || MUS.ctx.state!=='running' || !MUS.tracks[MUS.want].node)) musSync(); });   // o navegador só libera som depois de um toque
-document.addEventListener('visibilitychange',()=>{               // pausa a música quando o jogo fica em segundo plano e volta do mesmo ponto
-  if(document.hidden){ if(MUS.ctx) MUS.ctx.suspend().catch(()=>{}); }
-  else musSync();
-});
+function musicQuiet(){ MUS.want='none'; musSync(); }
+addEventListener('pointerdown',()=>{ const T=MUS.tr[MUS.want]; if(musicOn && T && (!MUS.ctx || MUS.ctx.state!=='running' || !T.on)) musSync(); });   // o navegador só libera som depois de um toque
+document.addEventListener('visibilitychange',()=>{               // segundo plano: pausa e volta do mesmo ponto
+  for(const k in MUS.tr){ const T=MUS.tr[k]; if(!T.on) continue; if(document.hidden) T.a[T.i].pause(); else T.a[T.i].play().catch(()=>{}); }
+  if(!document.hidden) musSync(); });
 function fitStage(){                              // a largura manda; em telas mais altas o palco cresce para baixo e para cima
   const st0=$('#stage'), battle=st0.classList.contains('scen');
   let s=innerWidth/1080, H=innerHeight/s;
@@ -1087,7 +1081,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261202-191713';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261202-194935';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -2569,7 +2563,7 @@ async function endTurnHuman(){            // botão da direita: preparação -> 
 }
 function forfeit(){ if(!G || G.over){ quitToModes(); return; } closeModal(); netSend({t:'ff'}); endGame(1, true); }
 function endGame(winner, gaveUp){
-  if(G.over) return; if(G.tut) tutDone(); G.over=true; G.busy=true; musicStop(); render();
+  if(G.over) return; if(G.tut) tutDone(); G.over=true; G.busy=true; musicQuiet(); render();
   const won=winner===0, life=Math.max(0,P(0).life), net=!!NET, tutRun=!!G.tutRun, tutSkip=!!G.tutSkip, oppLeft=NET&&NET.oppLeft, meLeft=NET&&NET.meLeft, oppName=NET&&NET.opp?NET.opp.nickname:'';
   const reward=net?rankReward(won, life, !!gaveUp):matchReward(won, life, !!gaveUp);
   setTimeout(async()=>{
@@ -2844,7 +2838,7 @@ async function privateHost(){
   if(!alive) return; stop();
   st.textContent='Amigo conectado! Começando...'; await netGo(mv);
 }
-function vsScreen(mv){
+function vsScreen(mv){ musicQuiet();
   return new Promise(res=>{
     const s=el('div','scr vs');
     const side=(nick,av,rk,cls)=>{ const b=el('div','vsp '+cls); b.appendChild(avatarEl(av,'vsav')); b.appendChild(el('div','vsn',esc(nick))); b.appendChild(el('div','vsr',rk)); return b; };
@@ -4317,7 +4311,7 @@ function startFlow(ev){
   const err=validDeck(loadDeck());
   if(err){ toast('Baralho inválido: '+err); deckScreen(); return; }
   if(!history.state || history.state.s!=='game') nav('game');
-  rps();
+  musicQuiet(); rps();
 }
 function rps(msg){
   const s=el('div','scr');
