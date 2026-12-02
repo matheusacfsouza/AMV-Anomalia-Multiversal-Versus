@@ -1021,7 +1021,6 @@ async function remoteTurn(){                         // turno do oponente: repro
 }
 const mk = id => ({uid:uidN++, id, def:DEFS[id], attacked:false, direct:false, used:false, equips:[], equipTo:null, tmp:null});
 
-const MUSIC=new Audio('Músicas/Música de batalha - Pokémon Sword Shield OST - Gym Leader Battle.mp3'); MUSIC.loop=true; MUSIC.volume=.4;
 const CFG=(()=>{ try{ return Object.assign({music:true,sfx:true,vib:true},JSON.parse(localStorage.getItem('amv_cfg')||'{}')); }catch(e){ return {music:true,sfx:true,vib:true}; } })();
 const saveCfg=()=>{ try{ localStorage.setItem('amv_cfg',JSON.stringify(CFG)); }catch(e){} };
 let musicOn=CFG.music;
@@ -1037,12 +1036,40 @@ function sfx(kind){
   }catch(e){}
 }
 const vib=pat=>{ if(CFG.vib && navigator.vibrate) try{ navigator.vibrate(pat); }catch(e){} };
-function musicStart(){ if(musicOn) MUSIC.play().catch(()=>{}); }
-function musicStop(){ MUSIC.pause(); try{MUSIC.currentTime=0;}catch(e){} }
-addEventListener('pointerdown',()=>{ if(G && !G.over && musicOn && MUSIC.paused) musicStart(); });
-document.addEventListener('visibilitychange',()=>{               // pausa a música quando a aba fica em segundo plano
-  if(document.hidden) MUSIC.pause();
-  else if(G && !G.over && musicOn) musicStart();
+/* música: Menu 1 nos menus, Batalha 1 nas partidas. Web Audio para repetir sem nenhuma pausa entre o fim e o começo */
+const MUS={ctx:null, out:null, want:'menu', tracks:{menu:{src:'Músicas/Menu 1.mp3'}, battle:{src:'Músicas/Batalha 1.mp3'}}};
+function musCtx(){ if(!MUS.ctx){ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); MUS.ctx=ACX; MUS.out=ACX.createGain(); MUS.out.gain.value=.5; MUS.out.connect(ACX.destination); } return MUS.ctx; }
+function musLoad(k){ const T=MUS.tracks[k]; if(T.loading) return T.loading;
+  T.loading=(async()=>{ const ab=await (await fetch(T.src)).arrayBuffer();
+    const b=await new Promise((res,rej)=>musCtx().decodeAudioData(ab,res,rej));
+    const d=b.getChannelData(0); let a=0, e=d.length-1; while(a<e && Math.abs(d[a])<.002) a++; while(e>a && Math.abs(d[e])<.002) e--;   // tira o silêncio das pontas
+    T.buf=b; T.ls=a/b.sampleRate; T.le=(e+1)/b.sampleRate; T.off=T.ls; })();
+  T.loading.catch(()=>{ T.loading=null; }); return T.loading; }
+function musPlay(k){ const T=MUS.tracks[k], c=MUS.ctx; if(!T.buf||T.node) return;
+  const src=c.createBufferSource(); src.buffer=T.buf; src.loop=true; src.loopStart=T.ls; src.loopEnd=T.le;
+  const g=c.createGain(); g.gain.setValueAtTime(0,c.currentTime); g.gain.linearRampToValueAtTime(1,c.currentTime+.8); src.connect(g); g.connect(MUS.out);
+  let off=T.off||T.ls; if(off<T.ls||off>=T.le) off=T.ls; src.start(0,off); T.node=src; T.g=g; T.t0=c.currentTime-(off-T.ls); }
+function musHalt(k,keep){ const T=MUS.tracks[k], c=MUS.ctx; if(!T.node) return;
+  T.off=keep? T.ls+((c.currentTime-T.t0)%(T.le-T.ls)) : T.ls;           // o menu continua de onde parou; a batalha recomeça
+  const n=T.node, g=T.g; T.node=null; try{ g.gain.cancelScheduledValues(c.currentTime); g.gain.setValueAtTime(g.gain.value,c.currentTime); g.gain.linearRampToValueAtTime(0,c.currentTime+.5); n.stop(c.currentTime+.55); }catch(e){} }
+async function musSync(){
+  if(!musicOn){ if(MUS.ctx){ musHalt('menu',true); musHalt('battle',true); } return; }
+  if(document.hidden) return;
+  const c=musCtx(); if(c.state!=='running') try{ await c.resume(); }catch(e){}
+  const want=MUS.want, other=want==='menu'?'battle':'menu';
+  musHalt(other, other==='menu');
+  if(MUS.tracks[want].node) return;
+  try{ await musLoad(want); }catch(e){ return; }
+  if(MUS.want!==want||!musicOn||document.hidden) return;
+  musPlay(want);
+  if(want==='menu') setTimeout(()=>musLoad('battle').catch(()=>{}),3000);   // deixa a música de batalha pronta
+}
+function musicStart(){ MUS.want='battle'; musSync(); }
+function musicStop(){ MUS.want='menu'; musSync(); }
+addEventListener('pointerdown',()=>{ if(musicOn && (!MUS.ctx || MUS.ctx.state!=='running' || !MUS.tracks[MUS.want].node)) musSync(); });   // o navegador só libera som depois de um toque
+document.addEventListener('visibilitychange',()=>{               // pausa a música quando o jogo fica em segundo plano e volta do mesmo ponto
+  if(document.hidden){ if(MUS.ctx) MUS.ctx.suspend().catch(()=>{}); }
+  else musSync();
 });
 function fitStage(){                              // a largura manda; em telas mais altas o palco cresce para baixo e para cima
   const st0=$('#stage'), battle=st0.classList.contains('scen');
@@ -1060,7 +1087,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261201-174951';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261202-191713';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -2244,7 +2271,7 @@ function menuModal(){
   const acts=el('div','acts');
   acts.appendChild(btn('Continuar','',closeModal));
   acts.appendChild(btn('Histórico da partida','sec',histModal));
-  acts.appendChild(btn(musicOn?'Música: ligada':'Música: desligada','sec',()=>{ musicOn=CFG.music=!musicOn; saveCfg(); if(musicOn) musicStart(); else MUSIC.pause(); menuModal(); }));
+  acts.appendChild(btn(musicOn?'Música: ligada':'Música: desligada','sec',()=>{ musicOn=CFG.music=!musicOn; saveCfg(); musSync(); menuModal(); }));
   acts.appendChild(btn('Regras desta versão','sec',rulesModal));
   acts.appendChild(btn('Desistir','sec',forfeit));
   box.appendChild(acts); showModal(box); if(G && !G.over && !NET) setPause(true);
@@ -3480,7 +3507,7 @@ function trailView(host, kind, redraw){
 function settingsModal(){
   const box=el('div','mbox'); const f=el('div','form cfg'); box.appendChild(f); f.appendChild(el('h2','','Configurações'));
   const tg=(label,key,after)=>{ const r=el('div','tgl'+(CFG[key]?' on':''),`<span>${label}</span><i></i>`); r.onclick=()=>{ CFG[key]=!CFG[key]; saveCfg(); r.classList.toggle('on',CFG[key]); if(after) after(); if(key==='sfx') sfx('click'); if(key==='vib') vib(40); }; f.appendChild(r); };
-  tg('🎵 Música','music',()=>{ musicOn=CFG.music; if(!musicOn) MUSIC.pause(); else if(G&&!G.over) musicStart(); });
+  tg('🎵 Música','music',()=>{ musicOn=CFG.music; musSync(); });
   tg('🔊 Som','sfx'); tg('📳 Vibração','vib');
   if(ACC.user){ const pid=playerId(ACC.user.id); const r=el('div','tgl id',`<span>🆔 ID do jogador</span><b>${pid}</b>`); r.onclick=()=>{ try{ navigator.clipboard.writeText(pid); toast('ID copiado!'); }catch(e){} }; f.appendChild(r); }
   const tb=el('div','tgl go','<span>🎓 Rever o tutorial</span><b>›</b>'); tb.onclick=()=>{ closeModal(); setTimeout(tutStart,50); }; f.appendChild(tb);
