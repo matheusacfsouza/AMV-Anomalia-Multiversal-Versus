@@ -1044,8 +1044,26 @@ function findInst(uid){
 const encC=v=> v==null?null : (typeof v!=='object')?v : (v.uid!=null)?{u:v.uid} : {t:v.target?v.target.uid:undefined, d:v.direct?1:undefined, s:v.slot, w:v.switch?v.switch.uid:undefined};
 const decC=v=>{ if(v==null||typeof v!=='object') return v; const f=u=>{ const r=findInst(u); return r?r.inst:null; };
   if(v.u!=null) return f(v.u); if(v.w!=null) return {switch:f(v.w)}; if(v.t!=null) return {target:f(v.t)}; if(v.d) return {direct:true}; if(v.s!=null) return {slot:v.s}; return null; };
+let NET_OWNER=null;                                  // de quem é a escolha em andamento (0 = eu, 1 = oponente)
+async function asOwner(p,f){ const o=NET_OWNER; NET_OWNER=p; try{ return await f(); } finally{ NET_OWNER=o; } }
+const ASK_FN={list:()=>searchList_ui, tgt:()=>pickTarget_ui, slot:()=>pickSlot_ui};
+function askEnc(fn,args){                            // escolha do oponente durante a minha jogada: manda a pergunta para ele responder
+  if(fn===searchList_ui) return {f:'list', a:[args[0], args[1].map(e=>[e.inst.uid,e.label])]};
+  if(fn===pickTarget_ui){ const o=args[1]||{}; return {f:'tgt', a:[args[0].map(c=>c.uid), {prompt:o.prompt, direct:o.direct, att:o.att?o.att.uid:null}]}; }
+  if(fn===pickSlot_ui) return {f:'slot', a:[args[0]]};
+  return null; }
+async function askAnswer(m){                         // eu respondo a pergunta do oponente
+  const fi=u=>{ const r=findInst(u); return r?r.inst:null; };
+  if(m.f==='list') return searchList_ui(m.a[0], m.a[1].map(([u,l])=>({inst:fi(u),label:l})).filter(e=>e.inst));
+  if(m.f==='tgt'){ const o=m.a[1]||{}; return pickTarget_ui(m.a[0].map(fi).filter(Boolean), {...o, att:o.att!=null?fi(o.att):null}); }
+  if(m.f==='slot') return pickSlot_ui(m.a[0]);
+  return null; }
 async function netChoice(fn,args){
   if(REPLAYING) return decC(REPLAY && REPLAY.length ? REPLAY.shift() : null);
+  if(NET && NET_OWNER===1 && G && G.turn===0){ const q=askEnc(fn,args);
+    if(q){ netSend({t:'ask', ...q}); toast('Aguardando a escolha do oponente...');
+      let m; do{ m=await nextNet(); if(!m||!G||G.over) return null; } while(m.t!=='ans');
+      const v=decC(m.v); if(REC) REC.push(encC(v)); return v; } }
   const v=await fn(...args); if(REC) REC.push(encC(v)); return v;
 }
 function netSend(m){ if(!NET||!NET.tx) return; m.q=++NET.out; NET.sent[m.q]=m; try{ NET.tx(m); }catch(e){} }   // guarda até o oponente confirmar: se cair, reenvia
@@ -1074,6 +1092,7 @@ async function remoteTurn(){                         // turno do oponente: repro
       else if(m.t==='drop'){ const r=findInst(m.uid); if(r){ const inst=r.inst, pl=P(1); REPLAY=(m.ch||[]).slice(); REPLAYING=true;
         try{ if(m.k==='char'){ pl.summoned=true; await A.summon(1,inst,m.slot); } else if(m.k==='support') await A.support(1,inst,m.slot); else if(m.k==='field') await A.field(1,inst);
              else if(m.k==='tool'){ const g=pl.chars[m.slot]; if(g) await A.tool(1,inst,g); } } finally{ REPLAYING=false; REPLAY=null; } } }
+      else if(m.t==='ask'){ G.busy=false; render(); const v=await askAnswer(m); G.busy=true; netSend({t:'ans', v:encC(v)}); }   // o oponente pediu uma escolha minha (efeito de carta minha durante a jogada dele)
       else if(m.t==='atk'){ await goAttack(1); }
       else if(m.t==='end'){ render(); checkWin(); if(G && !G.over) await finalPhase(1); return; }
     }catch(e){ console.error('PvP', e); }
@@ -1142,7 +1161,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261205-003112';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261205-032505';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1204,7 +1223,7 @@ function atkOf(p, inst){
 }
 function canAttack(p){ return !(p===G.first && P(p).turns===1); }   // quem começa não ataca no 1º turno
 const canAtk=(p,c)=>canAttack(p) || !!(c&&c.def.first);           // "pode atacar no primeiro turno"
-const pokerFace=c=>{ if(!c||c.id!==56||!on(c)) return false; const x=ctrlOf(c); return x!=null && P(x).hand.filter(k=>k.def.kind==='char'&&isBP(k)).length>=5; };   // Lady Dada - Poker Face
+const pokerFace=c=>{ if(!c||c.id!==56||!on(c)) return false; const x=ctrlOf(c); return x!=null && P(x).hand.filter(k=>k.def.kind==='char'&&isBP(k)).length>=3; };   // Lady Dada - Poker Face: 3 ou mais "Blondie Pop" na mão
 const pereFront=c=>{ if(!c||c.id!==52||!on(c)) return false; const x=ctrlOf(c); if(x==null) return false; const i=P(x).chars.indexOf(c); return !!P(1-x).chars[i]; };   // Perereca Saltadora - Salto em Distância
 const canDirect=c=>!!(c&&(c.direct||c.def.direct||pereFront(c)||pokerFace(c)));               // "pode atacar diretamente"
 
@@ -1262,7 +1281,7 @@ const A = {
     await fanClub(p,c); if(p===0) stat('summon',1);
     if(c.id===58 || c.id===59){   // Smiley - Wrecking Ball (destrói) / Taylor Shift - Shake It Off (volta para a mão): Personagem da coluna da frente
       const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
-      if(t){
+      if(t && (STARS[t.id]||1)<=3){   // só Personagem de até 3 estrelas
         const nm=c.id===58?'Wrecking Ball':'Shake It Off', what=c.id===58?'destruir':'devolver para a mão do oponente';
         let ok=true; if(p===0||NET){ render(); ok=!!(await chooseFromList(`${nm}: ${what} ${t.def.name}? (feche para recusar)`,[t])); }
         if(ok){ render(); await activateFx(p,c,true);
@@ -1347,7 +1366,7 @@ const A = {
         if(ok){
           render(); await activateFx(p,c,true);
           await moveCtl([[t,[1-p,i],[p,fi]]]);
-          P(1-p).chars[i]=null; pl.chars[fi]=t; t.ctrlBy=c.uid; t.attacked=false; t.direct=false;
+          P(1-p).chars[i]=null; pl.chars[fi]=t; t.ctrlBy=c.uid; t.attacked=false; t.direct=false; t.atk2=false;
           log(`Marionete Humana! ${p?'Oponente toma':'Você toma'} o controle de ${t.def.name}.`); render();
         }
       }
@@ -1359,7 +1378,7 @@ const A = {
     await moveCtl([[mine,[p,i],[q,j]],[theirs,[q,j],[p,i]]]);
     if(itemBlocked(q,theirs)){ render(); return; }
     P(p).chars[i]=theirs; P(q).chars[j]=mine; mine.ctrlBy=null; theirs.ctrlBy=null;
-    theirs.attacked=false; theirs.direct=false; mine.attacked=false; mine.direct=false;   // quem muda de lado pode atacar (exceto no turno 1)
+    theirs.attacked=false; theirs.direct=false; mine.attacked=false; mine.direct=false; theirs.atk2=false; mine.atk2=false;   // quem muda de lado pode atacar (exceto no turno 1)
     log(`Troca de Marionetes: ${mine.def.name} e ${theirs.def.name} trocam de controle.`); render();
   },
   async field(p, c){ const pl=P(p); if(G.drop!==c.uid) await playFromHand(p,c,{x:FIELD[0],y:FIELD[1],w:FIELD_W,h:FIELD_H}); for(const x of [0,1]) if(P(x).field) await sendVoid(x,P(x).field); detach(pl,c); pl.field=c; log(`${p?'Oponente ativa':'Você ativa'} ${c.def.name}.`); render(); },
@@ -1373,7 +1392,7 @@ const A = {
   async herp(p, c, r){ const pl=P(p); toVoid(pl,c); render(); await toHand(p,r); shuffle(pl.deck); log(`Sapo, Perereca e Rã: ${p?'oponente busca':'você busca'} ${p?'uma carta':r.def.name}.`); },
   async material(p, c, mic){ const pl=P(p); c.used=true; await activateFx(p,c,true); await toHand(p,mic); shuffle(pl.deck); log(`Material Girl! ${p?'Oponente busca':'Você busca'} Mic Blondie Pop.`); },
   async judas(p, c, x){ const q=1-p, pl=P(p), i=pl.chars.indexOf(x); c.used=true; await activateFx(p,c,true); await sendVoid(p,x);
-    const t=P(q).chars[i]; if(!t) return; if(noTricks(t)){ render(); return; } detach(P(q),t); pl.chars[i]=t; t.tempCtl={own:q,col:i}; t.attacked=false; t.direct=false; G.settle=t.uid;
+    const t=P(q).chars[i]; if(!t) return; if(noTricks(t)){ render(); return; } detach(P(q),t); pl.chars[i]=t; t.tempCtl={own:q,col:i}; t.attacked=false; t.direct=false; t.atk2=false; G.settle=t.uid;
     log(`Judas! ${p?'O oponente toma':'Você toma'} o controle de ${t.def.name} até o fim do turno.`); render(); },
   async cyndi(p, c, b){ c.used=true; await activateFx(p,c,true); log('Girls Just Want To Have Fun!'); await A.summon(p,b,await chooseSlot(p,`Escolha onde ${b.def.name.split(' - ')[0]} vai entrar.`)); b.attacked=true; b.atk2=true; render(); },
   async coreo(p, c, x, to){ const pl=P(p); toVoid(pl,c); render(); const from=pl.chars.indexOf(x), o=pl.chars[to]; pl.chars[to]=x; pl.chars[from]=o||null; G.settle=x.uid; log(`Coreografia: ${x.def.name.split(' - ')[0]} muda de coluna.`); render(); },
@@ -1436,7 +1455,7 @@ async function doAttack(p, att, tgt){
   if(tgt && tgt.id===57 && on(tgt) && !tgt.hm){   // Britney - Hit Me Baby One More Time: nega o 1º ataque do turno contra ela
     tgt.hm=true; log('Hit Me Baby One More Time! O ataque contra Britney Sparks é negado.'); toast('Ataque negado!'); await activateFx(q,tgt,true); G.atkUid=null; render(); return; }
   if(tgt && tgt.id===63 && on(tgt)){                // Gwen Starfunny - The Sweet Escape: pode voltar para a mão e negar o ataque
-    let ok; if(q===0||NET){ render(); ok=!!(await chooseFromList('The Sweet Escape: devolver Gwen Starfunny para a sua mão e negar o ataque? (feche para recusar)',[tgt])); }
+    let ok; if(q===0||NET){ render(); ok=!!(await asOwner(q,()=>chooseFromList('The Sweet Escape: devolver Gwen Starfunny para a sua mão e negar o ataque? (feche para recusar)',[tgt]))); }
     else { const [a0,d0]=clashVals(p,att,q,tgt); ok=a0>=d0; }
     if(ok){ await activateFx(q,tgt,true); log('The Sweet Escape! Gwen volta para a mão e o ataque é negado.'); await fieldToHand(q,tgt); G.atkUid=null; render(); return; }
   }
@@ -1483,20 +1502,20 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
     // Thoronhir - A Volta Dos Que Não Foram: já tratado em battleGone (a carta vai direto para o topo do baralho, sem passar pelo vazio)
     if(cw.id===72 && on(cw) && P(pw).chars.includes(cw) && (STARS[cl.id]||1)<=4 && freeIdx(P(pw).chars)>=0){   // Solomon - Erga-se: pode invocar o destruído no seu lado
       const ow=cl.own!=null?cl.own:pl_, ov=P(ow).void, k=ov.indexOf(cl);
-      if(k>=0){ let ok=true; if(pw===0||NET){ render(); ok=!!(await chooseFromList(`Erga-se: invocar ${cl.def.name} no seu lado do campo? (feche para recusar)`,[cl])); }
-        if(ok){ await activateFx(pw,cw,true); ov.splice(k,1); const fi=freeIdx(P(pw).chars); P(pw).chars[fi]=cl; cl.attacked=true; cl.direct=false; G.settle=cl.uid; log(`Erga-se! ${pw?'O oponente invoca':'Você invoca'} ${cl.def.name}.`); render(); } } }
+      if(k>=0){ let ok=true; if(pw===0||NET){ render(); ok=!!(await asOwner(pw,()=>chooseFromList(`Erga-se: invocar ${cl.def.name} no seu lado do campo? (feche para recusar)`,[cl]))); }
+        if(ok){ await activateFx(pw,cw,true); ov.splice(k,1); const fi=freeIdx(P(pw).chars); P(pw).chars[fi]=cl; cl.attacked=false; cl.atk2=false; cl.direct=false; G.settle=cl.uid; log(`Erga-se! ${pw?'O oponente invoca':'Você invoca'} ${cl.def.name}.`); render(); } } }
     if(cw.id===49 && on(cw)){                                      // Guerreiro da Tribo Papaxana - Lança do espírito da água: destrói um Apoiador do oponente
       const sp=supports(pl_);
       if(sp.length){ let t=sp[0];
-        if(pw===0||NET){ render(); const r=await pickTarget(sp,{prompt:'Lança do espírito da água: escolha o Apoiador do oponente a destruir.'}); t=r?r.target:sp[0]; }
+        if(pw===0||NET){ render(); const r=await asOwner(pw,()=>pickTarget(sp,{prompt:'Lança do espírito da água: escolha o Apoiador do oponente a destruir.'})); t=r?r.target:sp[0]; }
         await activateFx(pw,cw,P(pw).chars.includes(cw)); log(`Lança do espírito da água! ${t.def.name} é destruído.`); await sendVoid(pl_,t); }
     }
     const fo=fieldOn();
-    if(fo && fo.id===46 && cl.def.el==='fogo'){         // Buraco Quente
+    if(fo && fo.id===46 && cl.def.el==='fogo' && P(pl_).field===fo){         // Buraco Quente: só para os Personagens FOGO do dono do Campo; ele escolhe a carta e o oponente toma o dano
       const opts=P(pl_).deck.filter(x=>x.def.kind==='char' && x.def.el==='fogo' && x.def.atk<=1500);
       if(!(fo.bq||[])[pl_] && opts.length){
         let pick=null;
-        if(pl_===0||NET){ render(); pick=await chooseFromList('Buraco Quente: adicionar 1 Personagem FOGO com 1500 de ATQ ou menos do baralho à mão? (feche para recusar)',opts); }
+        if(pl_===0||NET){ render(); pick=await asOwner(pl_,()=>chooseFromList('Buraco Quente: adicionar 1 Personagem FOGO com 1500 de ATQ ou menos do baralho à mão? (feche para recusar)',opts)); }
         else pick=opts.sort((a,b)=>b.def.atk-a.def.atk)[0];
         if(pick){ fo.bq=fo.bq||[]; fo.bq[pl_]=true; await toHand(pl_,pick); shuffle(P(pl_).deck); log(`Buraco Quente: ${pl_?'oponente busca':'você busca'} ${pl_?'uma carta':pick.def.name}.`); }
       }
@@ -1508,7 +1527,7 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
       const nm=cl.def.name; log(`${nm}: ${pl_?'você recebe':'o oponente recebe'} 200 de dano.`); await damage(1-pl_,200); if(G.over) return;
       const sb=P(pl_).deck.filter(x=>x.id===cl.id), n=Math.min(2,sb.length,P(pl_).chars.filter(x=>!x).length);
       if(n>0){
-        let ok=true; if(pl_===0||NET){ render(); ok=!!(await chooseFromList(`${nm}: invocar ${n} "${nm}" do baralho? (feche para recusar)`,sb.slice(0,1))); }
+        let ok=true; if(pl_===0||NET){ render(); ok=!!(await asOwner(pl_,()=>chooseFromList(`${nm}: invocar ${n} "${nm}" do baralho? (feche para recusar)`,sb.slice(0,1)))); }
         if(ok){ for(let k=0;k<n;k++){ await deckToField(pl_,sb[k],await chooseSlot(pl_,`Escolha onde ${nm} vai entrar.`)); } shuffle(P(pl_).deck); render(); }
       }
     }
@@ -1517,7 +1536,7 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
       const opts=P(ow).deck.filter(x=>x.def.kind==='char'&&x.def.el===el_&&x.def.atk<=1500);
       if(P(ow).void.includes(cl) && opts.length && freeIdx(P(ow).chars)>=0){
         let pick=null;
-        if(ow===0||NET){ render(); pick=await chooseFromList(`${cl.def.name}: invocar 1 Personagem do tipo ${ELEM[el_].n.toUpperCase()} com 1500 de ATQ ou menos do baralho? (feche para recusar)`,opts); }
+        if(ow===0||NET){ render(); pick=await asOwner(ow,()=>chooseFromList(`${cl.def.name}: invocar 1 Personagem do tipo ${ELEM[el_].n.toUpperCase()} com 1500 de ATQ ou menos do baralho? (feche para recusar)`,opts)); }
         else pick=opts.sort((a,b)=>b.def.atk-a.def.atk)[0];
         if(pick){ log(`${cl.def.name}: ${ow?'o oponente invoca':'você invoca'} ${pick.def.name}.`); await deckToField(ow,pick,await chooseSlot(ow,`Escolha onde ${pick.def.name} vai entrar.`)); shuffle(P(ow).deck); render(); }
       }
@@ -1666,7 +1685,7 @@ async function playFromHand(p, inst, to){         // a carta voa da mão até o 
 async function chooseSlot(p, prompt){             // invocação por efeito: escolher em qual espaço vai
   const pl=P(p), free=pl.chars.map((c,i)=>c?null:i).filter(i=>i!=null);
   if(free.length<=1) return free[0];
-  if(p===0||NET){ render(); const r=await pickSlot(prompt||'Escolha o espaço onde o Personagem vai entrar.'); if(r&&r.slot!=null&&!pl.chars[r.slot]) return r.slot; }
+  if(p===0||NET){ render(); const r=await asOwner(p,()=>pickSlot(prompt||'Escolha o espaço onde o Personagem vai entrar.')); if(r&&r.slot!=null&&!pl.chars[r.slot]) return r.slot; }
   return free[0];
 }
 async function voidToDeck(p, inst){              // (para efeitos futuros) sai do vazio e volta ao baralho
@@ -2138,6 +2157,7 @@ function actionsFor(p, inst, where){
     if(a.label==='Atacar'){ if(G.phase!=='attack') a.reason='Só na fase de ataque.'; }
     else if(inst.def.kind==='item' && where==='hand'){ if(G.phase!=='prep' && G.phase!=='attack') a.reason='Itens só nas fases de preparação e ataque.'; }
     else if(inst.id===3 && where==='field'){ if(G.phase!=='prep' && G.phase!=='attack') a.reason='Só nas fases de preparação e ataque.'; }   // Piccolo: preparação ou batalha
+    else if(where==='field' && d.kind==='char' && a.label.startsWith('Efeito')){ if(G.phase!=='prep' && G.phase!=='attack') a.reason='Só nas fases de preparação e ataque.'; }   // efeito de Personagem: também na fase de ataque, se ainda não foi usado
     else if(G.phase!=='prep') a.reason='Só na fase de preparação.';
   });
   return L;
@@ -2667,12 +2687,30 @@ function endGame(winner, gaveUp){
       c.appendChild(el('div','tx',`<small>Carta destaque</small><b>${esc(DEFS[mv.id].name.split(' - ')[0])}</b><em>causou ${mv.n.toLocaleString('pt-BR')} de dano</em>`)); box.appendChild(c); }
     const rw=el('div','rew'); rw.appendChild(el('div','note','Calculando XP...')); box.appendChild(rw);
     const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); box.appendChild(row);
+    if(net && nmode==='private' && !oppLeft && !meLeft) privRematch(box,row);   // sala privada: revanche com o mesmo amigo
     showModal(box);
     const rr=await reward; if(net && rr && rr.won!=null && rr.won!==won){ const bg=box.querySelector('.big span'); if(bg){ bg.textContent=rr.won?'VITÓRIA!':'DERROTA'; bg.style.color=rr.won?'#2ee66b':'#e60012'; } const ol=box.querySelector('.oleft'); if(ol && !rr.won) ol.innerHTML='<span style="font-size:40px;color:#bbb">A partida já tinha terminado: sua conexão ficou fora por mais de 30 segundos.</span>'; }   // vale o que o servidor registrou primeiro
     if(net){ if(rr.ok&&rr.private){ rw.innerHTML=''; rw.appendChild(el('div','note','Partida privada: sem XP e sem Ouro.')); } else if(rr.ok){ showReward(rw, rr); if(rr.ranked) rankBox(rw, rr); } else { rw.innerHTML=''; rw.appendChild(el('div','note','Resultado registrado.')); } netClose(); } else { showReward(rw, rr); if(ev0) eventResult(rw, ev0, won && !gaveUp && rr.ok && !rr.guest).then(()=>{ if((ev0.wins|0)>=evMax(ev0)) again.remove(); }); if(tutRun && !tutSkip && !gaveUp && rr.ok && !rr.guest) tutReward(rw); }
   },gaveUp?150:900);
 }
 
+function privRematch(box,row){                     // revanche na sala privada: os dois pedem, e uma sala nova abre sozinha
+  const N0=NET, mv0=N0.mv, nm=esc(mv0.opp.nickname); let me=false, them=false, going=false;
+  const st=el('div','note',''); box.insertBefore(st,row);
+  const b=btn('🔁 Revanche','breathe',()=>{ if(me) return; me=true; netSend({t:'rm'}); b.disabled=true; b.textContent='Esperando...'; st.textContent=them?'':`Esperando ${nm} aceitar a revanche...`; check(); });
+  row.insertBefore(b,row.firstChild);
+  const start=async m2=>{ going=true; closeModal(); leaveMatch(); if(!history.state || history.state.s!=='game') nav('game'); await netGo(m2); };
+  const check=async()=>{ if(!me||!them||going) return; going=true; st.textContent='Abrindo uma sala nova...';
+    if(mv0.side==='a'){ let r; try{ r=(await SB.rpc('room_create',{p_deck:loadDeck()})).data; }catch(e){}
+      if(!r||!r.ok){ st.textContent='Não deu para abrir a sala. Use "Nova sala".'; return; }
+      netSend({t:'rmcode',code:r.code}); const end=Date.now()+60000;
+      while(NET===N0 && Date.now()<end){ await sleep(1200); let q; try{ q=(await SB.rpc('room_poll')).data; }catch(e){} if(q&&q.match){ await start(q.match); return; } }
+      st.textContent=`${nm} não entrou na sala nova.`; } };
+  (async()=>{ while(NET===N0 && box.isConnected){ const m=await netRaw(1500); if(!m) continue;
+      if(m.t==='rm'){ them=true; if(!me) st.innerHTML=`<b>${nm} quer revanche!</b> Toque em Revanche para aceitar.`; check(); }
+      else if(m.t==='rmcode' && mv0.side==='b'){ let r; try{ r=(await SB.rpc('room_join',{p_code:m.code,p_deck:loadDeck()})).data; }catch(e){}
+        if(r&&r.ok&&r.match){ await start(r.match); return; } st.textContent='Não deu para entrar na sala nova. Use "Nova sala".'; } } })();
+}
 async function eventResult(rw, ev, won){              // vitória de evento: conta até 10 e mostra a carta do loot
   const bx=el('div','ln'); rw.appendChild(bx);
   if(!won){ bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${ev.wins|0}/${evMax(ev)}</b>`; return; }
@@ -2886,7 +2924,33 @@ async function netGo(mv){                                              // conect
   netOpen(mv);
   if(!(await netHandshake())){ netClose(); toast('Não foi possível conectar ao oponente.'); quitToModes(); return; }
   await vsScreen(mv);
+  const f=await netRps(mv); if(f==null){ netClose(); toast('O oponente saiu.'); quitToModes(); return; }
+  mv.first = f===0 ? mv.side : (mv.side==='a'?'b':'a');
   await beginNetMatch(mv);
+}
+async function netRaw(ms){                            // espera a próxima mensagem do oponente antes da partida começar
+  const t0=Date.now(); while(NET && !NET.inbox.length){ if(Date.now()-t0>ms) return null; await new Promise(r=>{ NET.wait=r; setTimeout(r,500); }); } return NET?NET.inbox.shift():null; }
+async function netRps(mv){                            // pedra, papel e tesoura online: os dois escolhem, quem ganhar começa
+  const opts=[['✊','pedra'],['✋','papel'],['✌️','tesoura']]; let msg='Pedra, papel ou tesoura!', round=0, early=[];
+  while(true){ round++;
+    const mine=await new Promise(res=>{
+      const s=el('div','scr'); s.appendChild(el('h2','','QUEM COMEÇA?')); s.appendChild(el('div','big',msg));
+      const row=el('div','row'); row.style.marginTop='40px'; const res2=el('div','big'); res2.style.fontSize='60px';
+      let done=false; const go=i=>{ if(done) return; done=true; row.querySelectorAll('button').forEach(b=>b.disabled=true); res2.textContent=`Você escolheu ${opts[i][0]}. Esperando ${mv.opp.nickname}...`; res(i); };
+      opts.forEach(([ic],i)=>row.appendChild(btn(ic,'rpsb',()=>go(i))));
+      const tmo=el('div','mmtm',''); let left=15; const tk=setInterval(()=>{ left--; tmo.textContent=left>0&&!done?`${left}s`:''; if(left<=0){ clearInterval(tk); go(Math.floor(Math.random()*3)); } if(done) clearInterval(tk); },1000);   // sem escolha em 15 s: escolhe sozinho
+      s.appendChild(row); s.appendChild(res2); s.appendChild(tmo); setScreen(s); });
+    netSend({t:'rps', r:round, c:mine});
+    let theirs=null; const k=early.findIndex(m=>m.r===round); if(k>=0) theirs=early.splice(k,1)[0].c;
+    while(theirs==null){ const m=await netRaw(45000); if(!m) return null; if(m.t==='rps'){ if(m.r===round) theirs=m.c; else if(m.r>round) early.push(m); } }
+    const scr=$('#screen').querySelector('.big:last-of-type'); 
+    const r=el('div','big',`Você ${opts[mine][0]} × ${opts[theirs][0]} ${esc(mv.opp.nickname)}`); r.style.fontSize='80px'; $('#screen').firstChild&&$('#screen').firstChild.appendChild(r);
+    await sleep(1000);
+    if(mine===theirs){ msg='Empate! Jogue de novo.'; continue; }
+    const win=(mine-theirs+3)%3===1;
+    const w=el('div','big',win?'Você começa!':`${esc(mv.opp.nickname)} começa!`); w.style.cssText=`margin-top:30px;color:${win?'#2ee66b':'#e60012'}`; $('#screen').firstChild&&$('#screen').firstChild.appendChild(w);
+    await sleep(1300); return win?0:1;
+  }
 }
 function privateMenu(){                                                // Partida privada: criar sala ou entrar com código
   if(!SB){ toast('Partidas contra jogadores precisam de internet.'); return; }
