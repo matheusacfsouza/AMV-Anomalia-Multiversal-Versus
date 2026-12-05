@@ -870,18 +870,18 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   40:{id:40,name:'Muhriqa - Velha Guarda',kind:'char',atk:1500,arq:['Elemental','Mestre'],el:'fogo',img:'Cartas/Muhriqa - Velha Guarda.jpg'},
   41:{id:41,name:'Napoleão',kind:'char',atk:1300,arq:['Besta','Líder'],el:'fogo',img:'Cartas/Napoleão.jpg'},
   42:{id:42,name:'Tronco Queimado',kind:'char',atk:1800,arq:['Planta'],el:'fogo',img:'Cartas/Tronco Queimado.jpg'},
-  43:{id:43,name:'Goldberg',kind:'char',atk:1800,arq:['Besta'],el:'agua',img:'Cartas/Goldberg.jpg'},
+  43:{id:43,name:'Bræður',kind:'char',intim:1,atk:1600,arq:['Besta'],el:'agua',img:'Cartas/Goldberg.jpg'},
   44:{id:44,name:'Boto Cor de Rosa',kind:'char',atk:1100,arq:['Peixe','Mitológico'],el:'agua',img:'Cartas/Boto Cor de Rosa.jpg'},
   45:{id:45,name:'Cacique da Tribo Papaxana',kind:'char',atk:1700,arq:['Líder'],el:'terra',img:'Cartas/Cacique da Tribo Papaxana.jpg'},
   46:{id:46,name:'Buraco Quente',kind:'field',img:'Cartas/Campo - Buraco Quente.jpg'},
-  47:{id:47,name:'Toró',kind:'field',img:'Cartas/Campo - Toró.jpg'},
+  47:{id:47,name:'Toró',kind:'field',boost:'agua',img:'Cartas/Campo - Toró.jpg'},
   48:{id:48,name:'Cururu',kind:'char',atk:1600,arq:['Herpetos'],el:'agua',counter:'field',img:'Cartas/Cururu.jpg'},
   49:{id:49,name:'Guerreiro da Tribo Papaxana',kind:'char',atk:1800,arq:['Lutador'],el:'agua',img:'Cartas/Guerreiro da Tribo Papaxana.jpg'},
   50:{id:50,name:'Sapo, Perereca e Rã',kind:'item',img:'Cartas/Item - Sapo, Perereca e Rã.jpg'},
   51:{id:51,name:'Pajé da Tribo Papaxana',kind:'char',atk:1200,arq:['Espiritual'],el:'terra',img:'Cartas/Pajé da Tribo Papaxana.jpg'},
   52:{id:52,name:'Perereca Saltadora',kind:'char',atk:1200,arq:['Herpetos'],el:'agua',img:'Cartas/Perereca Saltadora.jpg'},
   53:{id:53,name:'Rã Imundo',kind:'char',atk:1500,arq:['Herpetos'],el:'agua',img:'Cartas/Rã Imundo.jpg'},
-  54:{id:54,name:'Sapo Bolha',kind:'char',atk:800,arq:['Herpetos'],el:'agua',img:'Cartas/Sapo Bolha.jpg'},
+  54:{id:54,name:'Sapo Bolha',kind:'char',swarm:1,atk:800,arq:['Herpetos'],el:'agua',img:'Cartas/Sapo Bolha.jpg'},
   55:{id:55,name:'Mara Donna - Blondie Pop',kind:'char',atk:2400,arq:['Profissão','Líder'],el:'raio',img:'Cartas/Mara Donna - Blondie Pop.jpg'},
   56:{id:56,name:'Lady Dada - Blondie Pop',kind:'char',atk:1900,arq:['Profissão'],el:'raio',img:'Cartas/Lady Dada - Blondie Pop.jpg'},
   57:{id:57,name:'Britney Sparks - Blondie Pop',kind:'char',atk:1700,arq:['Profissão'],el:'raio',img:'Cartas/Britney Sparks - Blondie Pop.jpg'},
@@ -900,10 +900,70 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   70:{id:70,name:'Hyggdrasil',kind:'char',atk:2100,arq:['Dragão','Planta'],el:'grama',counter:'hyg',img:'Cartas/Hyggdrasil.jpg'},
   71:{id:71,name:'Ou Ken',kind:'char',atk:2300,arq:['Lutador','Lenda'],el:'metal',img:'Cartas/Ou Ken.jpg'},
   72:{id:72,name:'Solomon',kind:'char',atk:2600,arq:['Estrategista','Espiritual'],el:'escuridao',troca:true,img:'Cartas/Solomon.jpg'},
-  73:{id:73,name:'Thoronhir',kind:'char',atk:2500,arq:['Besta','Elemental'],el:'ar',img:'Cartas/Thoronhir.jpg'}
-};
+  73:{id:73,name:'Thoronhir',kind:'char',atk:2500,arq:['Besta','Elemental'],el:'ar',img:'Cartas/Thoronhir.jpg'},
+  74:{id:74,name:'Akahime',kind:'char',atk:1900,arq:['Espadachim'],el:'metal',lucky:1,img:'Cartas/Akahime.jpg'},
+  75:{id:75,name:'Aprendiz das Chamas Rengoku',kind:'support',seek:'fogo',img:'Cartas/Apoiador - Aprendiz das Chamas Rengoku.jpg'},
+  76:{id:76,name:'Barragán - Velha Geração',kind:'support',seek:'escuridao',img:'Cartas/Apoiador - Barragán - Velha Geração.jpg'},
+  77:{id:77,name:'Mestre Kamekkusu',kind:'support',seek:'agua',img:'Cartas/Apoiador - Mestre Kamekkusu.jpg'},
+  78:{id:78,name:'Mestre Maito',kind:'support',seek:'terra',img:'Cartas/Apoiador - Mestre Maito.jpg'},
+  79:{id:79,name:'Professor Al',kind:'support',seek:'raio',img:'Cartas/Apoiador - Professor Al.jpg'},
+  80:{id:80,name:'Riboku - 7 Reinos Combatentes',kind:'support',seek:'metal',img:'Cartas/Apoiador - Riboku - 7 Reinos Combatentes.jpg'},
+  81:{id:81,name:'Serpico',kind:'support',seek:'ar',img:'Cartas/Apoiador - Serpico.jpg'},
+  82:{id:82,name:'Sra. Minamino',kind:'support',seek:'grama',img:'Cartas/Apoiador - Sra. Minamino.jpg'},
+  83:{id:83,name:'Arctos',kind:'char',atk:1600,arq:['Besta'],el:'grama',intim:1,img:'Cartas/Arctos.jpg'},
+  84:{id:84,name:'Axl',kind:'char',atk:1400,arq:['Elemental'],el:'fogo',recruit:'fogo',img:'Cartas/Axl.jpg'},
+  85:{id:85,name:'Baribal',kind:'char',atk:1600,arq:['Besta'],el:'escuridao',intim:1,img:'Cartas/Baribal.jpg'},
+  86:{id:86,name:'Bee Thoven',kind:'char',atk:800,arq:['Inseto'],el:'grama',swarm:1,img:'Cartas/Bee Thoven.jpg'},
+  87:{id:87,name:'Borboleta do Inferno',kind:'char',atk:800,arq:['Inseto', 'Elemental'],el:'fogo',swarm:1,img:'Cartas/Borboleta do Inferno.jpg'},
+  88:{id:88,name:'Buzz',kind:'char',atk:800,arq:['Atirador'],el:'raio',swarm:1,img:'Cartas/Buzz.jpg'},
+  89:{id:89,name:'Blackout',kind:'field',boost:'escuridao',img:'Cartas/Campo - Blackout.jpg'},
+  90:{id:90,name:'Cumulonimbus',kind:'field',boost:'raio',img:'Cartas/Campo - Cumulonimbus.jpg'},
+  91:{id:91,name:'Floresta Hashirama',kind:'field',boost:'grama',img:'Cartas/Campo - Floresta Hashirama.jpg'},
+  92:{id:92,name:'Forja Dvergbræður',kind:'field',boost:'metal',img:'Cartas/Campo - Forja Dvergbræður.jpg'},
+  93:{id:93,name:'Ilha Sparrow',kind:'field',boost:'ar',img:'Cartas/Campo - Ilha Sparrow.jpg'},
+  94:{id:94,name:'Montanhas Hiei',kind:'field',boost:'fogo',img:'Cartas/Campo - Montanhas Hiei.jpg'},
+  95:{id:95,name:'Templo de Toph',kind:'field',boost:'terra',img:'Cartas/Campo - Templo de Toph.jpg'},
+  96:{id:96,name:'Columba',kind:'char',atk:800,arq:['Besta'],el:'ar',swarm:1,img:'Cartas/Columba.jpg'},
+  97:{id:97,name:'Eldorn',kind:'char',atk:1900,arq:['Espadachim'],el:'grama',lucky:1,img:'Cartas/Eldorn.jpg'},
+  98:{id:98,name:'Chicote de Cipó',kind:'tool',elTool:'grama',img:'Cartas/Ferramenta - Chicote de Cipó.jpg'},
+  99:{id:99,name:'Espadas Gêmeas',kind:'tool',elTool:'metal',img:'Cartas/Ferramenta - Espadas Gêmeas.jpg'},
+  100:{id:100,name:'Falso Mjolnir',kind:'tool',elTool:'raio',img:'Cartas/Ferramenta - Falso Mjolnir.jpg'},
+  101:{id:101,name:'Luvas do Roy',kind:'tool',elTool:'fogo',img:'Cartas/Ferramenta - Luvas do Roy.jpg'},
+  102:{id:102,name:'Máscara Amaldiçoada',kind:'tool',elTool:'escuridao',img:'Cartas/Ferramenta - Máscara Amaldiçoada.jpg'},
+  103:{id:103,name:'Pistola de Bolhas',kind:'tool',elTool:'agua',img:'Cartas/Ferramenta - Pistola de Bolhas.jpg'},
+  104:{id:104,name:'Punho de Pedra',kind:'tool',elTool:'terra',img:'Cartas/Ferramenta - Punho de Pedra.jpg'},
+  105:{id:105,name:'Temari',kind:'tool',elTool:'ar',img:'Cartas/Ferramenta - Temari.jpg'},
+  106:{id:106,name:'Gacrux',kind:'char',atk:1900,arq:['Dragão'],el:'fogo',lucky:1,img:'Cartas/Gacrux.jpg'},
+  107:{id:107,name:'Haxas',kind:'char',atk:1900,arq:['Lutador'],el:'terra',lucky:1,img:'Cartas/Haxas.jpg'},
+  108:{id:108,name:'Hihi',kind:'char',atk:1900,arq:['Invocador'],el:'escuridao',lucky:1,img:'Cartas/Hihi.jpg'},
+  109:{id:109,name:'Bola de Fogo',kind:'item',zap:'fogo',img:'Cartas/Item - Bola de Fogo.jpg'},
+  110:{id:110,name:'Esfera Elétrica',kind:'item',zap:'raio',img:'Cartas/Item - Esfera Elétrica.jpg'},
+  111:{id:111,name:'Flechada no Joelho',kind:'item',zap:'metal',img:'Cartas/Item - Flechada no Joelho.jpg'},
+  112:{id:112,name:'Folhas Navalha',kind:'item',zap:'grama',img:'Cartas/Item - Folhas Navalha.jpg'},
+  113:{id:113,name:'Lâminas de Vento',kind:'item',zap:'ar',img:'Cartas/Item - Lâminas de Vento.jpg'},
+  114:{id:114,name:'Maçã Envenenada',kind:'item',zap:'escuridao',img:'Cartas/Item - Maçã Envenenada.jpg'},
+  115:{id:115,name:'Pedrada na Moleira',kind:'item',zap:'terra',img:'Cartas/Item - Pedrada na Moleira.jpg'},
+  116:{id:116,name:'Shuriken D’Água',kind:'item',zap:'agua',img:'Cartas/Item - Shuriken D’Água.jpg'},
+  117:{id:117,name:'Jin',kind:'char',atk:1400,arq:['Elemental'],el:'ar',recruit:'ar',img:'Cartas/Jin.jpg'},
+  118:{id:118,name:'Jovem Escudeiro',kind:'char',atk:800,arq:['Lutador'],el:'metal',swarm:1,img:'Cartas/Jovem Escudeiro.jpg'},
+  119:{id:119,name:'Kaminari Kong',kind:'char',atk:1600,arq:['Besta', 'Elemental'],el:'raio',intim:1,img:'Cartas/Kaminari Kong.jpg'},
+  120:{id:120,name:'Kary - 7 Reinos Combatentes',kind:'char',atk:1400,arq:['Estrategista'],el:'metal',recruit:'metal',img:'Cartas/Kary - 7 Reinos Combatentes.jpg'},
+  121:{id:121,name:'Katari',kind:'char',atk:1400,arq:['Lutador'],el:'agua',recruit:'agua',img:'Cartas/Katari.jpg'},
+  122:{id:122,name:'Kyou',kind:'char',atk:1900,arq:['Atirador', 'Elemental'],el:'ar',lucky:1,img:'Cartas/Kyou.jpg'},
+  123:{id:123,name:'MA-16',kind:'char',atk:1900,arq:['Atirador', 'Máquina'],el:'raio',lucky:1,img:'Cartas/MA-16.jpg'},
+  124:{id:124,name:'Muskito',kind:'char',atk:800,arq:['Inseto'],el:'escuridao',swarm:1,img:'Cartas/Muskito.jpg'},
+  125:{id:125,name:'Mustang',kind:'char',atk:1600,arq:['Besta'],el:'fogo',intim:1,img:'Cartas/Mustang.jpg'},
+  126:{id:126,name:'Nara',kind:'char',atk:1400,arq:['Estrategista'],el:'escuridao',recruit:'escuridao',img:'Cartas/Nara.jpg'},
+  127:{id:127,name:'Nashorn',kind:'char',atk:1600,arq:['Máquina'],el:'metal',intim:1,img:'Cartas/Nashorn.jpg'},
+  128:{id:128,name:'Nido',kind:'char',atk:1400,arq:['Lutador'],el:'terra',recruit:'terra',img:'Cartas/Nido.jpg'},
+  129:{id:129,name:'Nigiri',kind:'char',atk:1900,arq:['Peixe'],el:'agua',lucky:1,img:'Cartas/Nigiri.jpg'},
+  130:{id:130,name:'Summ',kind:'char',atk:1600,arq:['Atirador'],el:'terra',intim:1,img:'Cartas/Summ.jpg'},
+  131:{id:131,name:'Velorum',kind:'char',atk:1600,arq:['Dragão'],el:'ar',intim:1,img:'Cartas/Velorum.jpg'},
+  132:{id:132,name:'Virgil',kind:'char',atk:1400,arq:['Elemental'],el:'raio',recruit:'raio',img:'Cartas/Virgil.jpg'},
+  133:{id:133,name:'Visco',kind:'char',atk:1400,arq:['Lutador', 'Elemental'],el:'grama',recruit:'grama',img:'Cartas/Visco.jpg'}
+};   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
 /* estrelas: 1 a 3 = até 3 cópias, 4 = 1 cópia, 5 = só 1 carta de 5 estrelas no baralho inteiro */
-const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:2,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5};   // estrelas = as da carta (não dependem do número de habilidades)
+const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:2,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2};   // estrelas = as da carta (não dependem do número de habilidades)
 const maxCopies=id=>{ const st=STARS[id]||1; return st>=4?2:3; };
 const STAR_CAP={5:2,4:8};   // máximo de cartas no baralho por estrela
 const starTotal=(c,st)=>Object.keys(c).reduce((t,k)=>t+((STARS[k]||1)===st?(c[k]|0):0),0);
@@ -925,7 +985,8 @@ function clashVals(p, att, q, tgt){                              // ATQ de batal
   if(tgt.id===7) d=Math.max(0,d-300);                           // Yamcha - Autodestruição
   if(tgt.id===38&&on(tgt)) a=Math.max(0,a-500);                          // Antares - Magma vivo: quem ataca perde 500 na fase de dano
   const front = P(p).chars.indexOf(att)>=0 && P(p).chars.indexOf(att)===P(q).chars.indexOf(tgt);   // Duplo Sentido: só contra a coluna da frente
-  const ds = !on(att) ? 0 : DS_MASTER.has(att.id) ? Math.floor(d/2) : (front ? (DS[att.id]||0) : 0);   // Mestre do Duplo Sentido vale contra qualquer alvo; o Duplo Sentido comum só contra a coluna da frente
+  let ds = !on(att) ? 0 : DS_MASTER.has(att.id) ? Math.floor(d/2) : (front ? (DS[att.id]||0) : 0);   // Mestre do Duplo Sentido vale contra qualquer alvo; o Duplo Sentido comum só contra a coluna da frente
+  if(ds && tgt.id===71 && on(tgt) && (!tgt.nt || G.okUid===tgt.uid)) ds=0;      // Ou Ken - Sem Truques: o Duplo Sentido não o afeta se ainda tiver o uso do turno
   return [a+ds, Math.max(0,d-ds)];
 }
 /* Mestre da Água (Shizu): Personagens Água do dono não são afetados por Itens do oponente.
@@ -942,7 +1003,7 @@ const isGZ=c=>!!(c&&c.def.gz);
 const isDSL=c=>/Da Shui Long/.test(c.def.name);
 const oppPowers=q=>[...P(q).powers.filter(Boolean), ...(P(q).field?[P(q).field]:[]), ...chars(q).flatMap(c=>c.equips)];
 const TOOL_FOR={17:1,22:21};                                   // Ferramenta -> Personagem que pode equipá-la
-const toolOk=(t,c)=>!!c && (t.id===66 ? isBP(c) : c.id===TOOL_FOR[t.id]);   // Mic Blondie Pop: qualquer Personagem "Blondie Pop"
+const toolOk=(t,c)=>!!c && ((DEFS[t.id]||{}).elTool ? c.def.el===DEFS[t.id].elTool : t.id===66 ? isBP(c) : c.id===TOOL_FOR[t.id]);   // Ferramentas de tipo: só Personagem daquele tipo   // Mic Blondie Pop: qualquer Personagem "Blondie Pop"
 const canEquip=(t,c)=>toolOk(t,c) && c.equips.length<2;
 const ELEM = {terra:{n:'Terra',c:'#410e00'},grama:{n:'Grama',c:'#32bf0b'},agua:{n:'Água',c:'#0796de'},fogo:{n:'Fogo',c:'#ff0803'},ar:{n:'Ar',c:'#f2efe9'},raio:{n:'Raio',c:'#fdcd00'},metal:{n:'Metal',c:'#677d82'},escuridao:{n:'Escuridão',c:'#28003b'},divino:{n:'Divino',c:'#fb9e23'}};
 for(const i in DEFS) if(DEFS[i].kind==='char' && !DEFS[i].el) DEFS[i].el = (i==3?'grama':'terra');
@@ -1081,7 +1142,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261202-194935';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261205-003112';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1117,7 +1178,7 @@ function newPlayer(counts){
 function atkOf(p, inst){
   const col=P(p).chars.indexOf(inst), fr=col>=0?P(1-p).chars[col]:null;
   const intim = 400 * P(1-p).chars.filter(c=>c&&c.id===21&&on(c)).length             // Zé do Trovão - Intimidador: -400 em todos os Personagens do oponente
-              + (fr&&fr.id===43&&on(fr) ? 300 : 0)                                       // Goldberg - Intimidar: -300 só no Personagem da coluna da frente
+              + (fr&&fr.def.intim&&on(fr) ? 300 : 0)                                     // Intimidar (Bræður, Arctos, Baribal...): -300 só no Personagem da coluna da frente
               + 200 * P(1-p).chars.filter(c=>c&&c.id===48&&on(c)).reduce((t,c)=>t+(c.cnt|0),0)
               + 200 * P(1-p).chars.filter(c=>c&&c.id===70&&on(c)).length * P(1-p).void.filter(c=>c.def.kind==='char'&&c.def.el==='grama').length;   // Hyggdrasil - Raízes Profundas: -200 por GRAMA no vazio do dono da Hyggdrasil   // Cururu - Afundem no Pântano: -200 por turno em campo (contador)
   if(inst.tmp!=null) return Math.max(0, inst.tmp - intim);                       // Autoescola: ATQ final até o fim do turno
@@ -1132,8 +1193,9 @@ function atkOf(p, inst){
   if(inst.id===62&&on(inst)) a += Math.min(900, 300 * ownPl(inst,P(p)).void.filter(isBP).length);   // Caguillera - Lady Marmalade (máx 900)
   if(isBP(inst) && P(p).chars.includes(inst)) a += 300 * micN(p);              // Mic Blondie Pop: +300 por Mic do seu lado
   if(inst.id===48&&on(inst)) a += 200 * ownPl(inst,P(p)).void.filter(isHerp).length;   // Cururu - Vingança dos Herpetos
-  const fo=fieldOn(); if(fo && fo.id===47 && inst.def.el==='agua') a += 300;     // Toró: Personagens ÁGUA +300
-  a += 400 * inst.equips.filter(k=>k.id!==66).length;                                                 // Kaioken: +400 cada (pode ter vários)
+  const fo=fieldOn(); if(fo && fo.def.boost && inst.def.el===fo.def.boost) a += 300;     // Campos de tipo (Toró, Blackout, Cumulonimbus...): +300 no tipo
+  a += 400 * inst.equips.filter(k=>k.id!==66&&!k.def.elTool).length;
+  for(const k of inst.equips) if(k.def.elTool) a += 200 * chars(p).filter(x=>x.def.el===k.def.elTool).length;   // Ferramentas de tipo: +200 por Personagem do tipo no seu campo                                                 // Kaioken: +400 cada (pode ter vários)
   a += inst.boost||0;                                                            // Kaioken aumentado 4x: +1000 até o fim do turno
   if(inst.id===33 && on(inst) && P(p).chars.some(c=>c&&[31,32,36].includes(c.id))) a+=200;   // Shifu - Pai Protetor
   if(inst.id===70 && on(inst)) a += 500*(inst.cnt|0);                          // Hyggdrasil - Nasce Mais Uma Cabeça: +500 por marcador
@@ -1320,6 +1382,7 @@ const A = {
     const t=h[Math.floor(RNGF()*h.length)]; await handToPile(q,t,'void'); log(`Maldição da chama! ${p?'Uma carta da sua mão':'Uma carta da mão do oponente'} (${t.def.name}) vai para o vazio.`); },
   async ze(p, ze, cj){ const pl=P(p); ze.used=true; await activateFx(p,ze,true); await toHand(p,cj); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} "Me dá meu cajado" e busca o Cajado do Zé.`); },
   async semente(p, c){ const pl=P(p); const v=500*chars(p).filter(isGZ).length; toVoid(pl,c); render(); log(`${p?'Oponente cura':'Você cura'} ${v} de vida.`); await lifeFx(p, v, ()=>{ pl.life+=v; }); },
+  async zap(p, c, t){ toVoid(P(p),c); render(); await sendVoid(1-p,t); log(`${c.def.name} destrói ${t.def.name}!`); },
   async disparo(p, c, t){ toVoid(P(p),c); render(); await sendVoid(1-p,t); log(`Disparo de Ki destrói ${t.def.name}!`); },
   async caminho(p, c, slot){ const pl=P(p); const g=pl.void.find(x=>x.id===1); toVoid(pl,c); await voidToField(p,g,slot); log(`${p?'Oponente traz':'Você traz'} Goku de volta ao campo!`); },
   async radar(p, c, e){ const pl=P(p); toVoid(pl,c); await toHand(p,e); shuffle(pl.deck); log(`${p?'Oponente busca':'Você busca'} Esferas do dragão com o Radar.`); },
@@ -1366,6 +1429,7 @@ async function battleGone(owner, card, killer, kp){                     // Perso
   const ov=P(ow).void, k=ov.indexOf(card); if(k>=0){ ov.splice(k,1); P(ow).deck.unshift(card); card.thr=true; }   // não fica no vazio: vai direto para o topo do baralho
 }
 async function doAttack(p, att, tgt){
+  G.okUid=null;
   const q=1-p;
   if(att.id===57 && on(att) && !att.atk2){ att.atk2=true; att.attacked=false; } else att.attacked=true;   // Britney - Oops! I Did It Again: 2 ataques
   G.atkUid = att.uid;
@@ -1376,6 +1440,8 @@ async function doAttack(p, att, tgt){
     else { const [a0,d0]=clashVals(p,att,q,tgt); ok=a0>=d0; }
     if(ok){ await activateFx(q,tgt,true); log('The Sweet Escape! Gwen volta para a mão e o ataque é negado.'); await fieldToHand(q,tgt); G.atkUid=null; render(); return; }
   }
+  if(tgt && tgt.id===71 && on(tgt) && !tgt.nt && on(att) && (DS_MASTER.has(att.id) || (DS[att.id] && P(p).chars.indexOf(att)===P(q).chars.indexOf(tgt)))){   // Ou Ken gasta o Sem Truques contra o Duplo Sentido
+    tgt.nt=true; G.okUid=tgt.uid; log('Sem Truques! Ou Ken não é afetado pelo Duplo Sentido.'); toast('Sem Truques: sem efeito'); }
   G.preAtk = tgt ? {[att.uid]:atkOf(p,att),[tgt.uid]:atkOf(q,tgt)} : {};   // ATQ de cada um antes da batalha (Bisonn - Impacto Brutal)
   const [a,d] = tgt ? clashVals(p,att,q,tgt) : [atkOf(p,att),0];   // Kikoho, Autodestruição e Duplo Sentido
   log(`Etapa de dano: ${att.def.name} (${a}) ataca ${tgt?tgt.def.name+' ('+d+')':'diretamente'}!`);
@@ -1403,7 +1469,7 @@ async function doAttack(p, att, tgt){
     if(G.over) return;
     if(!sv) await afterBattle(q,tgt,p,att,false,false);
   }
-  G.atkUid=null; render();
+  G.atkUid=null; G.okUid=null; render();
 }
 // w/winner = quem destruiu; l/loser = quem foi destruído. tie: os dois foram destruídos.
 async function afterBattle(w, winner, l, loser, tie, attackerWon){
@@ -1436,11 +1502,24 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
       }
       log(`Buraco Quente: ${pl_?'você recebe':'o oponente recebe'} 300 de dano.`); await damage(1-pl_,300); if(G.over) return;
     }
-    if(cl.id===54 && on(cl)){                                      // Sapo Bolha - Corrente de Bolhas: pode invocar 2 "Sapo Bolha" do baralho
-      const sb=P(pl_).deck.filter(x=>x.id===54), n=Math.min(2,sb.length,P(pl_).chars.filter(x=>!x).length);
+    if(cw.def.lucky && on(cw)){                                     // Dia de Sorte: quem destruiu compra 1 carta
+      await activateFx(pw,cw,P(pw).chars.includes(cw)); log(`Dia de Sorte! ${pw?'O oponente compra':'Você compra'} 1 carta.`); if(!await draw(pw)) return; }
+    if(cl.def.swarm && on(cl)){                                     // Sapo Bolha, Bee Thoven, Buzz...: 200 de dano e pode invocar 2 cópias do baralho
+      const nm=cl.def.name; log(`${nm}: ${pl_?'você recebe':'o oponente recebe'} 200 de dano.`); await damage(1-pl_,200); if(G.over) return;
+      const sb=P(pl_).deck.filter(x=>x.id===cl.id), n=Math.min(2,sb.length,P(pl_).chars.filter(x=>!x).length);
       if(n>0){
-        let ok=true; if(pl_===0||NET){ render(); ok=!!(await chooseFromList(`Corrente de Bolhas: invocar ${n} "Sapo Bolha" do baralho? (feche para recusar)`,sb.slice(0,1))); }
-        if(ok){ log('Corrente de Bolhas!'); for(let k=0;k<n;k++){ await deckToField(pl_,sb[k],await chooseSlot(pl_,'Corrente de Bolhas: escolha onde o Sapo Bolha vai entrar.')); } shuffle(P(pl_).deck); render(); }
+        let ok=true; if(pl_===0||NET){ render(); ok=!!(await chooseFromList(`${nm}: invocar ${n} "${nm}" do baralho? (feche para recusar)`,sb.slice(0,1))); }
+        if(ok){ for(let k=0;k<n;k++){ await deckToField(pl_,sb[k],await chooseSlot(pl_,`Escolha onde ${nm} vai entrar.`)); } shuffle(P(pl_).deck); render(); }
+      }
+    }
+    if(cl.def.recruit && on(cl)){                                   // Axl, Jin, Kary...: foi para o Vazio -> pode invocar 1 Personagem do tipo com até 1500 de ATQ do baralho
+      const ow=cl.own!=null?cl.own:pl_, el_=cl.def.recruit;
+      const opts=P(ow).deck.filter(x=>x.def.kind==='char'&&x.def.el===el_&&x.def.atk<=1500);
+      if(P(ow).void.includes(cl) && opts.length && freeIdx(P(ow).chars)>=0){
+        let pick=null;
+        if(ow===0||NET){ render(); pick=await chooseFromList(`${cl.def.name}: invocar 1 Personagem do tipo ${ELEM[el_].n.toUpperCase()} com 1500 de ATQ ou menos do baralho? (feche para recusar)`,opts); }
+        else pick=opts.sort((a,b)=>b.def.atk-a.def.atk)[0];
+        if(pick){ log(`${cl.def.name}: ${ow?'o oponente invoca':'você invoca'} ${pick.def.name}.`); await deckToField(ow,pick,await chooseSlot(ow,`Escolha onde ${pick.def.name} vai entrar.`)); shuffle(P(ow).deck); render(); }
       }
     }
   }
@@ -1832,12 +1911,19 @@ function actionsFor(p, inst, where){
     if(d.kind==='field'){ const cur=P(0).field||P(1).field; add('Ativar no campo', (cur&&cur.id===inst.id)?'Essa carta de Campo já está em jogo.':null, async()=>await A.field(p,inst)); }
     if(d.kind==='support') add('Colocar em campo', slotsP?null:'Os 3 slots de Poder estão ocupados.', async()=>await A.support(p,inst));
     if(d.kind==='tool'){
-      const who=inst.id===66?'um Personagem "Blondie Pop"':`"${DEFS[TOOL_FOR[inst.id]].name}"`, gs=chars(p).filter(c=>toolOk(inst,c));
+      const who=d.elTool?`um Personagem do tipo ${ELEM[d.elTool].n.toUpperCase()}`:inst.id===66?'um Personagem "Blondie Pop"':`"${DEFS[TOOL_FOR[inst.id]].name}"`, gs=chars(p).filter(c=>toolOk(inst,c));
       const gf=gs.filter(g=>canEquip(inst,g));       // no máximo 2 Ferramentas por Personagem
       add('Equipar', !gs.length?`Precisa de ${who} em campo.`:(gf.length?null:'Cada Personagem pode ter no máximo 2 Ferramentas.'), async()=>{
         let g=gf[0];
         if(gf.length>1){ const r=await pickTarget(gf,{prompt:`Escolha quem receberá ${d.name}.`}); if(!r) return; g=r.target; }
         await A.tool(p,inst,g);
+      });
+    }
+    if(d.kind==='item' && d.zap){                    // Itens de tipo: destroem 1 Apoiador do oponente
+      const sp=supports(q), EN=ELEM[d.zap].n.toUpperCase();
+      add('Usar', !chars(p).some(c=>c.def.el===d.zap)?`Precisa de um Personagem do tipo ${EN} em campo.`:(sp.length?null:'O oponente não tem Apoiador em campo.'), async()=>{
+        let t=sp[0]; if(sp.length>1){ const r=await pickTarget(sp,{prompt:`${d.name}: escolha o Apoiador do oponente a destruir.`}); if(!r) return; t=r.target; }
+        await A.zap(p,inst,t);
       });
     }
     if(d.kind==='item'){
@@ -2023,6 +2109,11 @@ function actionsFor(p, inst, where){
       const r=await chooseFromList('Escolha uma carta "Ma Mei" do baralho',pl.deck.filter(isMaMei)); if(!r) return;
       await A.casa(p,r,inst);
     });
+    if(d.seek){ const EN=ELEM[d.seek].n.toUpperCase(), ok=pl.deck.filter(x=>x.def.kind==='char'&&x.def.el===d.seek&&(STARS[x.id]||1)<=3);   // Apoiadores de tipo: buscam Personagem do tipo de até 3 estrelas
+      add(`Efeito: buscar Personagem ${EN}`, inst.used?'Já usado neste turno.':(ok.length?null:`Não há Personagem do tipo ${EN} de até 3 estrelas no baralho.`), async()=>{
+        const r=await chooseFromList(`Escolha um Personagem do tipo ${EN} (até 3 estrelas) do baralho`,ok); if(!r) return;
+        await A.casa(p,r,inst);
+      }); }
     if(inst.id===26){ const n=chars(p).filter(isMaMei).length;
       add('Efeito: ganhar vida', inst.used?'Já usado neste turno.':(n?null:'Não há Personagens "Ma Mei" no seu campo.'), async()=>await A.nainai(p,inst)); }
     if(inst.id===8) add('Efeito: buscar Guerreiro Z', inst.used?'Já usado neste turno.':(pl.deck.some(isGZ)?null:'Não há cartas "Guerreiros Z" no baralho.'), async()=>{
@@ -2943,7 +3034,7 @@ async function botTurn(){
   c=hand(50);
   if(c){ const r=pl.deck.filter(x=>x.id!==50&&isHerp(x)).sort((a,b)=>(b.id===48)-(a.id===48)||(b.def.atk||0)-(a.def.atk||0))[0]; if(r){ await A.herp(p,c,r); if(!await pause(800)) return; } }
   // 3c) Campos Toró / Buraco Quente: se combinam com os Personagens do bot
-  for(const [fid,elx] of [[47,'agua'],[46,'fogo']]){ c=hand(fid); const cur=fieldOn();
+  for(const [fid,elx] of [...pl.hand.filter(x=>x.def.boost).map(x=>[x.id,x.def.boost]),[46,'fogo']]){ c=hand(fid); const cur=fieldOn();
     if(c && (!cur || (cur!==pl.field && cur.id!==fid)) && [...chars(p),...pl.hand].filter(x=>x.def.el===elx).length>=2 && !(cur&&cur===pl.field)){ await A.field(p,c); if(!await pause(800)) return; } }
   // 3d) Blondie Pop: Fã-Clube antes de invocar, Turnê Mundial
   c=hand(64);
@@ -2973,6 +3064,21 @@ async function botTurn(){
   if(c && freeP() && chars(p).some(isMaMei)){ await A.support(p,c); if(!await pause(700)) return; }
   const nn=pl.powers.find(x=>x&&x.id===26&&!x.used);
   if(nn && chars(p).some(isMaMei)){ await A.nainai(p,nn); if(!await pause(800)) return; }
+  // 5b2) Apoiadores de tipo: colocam em campo e buscam o Personagem mais forte do tipo
+  for(const sc of pl.hand.filter(x=>x.def.seek)){ if(!freeP()) break;
+    if(pl.deck.some(x=>x.def.kind==='char'&&x.def.el===sc.def.seek&&(STARS[x.id]||1)<=3) && !supports(p).some(x=>x.id===sc.id)){ await A.support(p,sc); if(!await pause(700)) return; } }
+  for(const sp of pl.powers.filter(x=>x&&x.def.seek&&!x.used&&on(x))){
+    const r=pl.deck.filter(x=>x.def.kind==='char'&&x.def.el===sp.def.seek&&(STARS[x.id]||1)<=3).sort((a,b)=>b.def.atk-a.def.atk)[0];
+    if(r){ await A.casa(p,r,sp); if(!await pause(800)) return; } }
+  if(!await summonAll()) return;
+  // 5b3) Ferramentas de tipo: equipam o Personagem mais forte do tipo
+  for(const tl of pl.hand.filter(x=>x.def.elTool)){
+    const g=chars(p).filter(x=>canEquip(tl,x)).sort((a,b)=>atkOf(p,b)-atkOf(p,a))[0];
+    if(g){ await A.tool(p,tl,g); if(!await pause(800)) return; } }
+  // 5b4) Itens de tipo: destroem um Apoiador do oponente
+  for(const it of pl.hand.filter(x=>x.def.zap)){
+    const sp=supports(q); if(!sp.length) break;
+    if(chars(p).some(x=>x.def.el===it.def.zap)){ await A.zap(p,it,sp[0]); if(!await pause(900)) return; } }
   // 5c) Da Shui Long / Zhi Gui
   c=hand(28);
   if(c && chars(p).some(x=>x.def.dslzg) && pl.void.some(x=>x.id===29)){ const t=P(q).void.find(x=>x.def.kind!=='char'); if(t){ await A.dslzg(p,c,t); if(!await pause(900)) return; } }
