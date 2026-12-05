@@ -1161,7 +1161,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261205-032505';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261205-032820';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3045,14 +3045,32 @@ async function botTurn(){
   const bDef=t=>atkOf(q,t)-(t.id===7?300:0);
   const cv=(a,t)=>clashVals(p,a,q,t), wins=(a,t)=>{ const v=cv(a,t); return v[0]>v[1]; }, ties=(a,t)=>{ const v=cv(a,t); return v[0]===v[1]; };
   await sleep(500);
+  const stars=x=>STARS[x.id]||1;
+  const canBeat=t=>chars(p).some(a=>!a.attacked&&canAtk(p,a)&&wins(a,t));                 // algum Personagem meu já vence esse alvo em batalha?
+  const keepCards=()=>pl.hand.length<7;                                                    // com a mão cheia, não vale guardar
+  const slotScore=(c,i)=>{                                                                 // quanto vale colocar c na coluna i (olhando a coluna da frente)
+    const t=P(q).chars[i]; let v=projAtk(c);
+    if(!t) return v + (c.def.intim||DS[c.id]||c.id===23||c.id===58||c.id===59 ? -150 : 0);   // efeitos de coluna sem alvo: desperdício
+    const ta=atkOf(q,t), ton=on(t);
+    if(ton && t.def.intim) v-=300;                                                         // o Intimidar dele me tira 300
+    if(ton && DS[t.id]) v-=DS[t.id];                                                       // o Duplo Sentido dele vale contra mim nesta coluna
+    if(c.def.intim) v+=300;
+    if(DS[c.id]) v+=DS[c.id];
+    if((c.id===58||c.id===59) && stars(t)<=3) v+=ta+400;                                   // Smiley / Taylor: tira o Personagem da frente
+    if(c.id===23 && stars(t)<=4 && pl.chars.filter(x=>!x).length>=2) v+=ta*2;              // Sabrina: toma o controle do da frente
+    if(ta>projAtk(c)+(c.def.intim?300:0)) v-=120;                                          // de frente para alguém mais forte
+    return v; };
+  const bestSummon=list=>{ let best=null;
+    for(const c of list) pl.chars.forEach((x,i)=>{ if(x) return; const sc=slotScore(c,i); if(!best||sc>best.sc) best={c,i,sc}; });
+    return best; };
   const summonAll=async()=>{
-    if(freeC() && !pl.summoned){                     // 1 invocação normal por turno
-      const cs=pl.hand.filter(x=>x.def.kind==='char').sort((a,b)=>projAtk(b)-projAtk(a));
-      if(!cs.length) return true;
-      pl.summoned=true; await A.summon(p,cs[0]); if(!await pause(800)) return false;
+    if(freeC() && !pl.summoned){                     // 1 invocação normal por turno: a melhor carta na melhor coluna
+      const b=bestSummon(pl.hand.filter(x=>x.def.kind==='char'));
+      if(!b) return true;
+      pl.summoned=true; await A.summon(p,b.c,b.i); if(!await pause(800)) return false;
     }
     const db=hand(61);                               // Debbie Bee - Call Me: invocação adicional
-    if(db && freeC() && bpOnField(p)){ log('Call Me! Invocação adicional.'); await A.summon(p,db); if(!await pause(800)) return false; }
+    if(db && freeC() && bpOnField(p)){ log('Call Me! Invocação adicional.'); const b=bestSummon([db]); await A.summon(p,db,b?b.i:undefined); if(!await pause(800)) return false; }
     return true;
   };
 
@@ -3153,7 +3171,7 @@ async function botTurn(){
   if(c && chars(p).length && pl.life<=2500){ await A.semente(p,c); if(!await pause(900)) return; }
   // 6b) Kamehameha: destrói o Personagem mais forte com até 2000 de ATQ
   c=hand(20);
-  if(c && chars(p).some(x=>x.def.kame)){ const t=itemTargets(q,chars(q)).filter(x=>atkOf(q,x)<=2000&&!(x.id===32&&!x.imm)).sort((a,b)=>atkOf(q,b)-atkOf(q,a))[0]; if(t){ await A.kame(p,c,t); if(!await pause(900)) return; } }
+  if(c && chars(p).some(x=>x.def.kame)){ const tl=itemTargets(q,chars(q)).filter(x=>atkOf(q,x)<=2000&&!(x.id===32&&!x.imm)).sort((a,b)=>atkOf(q,b)-atkOf(q,a)); const t=tl.find(x=>!canBeat(x))||(keepCards()?null:tl[0]); if(t){ await A.kame(p,c,t); if(!await pause(900)) return; } }
   // 7) Disparo de Ki
   c=hand(12);
   if(c && chars(p).length && supports(q).length){ await A.disparo(p,c,supports(q)[0]); if(!await pause(900)) return; }
@@ -3171,7 +3189,7 @@ async function botTurn(){
       if(tg && cost && cost.def.atk<=1300){ await A.manoAMano(p,x,cost,tg); if(!await pause(800)) return; } } }
   // 7c) Cacique: devolve o Personagem mais forte (até 3 estrelas) do oponente para a mão
   const cq=chars(p).find(x=>x.id===45&&!x.used);
-  if(cq && chars(p).some(x=>x!==cq&&isPapa(x))){ const t=chars(q).filter(x=>(STARS[x.id]||1)<=3).sort((a,b)=>atkOf(q,b)-atkOf(q,a))[0]; if(t){ await A.cacique(p,cq,t); if(!await pause(800)) return; } }
+  if(cq && chars(p).some(x=>x!==cq&&isPapa(x))){ const tl=chars(q).filter(x=>(STARS[x.id]||1)<=3).sort((a,b)=>atkOf(q,b)-atkOf(q,a)); const t=tl.find(x=>!canBeat(x))||tl[0]; if(t){ await A.cacique(p,cq,t); if(!await pause(800)) return; } }
   // 8) Zé do Trovão: busca e equipa o Cajado
   const zz=chars(p).find(x=>x.id===21&&!x.used);
   if(zz && !hand(22) && pl.deck.some(x=>x.id===22)){ await A.ze(p,zz,pl.deck.find(x=>x.id===22)); if(!await pause(800)) return; }
@@ -3180,7 +3198,7 @@ async function botTurn(){
   if(c && zt){ await A.tool(p,c,zt); if(!await pause(900)) return; }
   // 8b) Fios invisíveis: dano igual ao ATQ do alvo (pega o maior até 1000)
   c=hand(24);
-  if(c && chars(p).some(x=>x.def.fios)){ const t=itemTargets(q,chars(q)).filter(x=>atkOf(q,x)<=1000&&!(x.id===32&&!x.imm)).sort((a,b)=>atkOf(q,b)-atkOf(q,a))[0]; if(t){ await A.fios(p,c,t); if(G.over||!await pause(900)) return; } }
+  if(c && chars(p).some(x=>x.def.fios)){ const tl=itemTargets(q,chars(q)).filter(x=>atkOf(q,x)<=1000&&!(x.id===32&&!x.imm)).sort((a,b)=>atkOf(q,b)-atkOf(q,a)); const t=tl.find(x=>!canBeat(x)||atkOf(q,x)>=ql.life)||(keepCards()?null:tl[0]); if(t){ await A.fios(p,c,t); if(G.over||!await pause(900)) return; } }
   // 8c) Troca de Marionetes: troca o meu mais fraco pelo mais forte dele, se valer a pena
   c=hand(25);
   if(c && chars(p).some(x=>x.def.troca) && chars(q).length){
@@ -3197,7 +3215,7 @@ async function botTurn(){
     if(db && P(q).hand.length>=2){ await A.dmgFx(p,db,100*P(q).hand.length,'Heart of Glass!'); if(G.over||!await pause(800)) return; } }
   c=hand(68);                                                                   // Hipnose Vocal: cancela o Personagem mais forte do oponente
   if(c && chars(p).some(x=>x.id===55)){ const t=itemTargets(q,chars(q)).filter(x=>!x.neg&&!(x.id===32&&!x.imm)).sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1)||atkOf(q,b)-atkOf(q,a))[0];
-    if(t && (STARS[t.id]||1)>=3){ await A.hipnose(p,c,t); if(!await pause(800)) return; } }
+    if(t && (STARS[t.id]||1)>=3 && (!canBeat(t)||!keepCards())){ await A.hipnose(p,c,t); if(!await pause(800)) return; } }
   { const ld=chars(p).find(x=>x.id===56&&!x.used&&on(x));                        // Lady Dada - Judas: troca um "Blondie Pop" fraco por um Personagem forte do oponente
     if(ld && canAttack(p)){ const opts=chars(p).filter(x=>x!==ld&&isBP(x)&&P(q).chars[pl.chars.indexOf(x)]).map(x=>[x,P(q).chars[pl.chars.indexOf(x)]]).filter(([x,t])=>atkOf(q,t)>=atkOf(p,x)+500).sort((a,b)=>atkOf(q,b[1])-atkOf(q,a[1]))[0];
       if(opts){ await A.judas(p,ld,opts[0]); if(!await pause(900)) return; } } }
@@ -3244,14 +3262,17 @@ async function botTurn(){
     await goAttack(p); if(G.over) return;
     const skipped=new Set();
     while(!G.over){
-      const atts=pl.chars.filter(x=>x&&!x.attacked&&!skipped.has(x.uid)&&canAtk(p,x)).sort((a,b)=>atkOf(p,b)-atkOf(p,a));
+      const tg0=atkTargets(q);
+      const prio=t=>bDef(t) - (t.def.swarm?900:0) - (t.def.recruit?400:0) - (t.id===53?300:0);   // alvos que dão vantagem ao oponente quando morrem ficam por último
+      const atts=pl.chars.filter(x=>x&&!x.attacked&&!skipped.has(x.uid)&&canAtk(p,x))
+        .sort((a,b)=>{ const wa=tg0.some(t=>wins(a,t)), wb=tg0.some(t=>wins(b,t)); return (wb-wa) || (atkOf(p,a)-atkOf(p,b)); });   // primeiro quem vence algo, do mais fraco ao mais forte: o forte fica para o alvo difícil
       if(!atts.length) break;
-      const a=atts[0], tg=atkTargets(q);
+      const a=atts[0], tg=tg0;
       let choice=null;
       if(!tg.length) choice={direct:true};
       else if(canDirect(a) && (atkOf(p,a)>=ql.life || !tg.some(t=>wins(a,t)))) choice={direct:true};
       else {
-        const w=tg.filter(t=>wins(a,t)||(ties(a,t)&&a.doom)).sort((x,y)=>bDef(y)-bDef(x));
+        const w=tg.filter(t=>wins(a,t)||(ties(a,t)&&a.doom)).sort((x,y)=>prio(y)-prio(x));
         if(w.length) choice={target:w[0]};
         else {
           // Lei da vantagem: empatar (os dois vão pro vazio) vale a pena se depois os outros atacantes
