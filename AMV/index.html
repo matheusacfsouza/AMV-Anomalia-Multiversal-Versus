@@ -1022,10 +1022,11 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   130:{id:130,name:'Summ',kind:'char',atk:1600,arq:['Atirador'],el:'terra',intim:1,img:'Cartas/Summ.jpg'},
   131:{id:131,name:'Velorum',kind:'char',atk:1600,arq:['Dragão'],el:'ar',intim:1,img:'Cartas/Velorum.jpg'},
   132:{id:132,name:'Virgil',kind:'char',atk:1400,arq:['Elemental'],el:'raio',recruit:'raio',img:'Cartas/Virgil.jpg'},
-  133:{id:133,name:'Visco',kind:'char',atk:1400,arq:['Lutador', 'Elemental'],el:'grama',recruit:'grama',img:'Cartas/Visco.jpg'}
+  133:{id:133,name:'Visco',kind:'char',atk:1400,arq:['Lutador', 'Elemental'],el:'grama',recruit:'grama',img:'Cartas/Visco.jpg'},
+  134:{id:134,name:'João D. Barro',kind:'char',atk:800,arq:['Besta'],el:'terra',swarm:1,img:'Cartas/João D. Barro.jpg'}
 };   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
 /* estrelas: 1 a 3 = até 3 cópias, 4 = 1 cópia, 5 = só 1 carta de 5 estrelas no baralho inteiro */
-const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:2,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2};   // estrelas = as da carta (não dependem do número de habilidades)
+const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:2,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1};   // estrelas = as da carta (não dependem do número de habilidades)
 const maxCopies=id=>{ const st=STARS[id]||1; return st>=4?2:3; };
 const STAR_CAP={5:2,4:8};   // máximo de cartas no baralho por estrela
 const starTotal=(c,st)=>Object.keys(c).reduce((t,k)=>t+((STARS[k]||1)===st?(c[k]|0):0),0);
@@ -1224,7 +1225,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261205-035027';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261205-043251';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
