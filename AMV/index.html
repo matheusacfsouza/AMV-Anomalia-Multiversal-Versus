@@ -1225,7 +1225,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261205-050042';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261205-180000';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3900,6 +3900,331 @@ function titleScreen(){
     if(fl.length>1){ let k=0; const lay=el('div','bgsl'); btn.insertBefore(lay, btn.firstChild);   // camada por cima que aparece com fade, igual ao banner do evento
       const t=btn._hat=setInterval(()=>{ if(!btn.isConnected){ clearInterval(t); return; } k++; put(lay,k); lay.style.opacity='1';
         setTimeout(()=>{ put(btn,k); lay.style.transition='none'; lay.style.opacity='0'; void lay.offsetWidth; lay.style.transition=''; }, 900); }, Math.max(2,+bg.every||4)*1000); } };
+  loadEvents().then(()=>{ if(!s.isConnected) return;                              // evento do dia: o que está valendo agora, ou o próximo
+    const L=EVTS.filter(x=>x.modo==='pve'||x.modo==='pvp').map(x=>({x,w:evWindow(x)})).sort((a,b)=>(b.w.on?1:0)-(a.w.on?1:0)||((a.w.start||9e15)-(b.w.start||9e15)));
+    const e=L.length?L[0].x:null; ev._e=e;
+    if(!e){ ev.querySelector('b').textContent='Nenhum evento agora'; ev.querySelector('small').textContent='Ver modos de batalha'; return; }
+    const w=evWindow(e), end=w.on?w.end:w.start, k=ev.querySelector('.hk'); k.textContent=e.modo==='pvp'?'Evento PvP':'Evento PvE'; k.className='hk '+(e.modo==='pvp'?'pvp':'pve');
+    ev.querySelector('b').textContent=e.nome||'Evento'; homeArt(ev,e.banner,'Banners/Eventos');    ev.querySelector('small').textContent=end?`${w.on?'Termina':'Começa'} ${new Date(end).toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:''; });
+  CUR_TAB='home'; DECK_LEAVE=null; tabBar(s,'home');
+  s.classList.add('enter'); setTimeout(()=>s.classList.remove('enter'),1100);
+  setScreen(s); accChip(); guardHome(); loadNews(); loadGifts();
+}
+
+const PK_LOGO='Logo/AMV - Logotipo 2 - web.png';
+function packEl(cfg,opt){                                // pacote 3D: cor base, logo, imagem e título (definidos no Arsenal)
+  cfg=cfg||{}; opt=opt||{}; const pre=opt.pre||'';
+  const d=document.createElement('div'); d.className='pk3'+(opt.spin?' spin':''); d.style.setProperty('--c',cfg.cor||'#d4202a'); if(opt.w) d.style.setProperty('--w',opt.w);
+  const img=cfg.img?`background-image:url("${pre+encodeURI(cfg.img)}")`:'';
+  const tit=String(cfg.titulo||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+  d.innerHTML=`<div class="pk3in"><div class="pf"><div class="pkcr t"></div><div class="pklogo"><img src="${pre+PK_LOGO}" alt="AMV"></div><div class="pkart" style='${img}'></div><div class="pktit">${tit}</div><div class="pkcr b"></div><div class="pkshine"></div></div><div class="pb"><div class="pkcr t"></div><div class="pkseam"></div><div class="pklogo"><img src="${pre+PK_LOGO}" alt=""></div><div class="pkcr b"></div></div></div>`;
+  if(opt.drag){ let x0=null, a=0, base=0; const inn=d.firstChild;                // arrastar para girar
+    d.addEventListener('pointerdown',e=>{ x0=e.clientX; base=a; d.classList.remove('spin'); d.setPointerCapture&&d.setPointerCapture(e.pointerId); });
+    d.addEventListener('pointermove',e=>{ if(x0==null) return; a=base+(e.clientX-x0)*.6; inn.style.transform=`rotateY(${a}deg)`; });
+    d.addEventListener('pointerup',()=>{ x0=null; }); }
+  return d; }
+function packOpen(cfg, ids, opt){                        // abertura: o pacote chega, o jogador arrasta para rasgar, as cartas saem uma por uma
+  opt=opt||{}; const pre=opt.pre||'';
+  return new Promise(res=>{
+    const ov=document.createElement('div'); ov.className='pkov'; document.body.appendChild(ov);
+    const pk=packEl(cfg,{spin:false}); pk.firstChild.style.animation='pkwob 2.4s ease-in-out infinite'; ov.appendChild(pk);
+    const hint=document.createElement('div'); hint.className='pkhint'; hint.textContent='Arraste no topo do pacote para abrir'; ov.appendChild(hint);
+    const strip=document.createElement('div'); strip.className='pkstrip'; strip.style.setProperty('--c',cfg&&cfg.cor||'#d4202a'); strip.innerHTML='<div class="pkcr t" style="position:absolute;top:0;left:0;right:0;height:50%"></div>'; strip.style.transform='translateZ(1px)'; pk.firstChild.appendChild(strip);
+    let x0=null, done=false;
+    const tear=()=>{ if(done) return; done=true; hint.remove(); pk.firstChild.style.animation='none'; pk.firstChild.style.transform='none'; try{ opt.sfx&&opt.sfx('tear'); }catch(e){}
+      strip.classList.add('fly'); pk.classList.add('torn');
+      setTimeout(()=>{ pk.classList.add('out'); setTimeout(()=>{ pk.remove(); show(0); },550); },650); };
+    ov.addEventListener('pointerdown',e=>{ x0=e.clientX; });
+    ov.addEventListener('pointermove',e=>{ if(x0!=null && Math.abs(e.clientX-x0)>40) tear(); });
+    ov.addEventListener('pointerup',()=>{ if(x0!=null && !done) setTimeout(()=>{ if(!done) tear(); },60); x0=null; });   // um toque também abre
+    const cnt=document.createElement('div'); cnt.className='pkcnt';
+    const show=i=>{ if(i>=ids.length){ summary(); return; }
+      if(!cnt.parentNode) ov.appendChild(cnt); cnt.textContent=`${i+1} / ${ids.length}`;
+      const c=document.createElement('div'); c.className='pkcard'; c.style.backgroundImage=`url("${opt.img?opt.img(ids[i]):''}")`; ov.appendChild(c);
+      try{ opt.sfx&&opt.sfx('card'); }catch(e){}
+      const next=()=>{ c.removeEventListener('click',next); c.classList.add('gone'); setTimeout(()=>{ c.remove(); show(i+1); },320); };
+      setTimeout(()=>c.addEventListener('click',next),350); };
+    const summary=()=>{ cnt.remove(); if(ids.length<=1){ close(); return; }
+      const sm=document.createElement('div'); sm.className='pksum'; ids.forEach(id=>{ const m=document.createElement('div'); m.style.backgroundImage=`url("${opt.img?opt.img(id):''}")`; sm.appendChild(m); }); ov.appendChild(sm);
+      const b=document.createElement('button'); b.className='pkbtn'; b.textContent='Coletar'; b.onclick=close; ov.appendChild(b); };
+    const close=()=>{ ov.remove(); res(); };
+  }); }
+
+function packCfg(ctx, item){                            // visual do pacote: o do item (pack da loja / evento) ou o padrão do Arsenal para aquele lugar
+  const P0=(ARS&&ARS.pacotes)||{}, base=P0[ctx]||{}, own=(item&&((P0.itens||{})[item.id]||item.pacote))||{};   // visual próprio do pack/evento (por id) ou o padrão
+  const tit={loja:item&&item.nome, evento:item&&item.nome, ranqueada:'Ranqueada', gratis:'Pacote grátis', presente:'Presente'}[ctx]||'';
+  return {cor:own.cor||base.cor||({loja:'#7b2cff',evento:'#1f9e4a',ranqueada:'#d4202a',gratis:'#ff8a00',presente:'#e0a400'}[ctx]||'#d4202a'), img:own.img||base.img||'', titulo:own.titulo||base.titulo||tit}; }
+const openPack=(ctx,item,ids)=>packOpen(packCfg(ctx,item),ids.filter(id=>DEFS[id]),{img:id=>DEFS[id].img, sfx:k=>sfx(k==='tear'?'hit':'click')});
+async function freePack(btnEl){                         // pacote grátis a cada 12 horas (1 carta)
+  if(!SB||!ACC.user){ toast('Entre na sua conta para ganhar o pacote grátis.'); return; }
+  const at=ACC.profile&&ACC.profile.free_pack_at?new Date(ACC.profile.free_pack_at).getTime()+12*3600e3:0;
+  if(at>Date.now()){ const m=Math.ceil((at-Date.now())/60000); toast(`Próximo pacote grátis em ${Math.floor(m/60)}h ${m%60}min.`); return; }
+  let r; try{ r=(await SB.rpc('free_pack_open')).data; }catch(e){}
+  if(!r||!r.ok){ if(r&&r.reason==='cedo'&&r.next_at&&ACC.profile){ ACC.profile.free_pack_at=new Date(new Date(r.next_at).getTime()-12*3600e3).toISOString(); freeBtn(); } toast(r&&r.reason==='cedo'?'Ainda não chegou a hora do próximo pacote.':'Não foi possível abrir agora.'); return; }
+  if(ACC.profile) ACC.profile.free_pack_at=new Date().toISOString(); if(COLL) COLL[r.card]=(COLL[r.card]|0)+1; freeBtn();
+  await openPack('gratis',null,[r.card]); }
+function freeBtn(){ const home=document.querySelector('.scr.home'); if(!home) return; let b=home.querySelector('.tbn.free');
+  if(!ACC.user){ if(b) b.remove(); return; }
+  if(!b){ b=el('button','tbn free',PACK_SVG+'<small></small>'); b.setAttribute('aria-label','Pacote grátis'); b.onclick=()=>freePack(b); home.appendChild(b); }
+  const at=ACC.profile&&ACC.profile.free_pack_at?new Date(ACC.profile.free_pack_at).getTime()+12*3600e3:0, left=at-Date.now();
+  b.classList.toggle('ready',left<=0); b.querySelector('small').textContent=left<=0?'Grátis!':`${Math.floor(left/3600e3)}h ${Math.ceil(left%3600e3/60000)}m`; }
+setInterval(freeBtn,30000);
+const PACK_SVG=`<svg viewBox="0 0 120 170"><defs><linearGradient id="pkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#9a1d00"/></linearGradient></defs><path d="M8 10 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 V160 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 Z" fill="url(#pkg)" stroke="#fff" stroke-width="3"/><rect x="8" y="22" width="104" height="10" fill="#0003"/><rect x="8" y="138" width="104" height="10" fill="#0003"/><image href="Logo/icone-192-v4.png" x="25" y="48" width="70" height="70"/></svg>`;   // pacotinho de cartas (contador da ranqueada)
+const EL_COR={agua:'#0796de',terra:'#410e00',fogo:'#ff0803',ar:'#f2efe9',grama:'#32bf0b',raio:'#fdcd00',metal:'#677d82',escuridao:'#28003b',divino:'#fb9e23'};   // cor de cada tipo
+function deckMainEl(c){ const n={}; for(const id in c){ const d=DEFS[id]; if(d&&d.kind==='char'&&d.el) n[d.el]=(n[d.el]|0)+(c[id]|0); } return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||'agua'; }
+function deckCover(dk){ const c=deckClean(dk.cartas||{}); if(dk.capa && c[dk.capa]) return dk.capa; return Object.keys(c).map(Number).sort((a,b)=>(DEFS[b].kind==='char')-(DEFS[a].kind==='char')||(STARS[b]||1)-(STARS[a]||1))[0]; }
+function deckScreen(tab){
+  if(!history.state || history.state.s!=='deck') nav('deck');
+  CUR_TAB='deck'; DECK_LEAVE=null;
+  const s=el('div','scr'); s.style.padding='30px 30px 300px';
+  const mt=el('div','dmode ddock'); const mb1=el('div','dm'+(tab==='album'?'':' on'),'Montar baralho'), mb2=el('div','dm'+(tab==='album'?' on':''),'Álbum'); mt.appendChild(mb2); mt.appendChild(mb1); s.appendChild(mt);   // embaixo: Álbum à esquerda, Montar baralho à direita
+  const list=el('div','dlist'), alb=el('div','dalbum'); s.appendChild(list); s.appendChild(alb);
+  let editing=false, drag=null;
+  list.addEventListener('touchmove',e=>{ if(drag) e.preventDefault(); },{passive:false});   // sem rolar a tela enquanto arrasta
+  const show=k=>{ mb1.classList.toggle('on',k!=='album'); mb2.classList.toggle('on',k==='album'); list.style.display=k==='album'?'none':''; alb.style.display=k==='album'?'':'none'; if(k==='album') albumView(alb,()=>drawList()); else drawList(); };
+  mb1.onclick=()=>{ sfx('click'); show('build'); }; mb2.onclick=()=>{ sfx('click'); show('album'); };
+  function drawList(){
+    const L=decksAll(), on=deckOnId(); list.replaceChildren();
+    const hd=el('div','dlhead',`<span>Meus baralhos</span><small>${L.length}/${DECKS_MAX}</small>`); const ed=btn(editing?'Pronto':'Editar','sec',()=>{ editing=!editing; drawList(); }); hd.appendChild(ed); list.appendChild(hd);
+    const g=el('div','dboxes'); list.appendChild(g);
+    const nw=el('div','dbox dnew','<i>+</i><b>Montar novo</b>');
+    nw.onclick=()=>{ if(L.length>=DECKS_MAX){ toast(`Você já tem ${DECKS_MAX} baralhos. Apague um para montar outro.`); return; }
+      const d={id:'d'+Date.now(),nome:`Baralho ${L.length+1}`,cartas:{}}; L.push(d); decksSave(L); sfx('click'); deckEdit(d.id,true); }; g.appendChild(nw);
+    L.forEach((dk,i)=>{ const c=deckClean(dk.cartas||{}), t=Object.values(c).reduce((a,b)=>a+b,0), cv=deckCover(dk), cor=EL_COR[(cv&&DEFS[cv].el)||deckMainEl(c)]||EL_COR.agua, bad=validDeck(c);   // cor da caixa = tipo da carta da capa
+      const x=el('div','dbox'+(dk.id===on?' on':'')); x.style.setProperty('--dc',cor);
+      x.appendChild(el('div','dnum',String(i+1).padStart(2,'0')));
+      const bx=el('div','dcase'); if(cv){ const im=el('div','dcv'); im.style.backgroundImage=`url("${DEFS[cv].mini}")`; bx.appendChild(im); } x.appendChild(bx);
+      x.appendChild(el('div','dname'+(dk.id===on?' inuse':''),`<b>${esc(dk.nome||'Baralho')}</b>`)); if(bad){ x.classList.add('unav'); x.appendChild(el('div','dunav','Indisponível para uso')); }   // baralho incompleto: apagado
+      if(editing && L.length>1){ const del=el('button','ddel','✕'); del.onclick=e=>{ e.stopPropagation(); confirmBox(`Apagar o baralho "${esc(dk.nome)}"?`,'Apagar',()=>{ const L2=decksAll().filter(z=>z.id!==dk.id); decksSave(L2); if(dk.id===on) try{ localStorage.setItem('amv_deck_on',L2[0].id); }catch(e2){} drawList(); }); }; x.appendChild(del); }
+      if(editing && L.length<DECKS_MAX){ const cp=el('button','dcopy','⧉'); cp.title='Copiar baralho'; cp.onclick=e=>{ e.stopPropagation(); const L2=decksAll(); if(L2.length>=DECKS_MAX){ toast(`Você já tem ${DECKS_MAX} baralhos.`); return; }
+        L2.splice(L2.findIndex(z=>z.id===dk.id)+1,0,{...JSON.parse(JSON.stringify(dk)),id:'d'+Date.now(),nome:((dk.nome||'Baralho')+' (cópia)').slice(0,24)}); decksSave(L2); sfx('heal'); toast('Baralho copiado!'); drawList(); }; x.appendChild(cp); }   // copiar: só se ainda houver espaço
+      x.dataset.id=dk.id; x.onclick=()=>{ if(editing||x._dragged) return; sfx('click'); deckEdit(dk.id); };
+      x.onpointerdown=e=>{ if(e.target.closest('button')) return; clearTimeout(x._lp); x._dragged=false; const sx=e.clientX, sy=e.clientY;
+        const st0=list.scrollTop, cancel=ev=>{ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>8) stop(); }, stop=()=>{ clearTimeout(x._lp); x.removeEventListener('pointermove',cancel); list.removeEventListener('scroll',stop); };
+        x.addEventListener('pointermove',cancel); x.addEventListener('pointerup',stop,{once:true}); x.addEventListener('pointercancel',stop,{once:true}); x.addEventListener('pointerleave',stop,{once:true}); list.addEventListener('scroll',stop);
+        x._lp=setTimeout(()=>{ stop(); if(list.scrollTop!==st0) return; startDrag(x,e.pointerId); },1000); };   // segurar parado 1 segundo   // segurar o dedo: arrastar para mudar a ordem
+      g.appendChild(x); });
+    function startDrag(x,pid){ vib(30); sfx('click'); x._dragged=true; drag=x; x.classList.add('drag'); g.classList.add('dragging');
+      const mv=ev=>{ ev.preventDefault(); const t=document.elementFromPoint(ev.clientX,ev.clientY), o=t&&t.closest('.dbox:not(.dnew)'); if(!o||o===x||o.parentNode!==g) return;
+        const kids=[...g.children], a=kids.indexOf(x), b=kids.indexOf(o); g.insertBefore(x, a<b?o.nextSibling:o); };
+      const up=()=>{ document.removeEventListener('pointermove',mv); drag=null; x.classList.remove('drag'); g.classList.remove('dragging');
+        const order=[...g.querySelectorAll('.dbox[data-id]')].map(b=>b.dataset.id), L2=decksAll(); L2.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)); decksSave(L2);
+        setTimeout(()=>{ x._dragged=false; drawList(); },50); };
+      document.addEventListener('pointermove',mv,{passive:false}); document.addEventListener('pointerup',up,{once:true}); document.addEventListener('pointercancel',up,{once:true}); }
+  }
+  tabBar(s,'deck'); setScreen(s); show(tab==='album'?'album':'build');
+}
+function confirmBox(msg, ok, fn){ const box=el('div','mbox'); box.appendChild(el('div','xres',`<b>${msg}</b>`)); const r=el('div','row'); r.appendChild(btn('Cancelar','sec',closeModal)); r.appendChild(btn(ok,'',()=>{ closeModal(); fn(); })); box.appendChild(r); showModal(box); }
+function holdPeek(node, d, onTap){                    // segurar o dedo: carta grande enquanto segura; toque rápido: onTap
+  let t=null, shown=false, x0=0, y0=0;
+  const hide=()=>{ if(shown){ closeModal(); setTimeout(()=>{ shown=false; },60); } };
+  node.onpointerdown=e=>{ shown=false; x0=e.clientX; y0=e.clientY; clearTimeout(t);
+    t=setTimeout(()=>{ shown=true; const box=el('div','mbox dpeek'); const big=el('div','bigcard'); bigArt(big,d); box.appendChild(big); showModal(box);
+      addEventListener('pointerup',hide,{once:true}); addEventListener('pointercancel',hide,{once:true}); }, 400); };
+  node.onpointermove=e=>{ if(!shown && Math.hypot(e.clientX-x0,e.clientY-y0)>12) clearTimeout(t); };
+  node.onpointerup=()=>clearTimeout(t); node.onpointercancel=()=>clearTimeout(t);
+  node.oncontextmenu=e=>e.preventDefault();
+  node.onclick=()=>{ if(shown) return; onTap(); };
+}
+function deckEdit(id, isNew){                         // montagem: cartas do baralho em cima, coleção embaixo (toque para pôr / tirar)
+  CUR_TAB='deck';
+  const L=decksAll(), dk=L.find(x=>x.id===id); if(!dk){ deckScreen(); return; }
+  const counts=deckClean(dk.cartas||{}); for(const k in DEFS) counts[k]=counts[k]|0; let nome=dk.nome||'Baralho', capa=dk.capa||null;
+  const s=el('div','scr dedit'); s.style.padding='26px 26px 300px';
+  const top=el('div','detop'); s.appendChild(top);
+  const nm=el('input','dename'); nm.value=nome; nm.maxLength=24; nm.oninput=()=>{ nome=nm.value; }; top.appendChild(nm);
+  const info=el('div','deinfo'); top.appendChild(info);
+  const acts=el('div','row deacts'); s.appendChild(acts);
+  const useB=el('div','dm duse'); useB.onclick=()=>{ try{ localStorage.setItem('amv_deck_on',id); }catch(e){} sfx('click'); upd(); };   // fica na barra de baixo, à direita do Salvar
+  const capaB=btn('🖼️ Capa','sec',()=>{ const ids=Object.keys(counts).filter(k=>counts[k]>0); if(!ids.length){ toast('Ponha cartas no baralho primeiro.'); return; }
+    const box=el('div','mbox'); box.appendChild(el('div','xres','<b>Escolha a capa</b>')); const g=el('div','pickgrid'); ids.forEach(k=>{ const c=el('div','pk'); c.style.backgroundImage=`url("${DEFS[k].mini}")`; if(+k===+(capa||deckCover({cartas:counts}))) c.classList.add('sel'); c.onclick=()=>{ capa=+k; closeModal(); upd(); }; g.appendChild(c); }); box.appendChild(g); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); });
+  let back=myBack();
+  acts.appendChild(btn('🂠 Verso','sec',()=>{ const box=el('div','mbox'); box.appendChild(el('div','xres','<b>Verso do baralho</b>')); const bw=el('div','pickgrid');
+    BACKS.forEach((b,i)=>{ const t=el('div','pk bkp'+(i===back?' sel':'')+(ownBack(i)?'':' lock')); t.style.backgroundImage=`url("${b.img}")`; t.title=b.n;
+      t.onclick=()=>{ if(!ownBack(i)){ toast(`Verso ${b.n}: compre na Loja → Cosméticos.`); return; } back=i; closeModal(); sfx('click'); }; bw.appendChild(t); });
+    box.appendChild(bw); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); }));
+  acts.appendChild(capaB); const fb=btn('','sec',()=>filterSheet(DV,applyView)); acts.appendChild(fb);
+  const dg=el('div','dkgrid'); s.appendChild(dg);
+  s.appendChild(el('div','dehint','Toque numa carta de cima para tirar · toque na coleção para pôr · segure para ver a carta'));
+  DV.sort='cat';                                                                            // mesma ordem de "Todas as cartas": personagens, poderes; estrelas; nome
+  const grid=el('div','grid decol'); const gw=el('div','gridwrap'); gw.appendChild(grid); s.appendChild(gw);
+  const add=k=>{ const sd=STARS[k]||1, cap=STAR_CAP[sd];
+    if(cap && starTotal(counts,sd)>=cap){ toast(`Só pode ter ${cap} cartas de ${sd} estrelas no baralho.`); return; }
+    if(counts[k]>=owned(k)){ toast(`Você tem só ${owned(k)} cópia(s) desta carta. Compre mais na Loja.`); return; }
+    if(counts[k]>=maxCopies(k)){ toast(`Máximo de ${maxCopies(k)} cópia(s) desta carta.`); return; }
+    if(Object.values(counts).reduce((a,b)=>a+b,0)>=DECK_MAX){ toast(`O baralho pode ter no máximo ${DECK_MAX} cartas.`); return; }
+    counts[k]++; sfx('click'); upd(); };
+  const tiles={};
+  Object.values(DEFS).forEach(d=>{ const t=el('div','tile'); tiles[d.id]=t; const im=el('div','im'); im.style.backgroundImage=`url("${d.mini}")`; holdPeek(im,d,()=>add(d.id)); t.appendChild(im);
+    t.appendChild(el('div','sq cnt',String(owned(d.id)))); t.appendChild(el('div','din')); });
+  function applyView(){ const list=deckView(DV).filter(d=>owned(d.id)>0||counts[d.id]>0); grid.replaceChildren(...list.map(d=>tiles[d.id]));
+    if(!list.length) grid.appendChild(el('div','',`<span style="font-size:36px;color:#aaa">Nenhuma carta com esses filtros.</span>`));
+    const n=filterCount(DV); fb.innerHTML=`🔍 Filtro${n?` <b>(${n})</b>`:''}`; }
+  const dock=el('div','dmode ddock'); const cancel=el('div','dm','Cancelar'), save=el('div','dm on','Salvar'); dock.appendChild(cancel); dock.appendChild(save); dock.appendChild(useB); s.appendChild(dock);
+  const doSave=()=>{ const L2=decksAll(), d2=L2.find(x=>x.id===id); if(!d2) return; d2.cartas=deckClean(counts); d2.nome=(nome||'').trim()||'Baralho'; if(capa) d2.capa=capa; else delete d2.capa; decksSave(L2); try{ localStorage.setItem('amv_back',back); }catch(e){} };
+  cancel.onclick=()=>{ sfx('click'); if(isNew && !Object.values(counts).some(v=>v>0)) decksSave(decksAll().filter(x=>x.id!==id)); DECK_LEAVE=null; deckScreen(); };
+  save.onclick=()=>{ doSave(); sfx('heal'); const v=validDeck(deckClean(counts)); toast(v?`Salvo, mas ainda incompleto: ${v}`:'Baralho salvo!'); DECK_LEAVE=null; deckScreen(); };
+  DECK_LEAVE=()=>{ doSave(); return true; };                                                // sair pela barra de baixo também salva
+  function upd(){ const t=Object.values(counts).reduce((a,b)=>a+b,0), v=validDeck(deckClean(counts));
+    info.innerHTML=`<b>${t}</b> / ${DECK_MAX} cartas (mín. ${DECK_MIN})`+(v?`<br><span class="bad">${v}</span>`:'<br><span class="ok">Baralho válido</span>');
+    const on=deckOnId()===id; useB.innerHTML=on?'✓ Em uso':'Usar'; useB.classList.toggle('on',on);
+    const ids=Object.keys(counts).filter(k=>counts[k]>0).map(Number).sort((a,b)=>(DEFS[b].kind==='char')-(DEFS[a].kind==='char')||(STARS[b]||1)-(STARS[a]||1)||DEFS[a].name.localeCompare(DEFS[b].name,'pt'));
+    dg.replaceChildren(); ids.forEach(k=>{ for(let i=0;i<counts[k];i++){ const c=el('div','dkc'+(+k===+capa?' cap':'')); c.style.backgroundImage=`url("${DEFS[k].mini}")`; holdPeek(c,DEFS[k],()=>{ counts[k]--; sfx('click'); upd(); }); dg.appendChild(c); } });
+    for(let i=t;i<DECK_MIN;i++) dg.appendChild(el('div','dkc empty'));
+    for(const k in tiles){ const n=counts[k]|0, b=tiles[k].querySelector('.din'); b.innerHTML=n?`<b>${n}</b>/${maxCopies(k)}`:''; tiles[k].classList.toggle('inDeck',n>0); } }   // n/máx de cópias no baralho
+  tabBar(s,'deck'); setScreen(s); applyView(); upd();
+}
+function albumView(box, onChange){                  // Álbum: todas as cartas; as que faltam aparecem como silhueta
+  const KO={char:0,field:1,support:2,tool:3,item:4}, all=Object.values(DEFS).sort((a,b)=>(KO[a.kind]??9)-(KO[b.kind]??9)||(STARS[b.id]||1)-(STARS[a.id]||1)||a.name.localeCompare(b.name,'pt'));   // personagens, campo, apoiador, ferramenta, item; estrelas; nome
+  const have=all.filter(d=>owned(d.id)>0).length;
+  box.replaceChildren();
+  box.appendChild(el('div','ahead',`Coleção: <b>${have}</b> / ${all.length} cartas`));
+  if(!ACC.user) box.appendChild(el('div','note','Crie uma conta para guardar a sua coleção.'));
+  const g=el('div','grid agrid'), gw=el('div','gridwrap'); gw.appendChild(g); box.appendChild(gw);
+  all.forEach(d=>{ const n=owned(d.id), t=el('div','tile atile'+(n?'':' miss'));
+    const im=el('div','im'); im.style.backgroundImage=`url("${d.mini}")`; if(!n) im.appendChild(el('span','q','?')); t.appendChild(im);
+    if(n) t.appendChild(el('div','sq cnt',String(n)));   // quantidade: bolinha vermelha, como na Loja
+    if(n) im.onclick=()=>albumCard(d, ()=>{ albumView(box,onChange); if(onChange) onChange(); });
+    g.appendChild(t); });
+}
+function albumCard(d, onChange){                    // carta do álbum: ver e trocar repetidas por ouro (fica sempre 1 cópia)
+  const n=owned(d.id), st=STARS[d.id]||1, per=PRICE.dust[st];
+  const box=el('div','mbox albx'); const big=el('div','bigcard'); bigArt(big,d); box.appendChild(big);
+  box.appendChild(el('div','aqbig',`Você tem <b>${n}</b> cópia(s)`));
+  if(!ACC.user){ box.appendChild(el('div','note','Entre na sua conta para trocar cartas repetidas por ouro.')); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); return; }
+  const pan=el('div','trpan'); box.appendChild(pan); pan.appendChild(el('div','trt','Trocar por ouro'));
+  const can=n>1; let k=can?1:0;
+  if(!can) pan.appendChild(el('div','trwarn','⚠️ Você não pode trocar a não ser que sobre 1 ou mais cartas após a troca.'));
+  const bar=el('div','trbar'); pan.appendChild(bar);
+  const lab=el('div','trlab'); bar.appendChild(lab);
+  const step=el('div','trstep'); const v=el('b','',String(k));
+  const mi=btn('−','sec',()=>{ k=Math.max(1,k-1); upd(); }), pl=btn('+','sec',()=>{ k=Math.min(n-1,k+1); upd(); });
+  step.append(mi,v,pl); if(can) bar.appendChild(step);
+  const go=btn('Trocar','trgo',async()=>{ if(!can) return; go.disabled=true; const {data,error}=await SB.rpc('dust_card',{p_card:d.id,p_n:k});
+    if(error||!data||!data.ok){ toast('Não foi possível trocar agora.'); go.disabled=false; return; }
+    COLL[d.id]=data.qty; closeModal(); gotReward({gold:data.gold,total_gold:data.total_gold}, document.body); if(onChange) onChange(); });
+  bar.appendChild(go);
+  const upd=()=>{ v.textContent=k; lab.innerHTML=`<small>Cartas trocáveis</small><span><img src="${d.mini}" alt=""><em class="${can?'':'no'}">${can?k:0}</em> ${golds((can?k:0)*per)}</span>`; go.disabled=!can; };
+  upd(); pan.appendChild(el('div','note',`Cada carta de ${st}★ vale ${per.toLocaleString('pt-BR')} de Ouro.`));
+  box.appendChild(btn('Fechar','sec',closeModal)); showModal(box);
+}
+
+/* ===== Loja: 18 cartas com desconto, trocam às 10h e às 22h ===== */
+let SHOP=null;
+let SHOPV={tab:'cards',side:'daily'};
+async function shopScreen(tab, side){
+  if(tab) SHOPV.tab=tab; if(side) SHOPV.side=side;
+  if(SHOPV.tab==='cards' && !['daily','all'].includes(SHOPV.side)) SHOPV.side='daily';
+  if(SHOPV.tab==='cos' && !['av','bk'].includes(SHOPV.side)) SHOPV.side='av';
+  const old=document.querySelector('.shopscr'); if(old){ clearInterval(old._t); old.remove(); }
+  const ov=el('div','shopscr');
+  const hd=el('div','shd');
+  hd.appendChild(el('div','sht','Loja'));
+  const shc=el('div','shc',crys(ACC.profile?ACC.profile.crystals:0)+'<span class="cplus">+</span>'); shc.onclick=()=>{ sfx('click'); crystalShop(); }; hd.appendChild(shc);   // tocar nos cristais: comprar cristais
+  hd.appendChild(el('div','shg',golds(ACC.profile?ACC.profile.gold:0)));
+  ov.appendChild(hd);
+  const body=el('div','sbody'); ov.appendChild(body);
+  const dock=el('div','sdock'); const sb=el('div','ssub'); dock.appendChild(sb);
+  const tabs=el('div','stabs');
+  const bkb=el('div','stab sexit','<span>🏠</span>Início'); bkb.onclick=()=>{ clearInterval(ov._t); ov.remove(); accChip(); };
+  [['cos','✨','Cosméticos'],['home'],['cards','🃏','Cartas']].forEach(([k,ic,n])=>{ if(k==='home'){ tabs.appendChild(bkb); return; }   // ordem: Cosméticos · Início · Cartas
+    const t=el('div','stab'+(SHOPV.tab===k?' on':''),`<span>${ic}</span>${n}`); t.onclick=()=>{ sfx('click'); shopScreen(k, k==='cards'?'daily':'av'); }; tabs.appendChild(t); });
+  dock.appendChild(tabs); ov.appendChild(dock);
+  const SIDES=SHOPV.tab==='cards'?[['all','📚','Todas as cartas'],['daily','','<em class="d50">Cartas com até 50% de desconto</em>']]:[['bk','🂠','Versos'],['av','👤','Avatares']];
+  SIDES.forEach(([k,ic,n])=>{ const b=el('div','ssb'+(SHOPV.side===k?' on':''),`<span>${ic}</span>${n}`); b.onclick=()=>{ sfx('click'); shopScreen(null,k); }; sb.appendChild(b); });
+  const mn=el('div','smain'); body.appendChild(mn);
+  $('#stage').appendChild(ov);
+  if(!ACC.user){ const g=el('div','mguest','<b>Crie uma conta para comprar na Loja</b>'); if(SB) g.appendChild(btn('Criar conta','',()=>{ ov.remove(); authModal('signup'); })); mn.appendChild(g); }
+  if(SHOPV.side==='daily') await shopDaily(mn, ov);
+  else if(SHOPV.side==='all') shopAll(mn);
+  else if(SHOPV.side==='av') shopAvatars(mn);
+  else shopBacks(mn);
+}
+const PIX_WHO='Meu nome é Matheus, sou o criador do AMV. Quando você realizar o pagamento, meu nome aparecerá como sendo o recebedor do Pix.';
+const CPACKS=[5,10,20,50,100,200];
+const CBONUS={5:0,10:0,20:2,50:7,100:18,200:45};                       // bônus de cada pacote (o servidor confere: game_config cristais_pacotes)                                     // pacotes de Cristais AMV (preço real vem do servidor: game_config cristais_pacotes)
+const brl=v=>'R$ '+Number(v).toFixed(2).replace('.',',');
+const pixSeenL=()=>{ try{ return JSON.parse(localStorage.getItem('amv_pix_seen')||'[]'); }catch(e){ return []; } };
+const pixSeen=id=>{ try{ const l=pixSeenL(); if(!l.includes(id)){ l.push(id); localStorage.setItem('amv_pix_seen',JSON.stringify(l.slice(-50))); } }catch(e){} };
+function pixApproved(n, total, firstBonus){                                          // mensagem de Pix aprovado na tela do jogador
+  if(total!=null && ACC.profile) ACC.profile.crystals=total;
+  const pk=CPACKS.includes(n)?n:CPACKS.filter(x=>x<=n).pop()||5;
+  const box=el('div','mbox cshop pixok',`<h2>✅ Pix aprovado!</h2><img src="${vq('Icones/Pacotes/'+pk+'.webp')}" alt=""><div class="pq">+${n} ${CRYSTAL_SVG}</div><p>${firstBonus?`Primeira compra: você ganhou ${firstBonus} cristais extras! `:''}Os Cristais AMV já estão na sua conta. Obrigado pela compra!</p>`);
+  box.appendChild(btn('Oba!','',()=>{ closeModal(); accChip(); flyCoins({x:540,y:900},Math.min(20,6+n/10|0),'cry'); const sh=document.querySelector('.shopscr .shc'); if(sh) sh.innerHTML=crys(ACC.profile.crystals)+'<span class="cplus">+</span>'; }));
+  showModal(box); sfx('heal'); vib([30,40,60]);
+}
+async function pixPending(){                                             // Pix pago com o jogo fechado: avisa quando o jogador voltar
+  if(!SB||!ACC.user) return; try{
+    const since=new Date(Math.max(Date.now()-7*864e5, Date.parse('2026-12-01T04:05:00Z'))).toISOString();   // só compras feitas depois que este aviso entrou no jogo
+    const {data}=await SB.from('crystal_orders').select('id,crystals,first_bonus,paid_at').eq('credited',true).gte('paid_at',since).order('paid_at',{ascending:true});
+    const seen=pixSeenL(), novos=(data||[]).filter(o=>!seen.includes(o.id)); if(!novos.length) return;
+    novos.forEach(o=>pixSeen(o.id)); const n=novos.reduce((t,o)=>t+(o.crystals|0)+(o.first_bonus|0),0);
+    const wait=()=>{ if(G||$('#modal').classList.contains('on')){ setTimeout(wait,3000); return; } pixApproved(n); }; wait();
+  }catch(e){} }
+function crystalShop(){
+  if(!ACC.user||!ACC.profile){ toast('Entre na sua conta para comprar Cristais AMV.'); return; }
+  if(!SB){ toast('Sem conexão com o servidor.'); return; }
+  const box=el('div','mbox cshop'); box.appendChild(el('div','xres cptit','<b>Cristais AMV</b>'));
+  box.appendChild(el('div','cpnote cpc','Pagamento por Pix pelo Mercado Pago. Os cristais entram na sua conta assim que o pagamento é confirmado.'));
+  const g=el('div','cpgrid'); box.appendChild(g);
+  const fb=el('div','cpfirst','🎁 Primeira compra: cristais do pacote em DOBRO!'); fb.style.display='none'; box.insertBefore(fb,g);
+  SB.rpc('crystal_first_available').then(({data})=>{ if(data===true) { fb.style.display=''; box.classList.add('first'); } }).catch(()=>{});
+  CPACKS.forEach(n=>{ const b=CBONUS[n]||0; const c=el('div','cpk',`${b?`<i class="cpb">+${b} bônus</i>`:''}<i class="cp2">x2</i><img src="${vq('Icones/Pacotes/'+n+'.webp')}" alt=""><b>${n}${b?`<small> +${b}</small>`:''} cristais</b><em>${brl(n)}</em>`); c.onclick=()=>{ sfx('click'); pixBuy(n); }; g.appendChild(c); });
+  box.appendChild(el('div','cpwho',PIX_WHO));   // aviso: o Pix aparece no nome do titular da conta
+  box.appendChild(el('div','legal','Sem reembolso após a entrega dos cristais. Menores de 18 anos: só com autorização dos pais ou responsáveis. <a href="termos.html" target="_blank">Termos de Uso</a> · <a href="privacidade.html" target="_blank">Privacidade</a>'));
+  box.appendChild(btn('Fechar','sec',closeModal)); showModal(box);
+}
+async function pixBuy(n){
+  const box=el('div','mbox cshop pixbox'); box.appendChild(el('div','xres',`<b>${n} Cristais AMV · ${brl(n)}</b>`));
+  const st=el('div','pixst','Gerando o Pix...'); box.appendChild(st); showModal(box);
+  let alive=true; const stop=()=>{ alive=false; };
+  const back=btn('Voltar','sec',()=>{ stop(); crystalShop(); });
+  let r; try{ const {data,error}=await SB.functions.invoke('pix',{body:{cristais:n}}); r=error?{ok:false,reason:'rede'}:data; }catch(e){ r={ok:false,reason:'rede'}; }
+  if(!r||!r.ok){ st.textContent={config:'Compra de cristais indisponível no momento.',limite:'Muitos Pix gerados em pouco tempo. Espere alguns minutos.',login:'Entre de novo na sua conta.',pacote:'Pacote indisponível.'}[r&&r.reason]||('Não foi possível gerar o Pix agora.'+(r&&r.detail?` (${r.detail})`:'')); box.appendChild(back); return; }
+  if(r.qr_b64){ const im=el('img','qr'); im.src='data:image/png;base64,'+r.qr_b64; box.insertBefore(im,st); }
+  const code=r.qr||'';
+  const cp=btn('📋 Copiar código Pix','',async()=>{                     // copia e, no celular, abre a lista de apps para escolher o banco
+    let ok=false; try{ await navigator.clipboard.writeText(code); ok=true; }catch(e){ try{ const t=el('textarea'); t.value=code; t.style.cssText='position:fixed;opacity:0'; document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove(); }catch(_){} }
+    cw.querySelectorAll('.pixcp').forEach(x=>x.remove()); const t=el('div','btn pixcp'+(ok?'':' bad'),ok?'✅ Código Pix copiado':'Leia o QR Code'); cw.appendChild(t);   // aviso em cima do próprio botão
+    setTimeout(()=>t.classList.add('out'),1500); setTimeout(()=>t.remove(),1900); }); cp.classList.add('pixgo'); const cw=el('div','pixcw'); cw.appendChild(cp); box.insertBefore(cw,st);
+  box.insertBefore(el('div','cpwho',PIX_WHO),st);
+  const end=new Date(r.expires_at).getTime();
+  st.textContent='Aguardando o pagamento...';
+  box.appendChild(el('div','cpnote cpc','Abra o app do seu banco, escolha Pix → Copia e Cola (ou leia o QR Code) e pague. Pode deixar esta tela aberta: os cristais entram sozinhos.')); box.appendChild(back);
+  const tick=async()=>{ if(!alive||!document.body.contains(box)) return;
+    const left=end-Date.now(); if(left<=0){ st.textContent='Este Pix expirou. Gere outro se ainda quiser comprar.'; return; }
+    const mm=Math.floor(left/60000), ss=Math.floor(left%60000/1000); st.textContent=`Aguardando o pagamento... (${mm}:${String(ss).padStart(2,'0')})`;
+    try{ const {data}=await SB.functions.invoke('pix',{body:{action:'check',order:r.order}});
+      if(data&&data.status==='approved'){ alive=false; st.className='pixst ok'; st.textContent=`Pagamento confirmado! +${n} cristais`;
+        if(data.total!=null) ACC.profile.crystals=data.total; else ACC.profile.crystals=(ACC.profile.crystals|0)+n;
+        pixSeen(r.order); setTimeout(()=>pixApproved(data.crystals||n, null, data.first_bonus),600); return; }
+      if(data&&['expired','canceled','cancelled','failed'].includes(data.status)){ st.textContent='Este Pix não está mais válido. Gere outro.'; return; } }catch(e){}
+    setTimeout(tick,4000); };
+  setTimeout(tick,3000);
+}
+const starRow=n=>`<img src="Icones/16.png" alt="">×${n}`;
+function shopTile(d, line, onClick){
+  const t=el('div','stile '+(ACC.user&&owned(d.id)>0?'own':'holo')); t.dataset.cid=d.id; const im=el('div','im'); im.style.backgroundImage=`url("${d.mini}")`; t.appendChild(im);   // não tem: laminado · tem: quase sem cor
+  if(ACC.user && owned(d.id)>0) t.appendChild(el('div','sq',String(owned(d.id))));
+  t.appendChild(el('div','spb',line)); t.onclick=onClick; return t;
+}
+async function shopDaily(mn, ov){
+  const bw=el('div','swrap'); const ban=el('div','sbanner'); bw.appendChild(ban); mn.appendChild(bw);
+  const panel=el('div','spanel'); mn.appendChild(panel);
+  const timer=(host,tag)=>{ const r=el('div','strow'); const t=el('div','stm','Carregando...'); r.appendChild(t); r.appendChild(el('div','stag',tag)); host.appendChild(r); return t; };
+  const tm=timer(panel,'Muda às 4h, 10h, 16h e 22h');
+  if(!SB){ tm.textContent='Sem conexão'; return; }
+  try{ const {data}=await SB.rpc('get_shop'); SHOP=data; }catch(e){}
+  if(!SHOP||!SHOP.cards){ tm.textContent='Indisponível'; bw.remove(); return; }
+  const top=SHOP.banner&&DEFS[SHOP.banner.id]?SHOP.banner:null;
+  const btm=top?timer(bw,'Muda às 9h e 21h'):el('div');
+  if(top) bannerView(ban, DEFS[top.id], top); else bw.remove();
+  const ends=[[tm,new Date(SHOP.ends_at).getTime()],[btm,new Date(SHOP.banner_ends_at||SHOP.ends_at).getTime()]];
+  const tick=()=>{ let reload=false; ends.forEach(([e,end,fn])=>{ if(fn){ fn(); if(end-Date.now()<=0) reload=true; return; } const ms=Math.max(0,end-Date.now()), h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4), sc=Math.floor(ms%6e4/1e3);
+      e.innerHTML=`⏱ ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m`; e.classList.toggle('late', ms<36e5); if(ms<=0) reload=true; });
+    if(reload){ clearInterval(ov._t); shopScreen(); } };
+  tick(); ov._t=setInterval(tick,1000);
+  (SHOP.packs||[]).forEach(pk=>{ const v=packView(pk, ends); if(v) mn.insertBefore(v, panel); });          // ordem: ULTRA (futuro), 5 estrelas, packs, cartas
   for(const st of [4,3,2,1]){ const L=SHOP.cards.filter(c=>DEFS[c.id] && (STARS[c.id]||c.stars)===st); if(!L.length) continue;   // 5 por linha: 4★, 3★, 2★, 1★
     const row=el('div','srow5'); L.slice(0,5).forEach(c=>row.appendChild(shopTile(DEFS[c.id], golds(c.gold), ()=>buyCard(DEFS[c.id],c,false)))); panel.appendChild(row); }
 }
