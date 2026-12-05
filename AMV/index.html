@@ -1225,7 +1225,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261205-044506';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261205-045325';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3891,8 +3891,12 @@ function titleScreen(){
   pk.onclick=()=>{ sfx('click'); rankScreen(); }; row.appendChild(pk);
   const ev=el('button','hev','<span class="hk pve">Evento</span><b>Carregando...</b><small></small>'); ev.onclick=()=>{ sfx('click'); const e=ev._e; if(e) eventOpen(e); else goTab('modes'); }; row.appendChild(ev);
   s.appendChild(row);
-  const homeArt=(btn,b,folder)=>{ const bg=(b&&b.bg)||{}, f=(bg.files&&bg.files[0])||bg.file; if(!f) return; const q={size:bg.size||100,x:bg.x??50,y:bg.y??50,...((b&&b.home)||{})};   // posição escolhida no Arsenal (banner.home)
-    btn.style.backgroundImage=`linear-gradient(180deg,#0000 30%,#000c 100%),url("${vq(f.includes('/')?f:folder+'/'+f)}")`; btn.style.backgroundSize=`100% 100%,${q.size}%`; btn.style.backgroundPosition=`0 0,${q.x}% ${q.y}%`; btn.classList.add('art'); };
+  const homeArt=(btn,b,folder)=>{ const bg=(b&&b.bg)||{}, fl=(bg.files&&bg.files.length?bg.files:(bg.file?[bg.file]:[])); if(!fl.length) return;   // botão da tela inicial: troca as artes como o banner, cada uma enquadrada no Arsenal (banner.homePos)
+    const qOf=(f,k)=>({size:bg.size||100,x:bg.x??50,y:bg.y??50,...((bg.pos||{})[f]||{}),...((k===0&&b.home)||{}),...(((b&&b.homePos)||{})[f]||{})});
+    const show=k=>{ const f=fl[k%fl.length], q=qOf(f,k%fl.length);
+      btn.style.backgroundImage=`linear-gradient(180deg,#0000 30%,#000c 100%),url("${vq(f.includes('/')?f:folder+'/'+f)}")`; btn.style.backgroundSize=`100% 100%,${q.size}%`; btn.style.backgroundPosition=`0 0,${q.x}% ${q.y}%`; };
+    btn.classList.add('art'); show(0);
+    if(fl.length>1){ let k=0; const t=setInterval(()=>{ if(!btn.isConnected){ clearInterval(t); return; } show(++k); }, Math.max(2,+bg.every||4)*1000); } };
   loadEvents().then(()=>{ if(!s.isConnected) return;                              // evento do dia: o que está valendo agora, ou o próximo
     const L=EVTS.filter(x=>x.modo==='pve'||x.modo==='pvp').map(x=>({x,w:evWindow(x)})).sort((a,b)=>(b.w.on?1:0)-(a.w.on?1:0)||((a.w.start||9e15)-(b.w.start||9e15)));
     const e=L.length?L[0].x:null; ev._e=e;
