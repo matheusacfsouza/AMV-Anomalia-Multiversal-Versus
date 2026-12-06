@@ -1054,10 +1054,33 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   131:{id:131,name:'Velorum',kind:'char',atk:1600,arq:['Dragão'],el:'ar',intim:1,img:'Cartas/Velorum.jpg'},
   132:{id:132,name:'Virgil',kind:'char',atk:1400,arq:['Elemental'],el:'raio',recruit:'raio',img:'Cartas/Virgil.jpg'},
   133:{id:133,name:'Visco',kind:'char',atk:1400,arq:['Lutador', 'Elemental'],el:'grama',recruit:'grama',img:'Cartas/Visco.jpg'},
-  134:{id:134,name:'João D. Barro',kind:'char',atk:800,arq:['Besta'],el:'terra',swarm:1,img:'Cartas/João D. Barro.jpg'}
-};   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
+  134:{id:134,name:'João D. Barro',kind:'char',atk:800,arq:['Besta'],el:'terra',swarm:1,img:'Cartas/João D. Barro.jpg'},
+  135:{id:135,name:'Brokk',kind:'char',atk:1600,arq:['Profissão', 'Mestre'],el:'metal',fseek:92,img:'Cartas/Brokk.jpg'},
+  136:{id:136,name:'Cavaleiro Maha',kind:'char',atk:1500,arq:['Lutador'],el:'metal',img:'Cartas/Cavaleiro Maha.jpg'},
+  137:{id:137,name:'Desarmamento Forçado',kind:'item',img:'Cartas/Desarmamento Forçado.jpg'},
+  138:{id:138,name:'Dr. Beck',kind:'char',atk:1600,arq:['Profissão'],el:'raio',img:'Cartas/Dr. Beck.jpg'},
+  139:{id:139,name:'Ensatsu',kind:'char',atk:1600,arq:['Espadachim', 'Elemental'],el:'fogo',fseek:94,img:'Cartas/Ensatsu.jpg'},
+  140:{id:140,name:'Espírito da Escuridão',kind:'char',atk:1600,arq:['Elemental', 'Espiritual'],el:'escuridao',fseek:89,img:'Cartas/Espírito da Escuridão.jpg'},
+  141:{id:141,name:'Executor',kind:'char',atk:1800,arq:['Atirador'],el:'escuridao',img:'Cartas/Executor.jpg'},
+  142:{id:142,name:'Guardião da Floresta',kind:'char',atk:1600,arq:['Elemental'],el:'grama',fseek:91,img:'Cartas/Guardião da Floresta.jpg'},
+  143:{id:143,name:'Habitante do Vasio',kind:'char',atk:0,arq:['Zumbi', 'Espiritual'],el:'escuridao',img:'Cartas/Habitante do Vasio.jpg'},
+  144:{id:144,name:'Kurima',kind:'char',atk:1600,arq:['Elemental'],el:'raio',fseek:90,img:'Cartas/Kurima.jpg'},
+  145:{id:145,name:'Lady Chōhime',kind:'char',atk:1800,arq:['Estrategista', 'Fada'],el:'ar',img:'Cartas/Lady Chōhime.jpg'},
+  146:{id:146,name:'MA-18',kind:'char',atk:1800,arq:['Máquina'],el:'raio',img:'Cartas/MA-18.jpg'},
+  147:{id:147,name:'MA-829',kind:'char',atk:1800,arq:['Atirador', 'Máquina'],el:'fogo',img:'Cartas/MA-829.jpg'},
+  148:{id:148,name:'Mellivoro',kind:'char',atk:1600,arq:['Besta'],el:'terra',img:'Cartas/Mellivoro.jpg'},
+  149:{id:149,name:'Monge Gnaa',kind:'char',atk:1600,arq:['Lutador', 'Elemental'],el:'ar',fseek:93,img:'Cartas/Monge Gnaa.jpg'},
+  150:{id:150,name:'Saci',kind:'char',atk:1700,arq:['Elemental', 'Mitológico'],el:'ar',img:'Cartas/Saci.jpg'},
+  151:{id:151,name:'Sasaki Hidamari',kind:'char',atk:1800,arq:['Espadachim'],el:'agua',img:'Cartas/Sasaki Hidamari.jpg'},
+  152:{id:152,name:'Sean Buakwa',kind:'char',atk:1900,arq:['Lutador'],el:'fogo',img:'Cartas/Sean Buakwa.jpg'},
+  153:{id:153,name:'Shishiba Nibai',kind:'char',atk:1800,arq:['Besta'],el:'terra',img:'Cartas/Shishiba Nibai.jpg'},
+  154:{id:154,name:'Sir. Dayne',kind:'char',atk:1800,arq:['Lutador'],el:'metal',img:'Cartas/Sir. Dayne.jpg'},
+  155:{id:155,name:'Tigre do Amanhecer',kind:'char',atk:1500,arq:['Besta'],el:'grama',img:'Cartas/Tigre do Amanhecer.jpg'},
+  156:{id:156,name:'Urso Toupeira',kind:'char',atk:1600,arq:['Besta'],el:'terra',fseek:95,img:'Cartas/Urso Toupeira.jpg'},
+  157:{id:157,name:'Vivi',kind:'char',atk:1600,arq:['Invocador', 'Elemental'],el:'agua',fseek:47,img:'Cartas/Vivi.jpg'}
+};   // 135+: fseek = ao ser invocado busca o Campo indicado do baralho ou do Vazio   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
 /* estrelas: 1 a 3 = até 3 cópias, 4 = 1 cópia, 5 = só 1 carta de 5 estrelas no baralho inteiro */
-const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1};   // estrelas = as da carta (não dependem do número de habilidades)
+const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4};   // estrelas = as da carta (não dependem do número de habilidades)
 const maxCopies=id=>{ const st=STARS[id]||1; return st>=4?2:3; };
 const STAR_CAP={5:2,4:8};   // máximo de cartas no baralho por estrela
 const starTotal=(c,st)=>Object.keys(c).reduce((t,k)=>t+((STARS[k]||1)===st?(c[k]|0):0),0);
@@ -1067,10 +1090,15 @@ const isHerp=c=>/Sapo|Perereca|Rã/.test(c.def.name);                 // cartas 
 const fieldOn=()=>(G&&(P(0).field||P(1).field))||null;
 const isBP=c=>!!c&&/Blondie Pop/.test(c.def.name);                    // cartas "Blondie Pop"
 const on=c=>!!c&&!c.neg;
+const shib=x=>chars(x).some(c=>c.id===153&&on(c));                                 // Shishiba Nibai - Melhor Amigo da Besta: efeitos das BESTAS do dono valem o dobro
+const bx=(c,x)=>(c&&c.def.arq&&c.def.arq.includes('Besta')&&x!=null&&shib(x))?2:1;
+const colOf=c=>{ const x=ctrlOf(c); return x==null?-1:P(x).chars.indexOf(c); };
+const ma18Lock=(p,c)=>{ const i=P(p).chars.indexOf(c), f=i>=0?P(1-p).chars[i]:null; return !!(f&&f.id===146&&on(f)); };   // MA-18 - Proibido para maiores: quem está na coluna da frente não ataca
 const noTricks=t=>{ if(!t||t.id!==71||!on(t)||t.nt) return false; t.nt=true; log('Sem Truques! Ou Ken não é afetado por este efeito.'); toast('Sem Truques: sem efeito'); return true; };   // Ou Ken: 1x por turno ignora efeito de Personagem do oponente que o escolhe                                                // Hipnose Vocal: habilidades canceladas até o fim do turno
 const micN=p=>chars(p).reduce((t,c)=>t+c.equips.filter(k=>k.id===66).length,0);   // Mic Blondie Pop: só os Mics do seu lado do campo
 const bpOnField=p=>chars(p).some(isBP);                                            // Debbie Bee - Call Me: um PERSONAGEM "Blondie Pop" seu em campo
-const survive=c=>{ if(c && c.id===55 && on(c) && !c.lav){ c.lav=true; log('Like a Virgin! Mara Donna não é destruída (1x por partida).'); toast('Like a Virgin: Mara Donna resiste!'); return true; } return false; };
+const survive=c=>{ if(c && c.id===148 && on(c) && colOf(c)===0){ log('Bate Mais! Mellivoro, na coluna da esquerda, não é destruído.'); toast('Bate Mais: Mellivoro resiste!'); return true; }   // Mellivoro na coluna da esquerda
+  if(c && c.id===55 && on(c) && !c.lav){ c.lav=true; log('Like a Virgin! Mara Donna não é destruída (1x por partida).'); toast('Like a Virgin: Mara Donna resiste!'); return true; } return false; };
 const DS={31:200,32:300,33:500,36:100};                         // Duplo Sentido (valor fixo)
 const DS_MASTER=new Set([34,35]);                               // Mestre do Duplo Sentido (metade do ATQ do alvo)
 function clashVals(p, att, q, tgt){                              // ATQ de batalha [atacante, defensor]
@@ -1258,7 +1286,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261205-195630';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261206-175055';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1294,7 +1322,7 @@ function newPlayer(counts){
 function atkOf(p, inst){
   const col=P(p).chars.indexOf(inst), fr=col>=0?P(1-p).chars[col]:null;
   const intim = 400 * P(1-p).chars.filter(c=>c&&c.id===21&&on(c)).length             // Zé do Trovão - Intimidador: -400 em todos os Personagens do oponente
-              + (fr&&fr.def.intim&&on(fr) ? 300 : 0)                                     // Intimidar (Bræður, Arctos, Baribal...): -300 só no Personagem da coluna da frente
+              + (fr&&fr.def.intim&&on(fr) ? 300*bx(fr,1-p) : 0)                                     // Intimidar (Bræður, Arctos, Baribal...): -300 só no Personagem da coluna da frente
               + 200 * P(1-p).chars.filter(c=>c&&c.id===48&&on(c)).reduce((t,c)=>t+(c.cnt|0),0)
               + 200 * P(1-p).chars.filter(c=>c&&c.id===70&&on(c)).length * P(1-p).void.filter(c=>c.def.kind==='char'&&c.def.el==='grama').length;   // Hyggdrasil - Raízes Profundas: -200 por GRAMA no vazio do dono da Hyggdrasil   // Cururu - Afundem no Pântano: -200 por turno em campo (contador)
   if(inst.tmp!=null) return Math.max(0, inst.tmp - intim);                       // Autoescola: ATQ final até o fim do turno
@@ -1315,11 +1343,15 @@ function atkOf(p, inst){
   a += inst.boost||0;                                                            // Kaioken aumentado 4x: +1000 até o fim do turno
   if(inst.id===33 && on(inst) && P(p).chars.some(c=>c&&[31,32,36].includes(c.id))) a+=200;   // Shifu - Pai Protetor
   if(inst.id===70 && on(inst)) a += 500*(inst.cnt|0);                          // Hyggdrasil - Nasce Mais Uma Cabeça: +500 por marcador
-  if(inst.id===71 && on(inst) && P(p).chars.includes(inst) && chars(p).length===1) a += 1000;   // Ou Ken - Exército de Um Homem Só
+  if(inst.id===71 && on(inst) && P(p).chars.includes(inst) && chars(p).length===1) a += 1000;
+  if(inst.id===136 && on(inst)) a += 500*inst.equips.length;                    // Cavaleiro Maha - Mestre das Ferramentas
+  if(inst.id===143 && on(inst)) a += 500*ownPl(inst,P(p)).void.filter(c=>c.def.kind==='char'&&c.def.el==='escuridao').length;   // Habitante do Vasio - Coveiro do Vazio
+  if(inst.id===152 && on(inst)) a += 300*(inst.cnt|0);                          // Sean Buakwa - marcadores
+  if(inst.id===155 && on(inst) && P(p).chars.indexOf(inst)===1) a += 500*bx(inst,p);   // Tigre do Amanhecer na coluna do meio   // Ou Ken - Exército de Um Homem Só
   return Math.max(0, a - intim);
 }
 function canAttack(p){ return !(p===G.first && P(p).turns===1); }   // quem começa não ataca no 1º turno
-const canAtk=(p,c)=>canAttack(p) || !!(c&&c.def.first);           // "pode atacar no primeiro turno"
+const canAtk=(p,c)=>(canAttack(p) || !!(c&&c.def.first)) && !ma18Lock(p,c);           // "pode atacar no primeiro turno"
 const pokerFace=c=>{ if(!c||c.id!==56||!on(c)) return false; const x=ctrlOf(c); return x!=null && P(x).hand.filter(k=>k.def.kind==='char'&&isBP(k)).length>=3; };   // Lady Dada - Poker Face: 3 ou mais "Blondie Pop" na mão
 const pereFront=c=>{ if(!c||c.id!==52||!on(c)) return false; const x=ctrlOf(c); if(x==null) return false; const i=P(x).chars.indexOf(c); return !!P(1-x).chars[i]; };   // Perereca Saltadora - Salto em Distância
 const canDirect=c=>!!(c&&(c.direct||c.def.direct||pereFront(c)||pokerFace(c)));               // "pode atacar diretamente"
@@ -1386,6 +1418,28 @@ const A = {
           else { log(`Shake It Off! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); await fieldToHand(1-p,t); }
           render(); }
       }
+    }
+    if(c.def.fseek){   // Brokk, Ensatsu, Vivi...: busca o Campo do baralho ou do Vazio
+      const fs=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek);
+      if(fs){ render(); await activateFx(p,c,true); await toHand(p,fs); if(pl.deck.length) shuffle(pl.deck); log(`${c.def.name}: ${p?'oponente busca':'você busca'} ${fs.def.name}.`); render(); }
+    }
+    if(c.id===143){   // Habitante do Vasio - Trunfo do além: 1 carta de PODER do seu Vazio para a mão
+      const pv=pl.void.filter(x=>x.def.kind!=='char');
+      if(pv.length){ let pick=null;
+        if(p===0||NET){ render(); pick=await chooseFromList('Trunfo do além: adicionar 1 carta de PODER do seu Vazio à mão? (feche para recusar)',pv); }
+        else pick=pv.find(x=>x.def.kind==='item')||pv[0];
+        if(pick){ render(); await activateFx(p,c,true); await toHand(p,pick); log(`Trunfo do além! ${p?'Oponente pega':'Você pega'} ${pick.def.name} do Vazio.`); render(); } }
+    }
+    if(c.id===145){   // Lady Chōhime - Ventos do Arrependimento: Personagem de até 4 estrelas da coluna da frente volta para a mão
+      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
+      if(t && (STARS[t.id]||1)<=4){ let ok=true;
+        if(p===0||NET){ render(); ok=!!(await chooseFromList(`Ventos do Arrependimento: devolver ${t.def.name} para a mão do oponente? (feche para recusar)`,[t])); }
+        if(ok && noTricks(t)){ render(); await activateFx(p,c,true); ok=false; }
+        if(ok){ render(); await activateFx(p,c,true); log(`Ventos do Arrependimento! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); await fieldToHand(1-p,t); render(); } }
+    }
+    if(c.id===150 && P(1-p).hand.length){   // Saci - Travessura: 1 carta da mão do oponente vai para o Vazio
+      const h=P(1-p).hand; render(); await activateFx(p,c,true); const t=h[Math.floor(RNGF()*h.length)]; await handToPile(1-p,t,'void');
+      log(`Travessura! ${p?'Uma carta da sua mão':'Uma carta da mão do oponente'} (${t.def.name}) vai para o Vazio.`); render();
     }
     if(c.id===4){   // Kuririn - Kienzan: pode destruir uma Ferramenta do oponente
       const tools=chars(1-p).flatMap(x=>x.equips);
@@ -1526,6 +1580,10 @@ const A = {
   irmaos(p, c, ch){ ch.direct=true; toVoid(P(p),c); log(`Irmãos Ma Mei! ${ch.def.name} pode atacar diretamente.`); },
   async taishizu(p, t, r){ t.used=true; await activateFx(p,t,true); await toHand(p,r); shuffle(P(p).deck); log(`${p?'Oponente busca':'Você busca'} ${p?'uma carta':r.def.name} com "Venha! Da Shui Long".`); },
   async nainai(p, c){ const pl=P(p), v=300*chars(p).filter(isMaMei).length; c.used=true; log(`Nainai Ma Mei: ${p?'oponente ganha':'você ganha'} ${v} de vida.`); await lifeFx(p, v, ()=>{ pl.life+=v; }); },
+  async beck(p, c){ const pl=P(p), v=400*chars(p).reduce((t,x)=>t+x.equips.length,0); c.used=true; log(`Desfibrilador! ${p?'O oponente ganha':'Você ganha'} ${v} de vida.`); await lifeFx(p, v, ()=>{ pl.life+=v; }); },
+  async executor(p, c, x){ const v=Math.floor(atkOf(p,x)/2); c.used=true; await activateFx(p,c,true); G.cost=true; await sendVoid(p,x); G.cost=false; credit(p,c,v); log(`Arremesso de Machado! ${x.def.name} vai para o Vazio e ${p?'você recebe':'o oponente recebe'} ${v} de dano.`); await damage(1-p,v); },
+  async saci(p, c){ const q=1-p, t=P(q).deck[0]; c.used=true; if(!t) return; await activateFx(p,c,true); detach(P(q),t); P(q).void.push(t); render(); log(`Esbarrei No Seu Baralho! ${t.def.name} vai do topo do baralho ${p?'seu':'do oponente'} para o Vazio.`); },
+  async desarme(p, c, t){ toVoid(P(p),c); render(); const g=t.equipTo, q=g?ctrlOf(g):1-p; if(g) g.equips=g.equips.filter(k=>k!==t); t.equipTo=null; ownPl(t,P(q)).void.push(t); log(`Desarmamento Forçado! ${t.def.name} vai para o Vazio.`); render(); },
   async kame(p, c, t){ toVoid(P(p),c); render(); if(itemBlocked(1-p,t)) return; await sendVoid(1-p,t); log(`Kamehameha destrói ${t.def.name}!`); },
   async picc(p, picc, g){ const pl=P(p); await activateFx(p,picc,true); await sendVoid(p,g); picc.direct=true; picc.used=true; log(`Piccolo envia Goku ao vazio e pode atacar diretamente.`); }
 };
@@ -1547,7 +1605,7 @@ async function battleGone(owner, card, killer, kp){                     // Perso
 async function doAttack(p, att, tgt){
   G.okUid=null;
   const q=1-p;
-  if(att.id===57 && on(att) && !att.atk2){ att.atk2=true; att.attacked=false; } else att.attacked=true;   // Britney - Oops! I Did It Again: 2 ataques
+  if((att.id===57||att.id===154) && on(att) && !att.atk2){ att.atk2=true; att.attacked=false; } else att.attacked=true;   // Britney - Oops! I Did It Again: 2 ataques
   G.atkUid = att.uid;
   if(tgt && tgt.id===57 && on(tgt) && !tgt.hm){   // Britney - Hit Me Baby One More Time: nega o 1º ataque do turno contra ela
     tgt.hm=true; log('Hit Me Baby One More Time! O ataque contra Britney Sparks é negado.'); toast('Ataque negado!'); await activateFx(q,tgt,true); G.atkUid=null; render(); return; }
@@ -1618,10 +1676,13 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
       }
       log(`Buraco Quente: ${pl_?'você recebe':'o oponente recebe'} 300 de dano.`); await damage(1-pl_,300); if(G.over) return;
     }
+    if(cw.id===147 && on(cw)){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,500); log(`Subindo no Ranque! ${pw?'Você recebe':'O oponente recebe'} 500 de dano.`); await damage(pl_,500); if(G.over) return; }   // MA-829
+    if(cw.id===151 && on(cw)){ const v=Math.floor(((G.preAtk||{})[cl.uid]|0)/2); if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); log(`Lágrimas Congeladas! ${pw?'O oponente ganha':'Você ganha'} ${v} de vida.`); await lifeFx(pw,v,()=>{ P(pw).life+=v; }); } }   // Sasaki Hidamari
+    if(cw.id===152 && on(cw) && P(pw).chars.includes(cw)){ cw.cnt=(cw.cnt|0)+1; log(`Subindo no Ranque! Sean Buakwa ganha um marcador (+300 de ATQ).`); }   // Sean Buakwa
     if(cw.def.lucky && on(cw)){                                     // Dia de Sorte: quem destruiu compra 1 carta
       await activateFx(pw,cw,P(pw).chars.includes(cw)); log(`Dia de Sorte! ${pw?'O oponente compra':'Você compra'} 1 carta.`); if(!await draw(pw)) return; }
     if(cl.def.swarm && on(cl)){                                     // Sapo Bolha, Bee Thoven, Buzz...: 200 de dano e pode invocar 2 cópias do baralho
-      const nm=cl.def.name; log(`${nm}: ${pl_?'você recebe':'o oponente recebe'} 200 de dano.`); await damage(1-pl_,200); if(G.over) return;
+      const nm=cl.def.name; const sw=200*bx(cl,pl_); log(`${nm}: ${pl_?'você recebe':'o oponente recebe'} ${sw} de dano.`); await damage(1-pl_,sw); if(G.over) return;
       const sb=P(pl_).deck.filter(x=>x.id===cl.id), n=Math.min(2,sb.length,P(pl_).chars.filter(x=>!x).length);
       if(n>0){
         let ok=true; if(pl_===0||NET){ render(); ok=!!(await asOwner(pl_,()=>chooseFromList(`${nm}: invocar ${n} "${nm}" do baralho? (feche para recusar)`,sb.slice(0,1)))); }
@@ -2058,6 +2119,8 @@ function actionsFor(p, inst, where){
     if(d.kind==='item'){
       const noChar = !chars(p).some(isGZ) ? 'Precisa de um Personagem "Guerreiros Z" em campo.' : null;
       if(inst.id===11) add('Usar', noChar, async()=>await A.semente(p,inst));
+      if(inst.id===137){ const tl=chars(q).flatMap(x=>x.equips);   // Desarmamento Forçado
+        add('Usar', tl.length?null:'O oponente não tem Ferramenta em campo.', async()=>{ let t=tl[0]; if(tl.length>1){ const r=await pickTarget(tl,{prompt:'Desarmamento Forçado: escolha a Ferramenta do oponente.'}); if(!r) return; t=r.target; } await A.desarme(p,inst,t); }); }
       if(inst.id===9){
         const ch=chars(p).filter(isGZ);
         add('Usar', pl.life>500?'Precisa estar com 500 pontos de vida ou menos.':(ch.length!==1?'Precisa ter exatamente 1 Personagem "Guerreiros Z" em campo.':(ch[0].attacked?'Seu Personagem já atacou neste turno.':(canAttack(p)?null:'Você ainda não pode atacar.'))), async()=>await A.yaji(p,inst));
@@ -2174,7 +2237,7 @@ function actionsFor(p, inst, where){
   }
   if(where==='field'){
     if(d.kind==='char'){
-      add('Atacar', !canAtk(p,inst)?'Quem começa a partida só ataca no 2º turno.':(inst.attacked?'Já atacou neste turno.':null), async()=>{
+      add('Atacar', ma18Lock(p,inst)?'Proibido para maiores: MA-18 na coluna da frente impede o ataque.':!canAtk(p,inst)?'Quem começa a partida só ataca no 2º turno.':(inst.attacked?'Já atacou neste turno.':null), async()=>{
         const tg=atkTargets(q);
         if(tg.length===0){ await doAttack(p,inst,null); return; }
         const r=await pickTarget(tg,{prompt:`Escolha o alvo de ${d.name}.`, direct:canDirect(inst), attack:true, foe:q, att:inst});
@@ -2213,6 +2276,10 @@ function actionsFor(p, inst, where){
         render(); const x=await chooseFromList('Mano a Mano: escolha o Personagem (da mão ou do campo) que vai para o vazio',cs); if(!x) return;
         await A.manoAMano(p,inst,x,r.target);
       }); }
+    if(inst.id===138){ const n=chars(p).reduce((t,x)=>t+x.equips.length,0); add('Efeito: Desfibrilador', inst.used?'Já usado neste turno.':(n?null:'Não há Ferramenta equipada no seu lado do campo.'), async()=>await A.beck(p,inst)); }
+    if(inst.id===141){ const cs=chars(p); add('Efeito: Arremesso de Machado', inst.used?'Já usado neste turno.':null, async()=>{
+        const r=await pickTarget(cs,{prompt:'Arremesso de Machado: escolha o seu Personagem que vai para o Vazio.'}); if(!r) return; await A.executor(p,inst,r.target); }); }
+    if(inst.id===150) add('Efeito: Esbarrei No Seu Baralho', inst.used?'Já usado neste turno.':(P(q).deck.length?null:'O baralho do oponente está vazio.'), async()=>await A.saci(p,inst));
     if(inst.id===39) add('Efeito: Segura aí!', inst.used?'Já usado neste turno.':null, async()=>await A.dmgFx(p,inst,200,'Segura aí!'));
     if(inst.id===41){ const n=chars(1-p).length; add('Efeito: Super Esferas Flamejantes', inst.used?'Já usado neste turno.':(n?null:'O oponente não tem Personagens em campo.'), async()=>await A.dmgFx(p,inst,300*chars(1-p).length,'Super Esferas Flamejantes do Todo Poderoso Napoleão!')); }
     if(inst.id===45){ const tg=chars(q).filter(t=>(STARS[t.id]||1)<=3), mate=chars(p).some(x=>x!==inst && isPapa(x));
@@ -3297,6 +3364,13 @@ async function botTurn(){
     if(x.id===39 && !x.used){ await A.dmgFx(p,x,200,'Segura aí!'); if(G.over||!await pause(800)) return; }
     if(x.id===41 && !x.used && chars(q).length){ await A.dmgFx(p,x,300*chars(q).length,'Super Esferas Flamejantes do Todo Poderoso Napoleão!'); if(G.over||!await pause(800)) return; }
     if(x.id===40 && !x.used && P(q).hand.length){ await A.muhriqa(p,x); if(!await pause(800)) return; } }
+  // 7b1) cartas da coleção UE1226 (2)
+  { c=hand(137); const tl=chars(q).flatMap(x=>x.equips); if(c && tl.length){ await A.desarme(p,c,tl[0]); if(!await pause(800)) return; } }
+  for(const x of chars(p)){ if(G.over) return;
+    if(x.id===138 && !x.used && on(x) && chars(p).some(k=>k.equips.length)){ await A.beck(p,x); if(!await pause(800)) return; }
+    if(x.id===150 && !x.used && on(x) && P(q).deck.length){ await A.saci(p,x); if(!await pause(800)) return; }
+    if(x.id===141 && !x.used && on(x)){ const o=chars(p).filter(k=>k!==x&&!k.equips.length).sort((a,b)=>atkOf(p,a)-atkOf(p,b))[0]; const v=o?Math.floor(atkOf(p,o)/2):0;
+      if(o && (v>=P(q).life || (atkOf(p,o)<=1000 && v>=400))){ await A.executor(p,x,o); if(G.over||!await pause(800)) return; } } }
   // 7b2) cartas 5 estrelas novas
   for(const x of chars(p)){ if(G.over) return;
     if(x.id===72 && !x.used && on(x)){ const n=chars(p).filter(k=>k.own!=null&&k.own!==p).length; if(n){ await A.dmgFx(p,x,500*n,'Lamento dos Falecidos!'); if(G.over||!await pause(800)) return; } }
@@ -4270,7 +4344,7 @@ async function shopDaily(mn, ov){
       e.innerHTML=`⏱ ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m`; e.classList.toggle('late', ms<36e5); if(ms<=0) reload=true; });
     if(reload){ clearInterval(ov._t); shopScreen(); } };
   tick(); ov._t=setInterval(tick,1000);
-  (SHOP.packs||[]).forEach(pk=>{ const v=packView(pk, ends); if(v) mn.insertBefore(v, panel); });          // ordem: ULTRA (futuro), 5 estrelas, packs, cartas
+  [...(SHOP.packs||[])].sort((a,b)=>(!!a.estrutural)-(!!b.estrutural)).forEach(pk=>{ const v=packView(pk, ends); if(v) mn.insertBefore(v, panel); });   // packs especiais, depois os estruturais, depois as cartas          // ordem: ULTRA (futuro), 5 estrelas, packs, cartas
   for(const st of [4,3,2,1]){ const L=SHOP.cards.filter(c=>DEFS[c.id] && (STARS[c.id]||c.stars)===st); if(!L.length) continue;   // 5 por linha: 4★, 3★, 2★, 1★
     const row=el('div','srow5'); L.slice(0,5).forEach(c=>row.appendChild(shopTile(DEFS[c.id], golds(c.gold), ()=>buyCard(DEFS[c.id],c,false)))); panel.appendChild(row); }
 }
