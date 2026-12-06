@@ -375,7 +375,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .spack .ptag{position:absolute;left:3%;top:6%;z-index:3;background:#7b5cff;border:3px solid #fff;border-radius:20px;padding:4px 16px;font-size:24px;font-weight:900}
 .pkrow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;max-width:950px}.pkrow .pc{position:relative;width:150px;aspect-ratio:5/7;background:center/100% 100%;border-radius:10px;box-shadow:0 6px 16px #000a;cursor:pointer;overflow:visible}
 .pkrow .pc.sel{box-shadow:0 0 0 5px #3db6ff,0 0 28px 8px #3db6ffcc;transform:translateY(-6px)}
-.pkbuy .bigcard{width:700px;height:980px}.pkbuy .bigcard.own{filter:saturate(.15)}
+.pkbuy .bigcard{width:700px;height:980px}.pkbuy.many .pkrow{flex-wrap:nowrap;gap:8px;max-width:980px}.pkbuy.many .pkrow .pc{width:auto;flex:1 1 0;min-width:0;max-width:92px}.pkbuy.many .bigcard{width:620px;height:868px}.pkbuy .bigcard.own{filter:saturate(.15)}
 .pc .pim{position:absolute;inset:0;background:center/100% 100%;border-radius:inherit}.pc.own .pim{filter:saturate(.15)}.pc.holo{overflow:hidden}.spack .pc.holo{overflow:hidden}
 .pc.holo::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 38%,#ffffffaa 50%,transparent 62%);background-size:260% 100%;background-repeat:no-repeat;animation:bcSheen 3.6s ease-in-out infinite;pointer-events:none}
 .pc{position:relative}.pc .sq{position:absolute;top:-10px;right:-10px;background:#e8112d;border:3px solid #fff;border-radius:50%;min-width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;filter:none;z-index:2}
@@ -1093,7 +1093,7 @@ const fieldOn=()=>(G&&(P(0).field||P(1).field))||null;
 const isBP=c=>!!c&&/Blondie Pop/.test(c.def.name);                    // cartas "Blondie Pop"
 const on=c=>!!c&&!c.neg;
 const shib=x=>chars(x).some(c=>c.id===153&&on(c));                                 // Shishiba Nibai - Melhor Amigo da Besta: efeitos das BESTAS do dono valem o dobro
-const bx=(c,x)=>(c&&c.def.arq&&c.def.arq.includes('Besta')&&x!=null&&shib(x))?2:1;
+const bx=(c,x)=>{ if(!(c&&c.def.arq&&c.def.arq.includes('Besta'))) return 1; const k=ctrlOf(c); x=k!=null?k:x; return x!=null&&shib(x)?2:1; };   // vale para as Bestas do lado de quem controla o Shishiba
 const colOf=c=>{ const x=ctrlOf(c); return x==null?-1:P(x).chars.indexOf(c); };
 const ma18Lock=(p,c)=>{ const i=P(p).chars.indexOf(c), f=i>=0?P(1-p).chars[i]:null; return !!(f&&f.id===146&&on(f)); };   // MA-18 - Proibido para maiores: quem está na coluna da frente não ataca
 const noTricks=t=>{ if(!t||t.id!==71||!on(t)||t.nt) return false; t.nt=true; log('Sem Truques! Ou Ken não é afetado por este efeito.'); toast('Sem Truques: sem efeito'); return true; };   // Ou Ken: 1x por turno ignora efeito de Personagem do oponente que o escolhe                                                // Hipnose Vocal: habilidades canceladas até o fim do turno
@@ -1288,7 +1288,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261206-203848';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261206-205714';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1423,7 +1423,7 @@ const A = {
     }
     if(c.def.fseek){   // Brokk, Ensatsu, Vivi...: busca o Campo do baralho ou do Vazio
       const fs=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek);
-      if(fs){ render(); await activateFx(p,c,true); await toHand(p,fs); if(pl.deck.length) shuffle(pl.deck); log(`${c.def.name}: ${p?'oponente busca':'você busca'} ${fs.def.name}.`); render(); }
+      if(fs){ render(); await activateFx(p,c,true); await toHand(p,fs); if(bx(c,p)>1){ const f2=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek); if(f2){ await toHand(p,f2); log(`Shishiba dobra: mais um ${f2.def.name}.`); } } if(pl.deck.length) shuffle(pl.deck); log(`${c.def.name}: ${p?'oponente busca':'você busca'} ${fs.def.name}.`); render(); }
     }
     if(c.id===143){   // Habitante do Vasio - Trunfo do além: 1 carta de PODER do seu Vazio para a mão
       const pv=pl.void.filter(x=>x.def.kind!=='char');
@@ -1507,7 +1507,9 @@ const A = {
         let pick=null;
         if(p===0||NET){ render(); pick=await chooseFromList('Façam o que eu mando!: adicionar uma carta "Napoleão" do baralho à mão? (feche para recusar)',ns); }
         else pick=ns[0];
-        if(pick){ render(); await activateFx(p,c,true); await toHand(p,pick); shuffle(pl.deck); log(`Façam o que eu mando! ${p?'Oponente busca':'Você busca'} ${pick.def.name}.`); render(); }
+        if(pick){ render(); await activateFx(p,c,true); await toHand(p,pick); log(`Façam o que eu mando! ${p?'Oponente busca':'Você busca'} ${pick.def.name}.`); render();
+          if(bx(c,p)>1){ const n2=pl.deck.filter(x=>/Napoleão/.test(x.def.name)); if(n2.length){ let p2=null; if(p===0||NET){ render(); p2=await chooseFromList('Shishiba: buscar mais uma carta "Napoleão"? (feche para recusar)',n2); } else p2=n2[0]; if(p2){ await toHand(p,p2); log(`Shishiba dobra: ${p?'oponente busca':'você busca'} ${p2.def.name}.`); render(); } } }   // efeito dobrado
+          shuffle(pl.deck); }
       }
     }
     await sabrinaFx(p,c);   // Sabrina - Marionete Humana
@@ -1642,7 +1644,7 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
   }
   for(const [pw,cw,pl_,cl] of sides){ if(G.over) return;
     if(cw.id===69 && on(cw)){                                      // Bisonn - Impacto Brutal: dano igual ao ATQ do destruído
-      const v=(G.preAtk||{})[cl.uid]|0; if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,v); log(`Impacto Brutal! ${pw?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(pl_,v); if(G.over) return; } }
+      const v=((G.preAtk||{})[cl.uid]|0)*bx(cw,pw); if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,v); log(`Impacto Brutal! ${pw?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(pl_,v); if(G.over) return; } }
     // Thoronhir - A Volta Dos Que Não Foram: já tratado em battleGone (a carta vai direto para o topo do baralho, sem passar pelo vazio)
     if(cw.id===72 && on(cw) && P(pw).chars.includes(cw) && (STARS[cl.id]||1)<=4 && freeIdx(P(pw).chars)>=0){   // Solomon - Erga-se: pode invocar o destruído no seu lado
       const ow=cl.own!=null?cl.own:pl_, ov=P(ow).void, k=ov.indexOf(cl);
@@ -2277,7 +2279,7 @@ function actionsFor(p, inst, where){
       }); }
     if(inst.id===61){ const n=P(q).hand.length; add('Efeito: Heart of Glass', inst.used?'Já usado neste turno.':(n?null:'O oponente não tem cartas na mão.'), async()=>await A.dmgFx(p,inst,100*P(q).hand.length,'Heart of Glass!')); }
     if(inst.id===72){ const n=chars(p).filter(k=>k.own!=null&&k.own!==p).length; add('Efeito: Lamento dos Falecidos', inst.used?'Já usado neste turno.':(n?null:'Você não controla Personagem do oponente.'), async()=>await A.dmgFx(p,inst,500*n,'Lamento dos Falecidos!')); }
-    if(inst.id===73){ const n=oppPowers(q).length; add('Efeito: Vento da Ganância', inst.used?'Já usado neste turno.':(n?null:'O oponente não tem carta de PODER em campo.'), async()=>await A.dmgFx(p,inst,500*oppPowers(q).length,'Vento da Ganância!')); }
+    if(inst.id===73){ const n=oppPowers(q).length; add('Efeito: Vento da Ganância', inst.used?'Já usado neste turno.':(n?null:'O oponente não tem carta de PODER em campo.'), async()=>await A.dmgFx(p,inst,500*bx(inst,p)*oppPowers(q).length,'Vento da Ganância!')); }
     if(inst.id===71){ const cs=[...pl.hand.filter(x=>x.def.kind==='char'),...chars(p).filter(x=>x!==inst)], tg=oppPowers(q);
       add('Efeito: Mano a Mano', inst.used?'Já usado neste turno.':(!cs.length?'Precisa de outro Personagem na mão ou no campo para enviar ao vazio.':(tg.length?null:'O oponente não tem carta de PODER em campo.')), async()=>{
         const r=await pickTarget(tg,{prompt:'Mano a Mano: escolha a carta de PODER do oponente a destruir.'}); if(!r) return;
@@ -2289,7 +2291,7 @@ function actionsFor(p, inst, where){
         const r=await pickTarget(cs,{prompt:'Arremesso de Machado: escolha o seu Personagem que vai para o Vazio.'}); if(!r) return; await A.executor(p,inst,r.target); }); }
     if(inst.id===150) add('Efeito: Esbarrei No Seu Baralho', inst.used?'Já usado neste turno.':(P(q).deck.length?null:'O baralho do oponente está vazio.'), async()=>await A.saci(p,inst));
     if(inst.id===39) add('Efeito: Segura aí!', inst.used?'Já usado neste turno.':null, async()=>await A.dmgFx(p,inst,200,'Segura aí!'));
-    if(inst.id===41){ const n=chars(1-p).length; add('Efeito: Super Esferas Flamejantes', inst.used?'Já usado neste turno.':(n?null:'O oponente não tem Personagens em campo.'), async()=>await A.dmgFx(p,inst,300*chars(1-p).length,'Super Esferas Flamejantes do Todo Poderoso Napoleão!')); }
+    if(inst.id===41){ const n=chars(1-p).length; add('Efeito: Super Esferas Flamejantes', inst.used?'Já usado neste turno.':(n?null:'O oponente não tem Personagens em campo.'), async()=>await A.dmgFx(p,inst,300*bx(inst,p)*chars(1-p).length,'Super Esferas Flamejantes do Todo Poderoso Napoleão!')); }
     if(inst.id===45){ const tg=chars(q).filter(t=>(STARS[t.id]||1)<=3), mate=chars(p).some(x=>x!==inst && isPapa(x));
       add('Efeito: Ordem do Cacique', inst.used?'Já usado neste turno.':(!mate?'Precisa de outro Personagem "Tribo Papaxana" em campo.':(tg.length?null:'O oponente não tem Personagem de até 3 estrelas.')), async()=>{
         const r=await pickTarget(tg,{prompt:'Ordem do Cacique: escolha o Personagem que volta para a mão do oponente.'}); if(!r) return;
@@ -3370,7 +3372,7 @@ async function botTurn(){
   // 7b) efeitos de fogo: Blaze Baller, Napoleão, Muhriqa
   for(const x of chars(p)){ if(G.over) return;
     if(x.id===39 && !x.used){ await A.dmgFx(p,x,200,'Segura aí!'); if(G.over||!await pause(800)) return; }
-    if(x.id===41 && !x.used && chars(q).length){ await A.dmgFx(p,x,300*chars(q).length,'Super Esferas Flamejantes do Todo Poderoso Napoleão!'); if(G.over||!await pause(800)) return; }
+    if(x.id===41 && !x.used && chars(q).length){ await A.dmgFx(p,x,300*bx(x,p)*chars(q).length,'Super Esferas Flamejantes do Todo Poderoso Napoleão!'); if(G.over||!await pause(800)) return; }
     if(x.id===40 && !x.used && P(q).hand.length){ await A.muhriqa(p,x); if(!await pause(800)) return; } }
   // 7b1) cartas da coleção UE1226 (2)
   { c=hand(137); const tl=chars(q).flatMap(x=>x.equips); if(c && tl.length){ await A.desarme(p,c,tl[0]); if(!await pause(800)) return; } }
@@ -3382,7 +3384,7 @@ async function botTurn(){
   // 7b2) cartas 5 estrelas novas
   for(const x of chars(p)){ if(G.over) return;
     if(x.id===72 && !x.used && on(x)){ const n=chars(p).filter(k=>k.own!=null&&k.own!==p).length; if(n){ await A.dmgFx(p,x,500*n,'Lamento dos Falecidos!'); if(G.over||!await pause(800)) return; } }
-    if(x.id===73 && !x.used && on(x) && oppPowers(q).length){ await A.dmgFx(p,x,500*oppPowers(q).length,'Vento da Ganância!'); if(G.over||!await pause(800)) return; }
+    if(x.id===73 && !x.used && on(x) && oppPowers(q).length){ await A.dmgFx(p,x,500*bx(x,p)*oppPowers(q).length,'Vento da Ganância!'); if(G.over||!await pause(800)) return; }
     if(x.id===71 && !x.used && on(x)){ const tg=oppPowers(q).sort((a,b)=>(b.def.kind==='field')-(a.def.kind==='field')||(b.def.kind==='support')-(a.def.kind==='support'))[0];
       const cost=pl.hand.filter(k=>k.def.kind==='char').sort((a,b)=>a.def.atk-b.def.atk)[0];
       if(tg && cost && cost.def.atk<=1300){ await A.manoAMano(p,x,cost,tg); if(!await pause(800)) return; } } }
@@ -4411,7 +4413,7 @@ function packCard(id){                               // carta do pack: tem = cor
   if(n>0) c.appendChild(el('div','sq',String(n))); return c; }
 function buyPack(pk, ids){
   if(!ACC.user||!ACC.profile){ toast('Entre na sua conta para comprar.'); return; }
-  const box=el('div','mbox shopbuy pkbuy'); box.appendChild(el('div','xres',`<b>${esc(pk.nome||'Pack especial')}</b>`));
+  const box=el('div','mbox shopbuy pkbuy'+(ids.length>5?' many':'')); box.appendChild(el('div','xres',`<b>${esc(pk.nome||'Pack especial')}</b>`));
   const big=el('div','bigcard'); box.appendChild(big);
   const row=el('div','pkrow'); box.appendChild(row);
   const pick=i=>{ bigArt(big,DEFS[ids[i]]); row.querySelectorAll('.pc').forEach((x,k)=>x.classList.toggle('sel',k===i)); sfx('click'); };
