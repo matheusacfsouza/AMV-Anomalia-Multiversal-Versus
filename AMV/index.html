@@ -763,6 +763,8 @@ img.cry{object-fit:contain;vertical-align:middle}
 .cfg .tgl b{font-size:32px;color:#9aa4b4}.cfg .tgl.go b{font-size:50px}
 .socials{display:flex;gap:24px;justify-content:center}.soc{display:flex;padding:8px;border-radius:24px;line-height:0}.soc:active{transform:scale(.9)}
 .cfgfoot{display:flex;justify-content:space-between;align-items:center;gap:20px;width:100%;margin-top:20px}
+.sestvp{overflow:hidden;border-radius:36px 36px 0 0;border:4px solid #b98cff;border-bottom:0;touch-action:pan-y}.sesttr{display:flex;transition:transform .5s ease}.sesttr .sbanner{flex:0 0 100%;border:0;border-radius:0;box-shadow:none;margin:0}
+.sestbar{display:flex;justify-content:space-between;background:#1b2140;border:4px solid #b98cff;border-top:0;border-radius:0 0 36px 36px;padding:14px 34px}.sestbar img{width:64px;height:64px;transition:.3s;filter:drop-shadow(0 0 10px #fff8);transform:scale(1.15);cursor:pointer}.sestbar img.off{filter:saturate(.2);opacity:.85;transform:none}.sestbar img.none{opacity:.35;cursor:default}
 .swrap{position:relative;margin-top:40px}.swrap .sbanner{margin-top:0}
 .strow{position:absolute;left:20px;top:0;transform:translateY(-50%);display:flex;align-items:center;gap:12px;z-index:4}
 .strow .stm{position:static!important;margin:0}
@@ -1286,7 +1288,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261206-182035';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261206-203454';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -4350,7 +4352,8 @@ async function shopDaily(mn, ov){
       e.innerHTML=`⏱ ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m`; e.classList.toggle('late', ms<36e5); if(ms<=0) reload=true; });
     if(reload){ clearInterval(ov._t); shopScreen(); } };
   tick(); ov._t=setInterval(tick,1000);
-  [...(SHOP.packs||[])].sort((a,b)=>(!!a.estrutural)-(!!b.estrutural)).forEach(pk=>{ const v=packView(pk, ends); if(v) mn.insertBefore(v, panel); });   // packs especiais, depois os estruturais, depois as cartas          // ordem: ULTRA (futuro), 5 estrelas, packs, cartas
+  (SHOP.packs||[]).filter(pk=>!pk.estrutural).forEach(pk=>{ const v=packView(pk, ends); if(v) mn.insertBefore(v, panel); });   // packs especiais
+  { const v=estCarousel((SHOP.packs||[]).filter(pk=>pk.estrutural)); if(v) mn.insertBefore(v, panel); }   // depois os estruturais (um banner que passa para os lados), depois as cartas          // ordem: ULTRA (futuro), 5 estrelas, packs, cartas
   for(const st of [4,3,2,1]){ const L=SHOP.cards.filter(c=>DEFS[c.id] && (STARS[c.id]||c.stars)===st); if(!L.length) continue;   // 5 por linha: 4★, 3★, 2★, 1★
     const row=el('div','srow5'); L.slice(0,5).forEach(c=>row.appendChild(shopTile(DEFS[c.id], golds(c.gold), ()=>buyCard(DEFS[c.id],c,false)))); panel.appendChild(row); }
 }
@@ -4369,7 +4372,7 @@ function bgSlides(elm, bg, folder){                  // fundo com várias artes:
   put(elm, fs[0]);
   const t=setInterval(()=>{ if(!elm.isConnected){ clearInterval(t); return; } i=(i+1)%fs.length; lay.style.backgroundImage=`url("${url(fs[i])}")`; put(lay, fs[i]); lay.style.opacity='1';
     setTimeout(()=>{ elm.style.backgroundImage=`url("${url(fs[i])}")`; put(elm, fs[i]); lay.style.transition='none'; lay.style.opacity='0'; void lay.offsetWidth; lay.style.transition=''; }, 900); }, ms); }
-function packView(pk, ends){                                 // banner de pack especial (3 a 5 cartas, compra o pack inteiro)
+function packView(pk, ends, noRow){                                 // banner de pack especial (3 a 5 cartas, compra o pack inteiro)
   const ids=(pk.cartas||[]).map(Number).filter(id=>DEFS[id]); if(!ids.length) return null;
   const b=pk.banner||{}, bg={size:100,x:50,y:50,...(b.bg||{})}, nm={x:97,y:40,s:10,...(b.name||{})}, cd={x:3,y:12,h:66,...(b.cards||{})}, fd=b.fade!=null?b.fade:55;
   const w=el('div','swrap spackw'); const ban=el('div','sbanner spack'); w.appendChild(ban);
@@ -4383,9 +4386,25 @@ function packView(pk, ends){                                 // banner de pack e
   starsOn(ban, b.stars);
   const n=el('div','bname',esc(pk.nome||'Pack especial')); n.style.cssText=`${alCss(nm,96)};top:${nm.y}%;font-size:${nm.s}cqh`; ban.appendChild(n);
   const end=pk.quando==='aleatorio'?new Date(pk.ends_at||SHOP.banner_ends_at).getTime():(pk.fim?new Date(pk.fim+'-03:00').getTime():0);
-  const t=periodRow(w,`Pack · ${ids.length} cartas`,end); if(end&&ends) ends.push([null,end,t]);
+  if(!noRow){ const t=periodRow(w,`Pack · ${ids.length} cartas`,end); if(end&&ends) ends.push([null,end,t]); }   // estruturais: sem tempo
   ban.appendChild(el('div','ppr',(pk.ouro?golds(pk.ouro):'')+(pk.cristais?crys(pk.cristais):'')));
   ban.onclick=()=>buyPack(pk, ids); return w;
+}
+const EST_ORD=['agua','terra','fogo','ar','grama','raio','metal','escuridao'];
+function estCarousel(list){                          // packs estruturais: um banner por tipo, passa sozinho a cada 3 s; mexeu, pausa 15 s
+  const sl=list.map(pk=>({pk,v:packView(pk,null,true)})).filter(x=>x.v).sort((a,b)=>{ const i=k=>{ const n=EST_ORD.indexOf(k.pk.tipo); return n<0?99:n; }; return i(a)-i(b); });
+  if(!sl.length) return null;
+  const w=el('div','swrap spackw sest'), vp=el('div','sestvp'), tr=el('div','sesttr'), bar=el('div','sestbar'); w.append(vp,bar); vp.appendChild(tr);
+  sl.forEach(x=>{ const b=x.v.querySelector('.sbanner'); b.classList.add('sestsl'); tr.appendChild(b); });
+  const ic={}; EST_ORD.forEach(k=>{ const i=sl.findIndex(x=>x.pk.tipo===k), im=el('img',i<0?'off none':'off'); im.src=`Icones/${EL_ICO[k]}.png`; im.alt=ELEM[k].n; if(i>=0) im.onclick=()=>go(i,true); bar.appendChild(im); ic[k]=im; });
+  let k=0, t=null, t2=null;
+  const auto=()=>{ clearInterval(t); t=setInterval(()=>{ if(!w.isConnected){ clearInterval(t); clearTimeout(t2); return; } go(k+1); },3000); };
+  function go(i,user){ k=(i+sl.length)%sl.length; tr.style.transform=`translateX(${-k*100}%)`; EST_ORD.forEach(e=>ic[e].classList.toggle('off',sl[k].pk.tipo!==e));
+    if(user){ clearInterval(t); clearTimeout(t2); t2=setTimeout(auto,15000); } }
+  let sx=null, moved=false; vp.addEventListener('pointerdown',e=>{ sx=e.clientX; moved=false; });
+  vp.addEventListener('pointerup',e=>{ if(sx==null) return; const d=e.clientX-sx; sx=null; if(Math.abs(d)>30){ moved=true; go(k+(d<0?1:-1),true); } });
+  vp.addEventListener('click',e=>{ if(moved){ e.stopPropagation(); moved=false; } },true);   // arrastar não compra
+  go(0); if(sl.length>1) auto(); return w;
 }
 function packCard(id){                               // carta do pack: tem = cor apagada + número vermelho · não tem = laminado
   const n=ACC.user?owned(id):0, c=el('div','pc '+(n>0?'own':'holo')); c.dataset.cid=id; const im=el('div','pim'); im.style.backgroundImage=`url("${DEFS[id].mini}")`; c.appendChild(im);
