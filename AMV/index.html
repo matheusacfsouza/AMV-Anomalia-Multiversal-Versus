@@ -904,13 +904,13 @@ img.cry{object-fit:contain;vertical-align:middle}
 .btn.vopt{width:270px;height:270px;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-width:8px;box-shadow:0 12px 0 #7a0014,0 18px 30px #000a}
 .btn.vopt span{font-size:118px;line-height:1.05}.btn.vopt small{font-size:34px;margin-top:-4px}
 .vsr.choose .btn.vopt{animation:popIn .35s cubic-bezier(.3,1.6,.5,1) backwards,breathe 2.6s ease-in-out .4s infinite,sheen 4.6s ease-in-out infinite}
-.vsr .vpick{position:absolute;z-index:2;width:200px;height:200px;border-radius:50%;background:#fff;border:10px solid #000;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:900;color:#1b1b1b;opacity:0;transform:scale(.3);transition:.3s cubic-bezier(.3,1.6,.5,1)}
+.vsr .vpick{position:absolute;z-index:2;width:200px;height:200px;border-radius:50%;background:linear-gradient(180deg,#ff5468 0%,#ee1132 48%,#c8001c 100%);border:8px solid #ffffffd9;box-shadow:0 10px 0 #7a0014,0 16px 30px #000a;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:#fff;opacity:0;transform:scale(.3);transition:.3s cubic-bezier(.3,1.6,.5,1)}
 .vsr .vh.top .vpick{right:110px;bottom:370px}.vsr .vh.bot .vpick{left:110px;top:370px}
 .vsr.picked .vpick{opacity:1;transform:none}.vsr.clash .vpick{opacity:0}
-.vsr .vpick.q{background:#2b334a;color:#fff;animation:vq 1s ease-in-out infinite}@keyframes vq{50%{transform:scale(1.1)}}
+.vsr .vpick.q{animation:vq 1s ease-in-out infinite}@keyframes vq{50%{transform:scale(1.1)}}
 .vsr .vcd{position:absolute;z-index:7;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:150px;font-weight:900;font-style:italic;color:#ffd84d;-webkit-text-stroke:10px #000;paint-order:stroke;text-shadow:0 12px 0 #000}
 .vsr .vcd.pop{animation:vcd .4s cubic-bezier(.3,1.8,.5,1)}@keyframes vcd{0%{transform:translateY(-50%) scale(2.4);opacity:0}100%{transform:translateY(-50%) scale(1);opacity:1}}
-.vsr .vhand{position:absolute;z-index:6;left:50%;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#f2a900);border:12px solid #000;display:flex;align-items:center;justify-content:center;font-size:140px;opacity:0;box-shadow:0 0 50px #000c;overflow:visible}
+.vsr .vhand{position:absolute;z-index:6;left:50%;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:linear-gradient(180deg,#ff5468 0%,#ee1132 48%,#c8001c 100%);border:8px solid #ffffffd9;box-shadow:0 10px 0 #7a0014,0 16px 30px #000a;display:flex;align-items:center;justify-content:center;font-size:130px;opacity:0;overflow:visible}
 .vsr .vhand.op{top:440px}.vsr .vhand.me{top:1240px}
 .vsr .vhand.vsh{opacity:1;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
 .vsr .vhand.op.vwd{transform:translateY(-70px) scale(1.08) rotate(-6deg);transition:transform .2s cubic-bezier(.2,.8,.3,1)}
@@ -920,7 +920,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .vsr .vhand.op.vht{transform:translateY(300px) scale(1.25);transition:transform .09s cubic-bezier(.8,0,1,.6)}
 .vsr .vhand.me.vht{transform:translateY(-300px) scale(1.25);transition:transform .09s cubic-bezier(.8,0,1,.6)}
 .vsr .vhand.op.vbk,.vsr .vhand.me.vbk{transform:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.3)}
-.vsr .vhand.vwn{z-index:7;box-shadow:0 0 0 10px #fff,0 0 90px #ffd84d;animation:vwin .6s ease-out}@keyframes vwin{40%{filter:brightness(1.8)}}
+.vsr .vhand.vwn{z-index:7;background:linear-gradient(180deg,#5dff8f 0%,#1fb158 48%,#12893f 100%);box-shadow:0 10px 0 #0a5a27,0 0 90px #36d26a;animation:vwin .6s ease-out}   /* quem ganhou fica verde depois do impacto */@keyframes vwin{40%{filter:brightness(1.8)}}
 .vsr .vhand.op.vwn{transform:translateY(250px) scale(1.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .vsr .vhand.me.vwn{transform:translateY(-250px) scale(1.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .vsr .vhand.lose-crush{animation:vcrush .5s forwards}
@@ -928,7 +928,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 @keyframes vcrush{0%{scale:1 1}30%{scale:1.5 .35}100%{scale:1.7 .15;opacity:0;filter:brightness(.4)}}
 .vsr .vhand.lose-cut{background:none;border-color:transparent;box-shadow:none}
 .vsr .vhand.op.lose-cut{transform:translateY(330px)}.vsr .vhand.me.lose-cut{transform:translateY(-330px)}
-.vsr .vhalf{position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#f2a900);border:12px solid #000;display:flex;align-items:center;justify-content:center;font-size:140px}
+.vsr .vhalf{position:absolute;inset:-8px;border-radius:50%;background:linear-gradient(180deg,#ff5468 0%,#ee1132 48%,#c8001c 100%);border:8px solid #ffffffd9;box-shadow:0 10px 0 #7a0014,0 16px 30px #000a;display:flex;align-items:center;justify-content:center;font-size:140px}
 .vsr .vhalf.l{clip-path:polygon(0 0,52% 0,48% 100%,0 100%);animation:vcutl .55s forwards}.vsr .vhalf.r{clip-path:polygon(52% 0,100% 0,100% 100%,48% 100%);animation:vcutr .55s forwards}
 @keyframes vcutl{to{transform:translate(-160px,60px) rotate(-35deg);opacity:0}}@keyframes vcutr{to{transform:translate(160px,60px) rotate(35deg);opacity:0}}
 .vsr .vhand.lose-wrap{animation:vwrap .55s forwards}
@@ -1369,7 +1369,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261207-185301';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261207-190013';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -4974,7 +4974,7 @@ function vsInfo(av, name, sub){ const d=DEFS[av]; return {av:d?av:null, name:nam
 async function vsRps(me, op, getOpp, opt){                       // devolve 0 (você começa), 1 (oponente começa) ou null (saiu/caiu)
   opt=opt||{};
   const s=el('div','scr vsr mflow'), wait=ms=>new Promise(r=>setTimeout(r,ms)), alive=()=>s.isConnected;
-  const half=(who,inf)=>{ const h=el('div','vh '+who); const a=el('div','vart'); if(inf.av) a.style.backgroundImage=`url("${vq('Avatares/'+inf.av+'.jpg')}")`; { const f=inf.av&&ARS&&ARS.versus&&ARS.versus[inf.av]&&ARS.versus[inf.av][who]; if(f){ a.style.backgroundSize=(+f.size||102)+'% auto'; a.style.backgroundPosition=`${+f.x||0}% ${+f.y||0}%`; } }   // enquadramento definido no Arsenal (aba Versus) h.append(a, el('div','vfade'));
+  const half=(who,inf)=>{ const h=el('div','vh '+who); const a=el('div','vart'); if(inf.av) a.style.backgroundImage=`url("${vq('Avatares/'+inf.av+'.jpg')}")`; { const f=inf.av&&ARS&&ARS.versus&&ARS.versus[inf.av]&&ARS.versus[inf.av][who]; if(f){ a.style.backgroundSize=(+f.size||102)+'% auto'; a.style.backgroundPosition=`${+f.x||0}% ${+f.y||0}%`; } } h.append(a, el('div','vfade'));   // enquadramento definido no Arsenal (aba Versus)
     const pt=el('div','vpart'); for(let i=0;i<14;i++){ const k=el('i'); k.style.cssText=`left:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;background:${inf.col};box-shadow:0 0 12px ${inf.col}`; pt.appendChild(k); } h.appendChild(pt);
     const nm=el('div','vnm',`<b>${esc(inf.name)}</b><small>${esc(inf.sub)}</small>`); h.appendChild(nm);
     const pk=el('div','vpick'); h.appendChild(pk); return {h,nm,pk}; };
