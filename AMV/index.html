@@ -872,6 +872,87 @@ img.cry{object-fit:contain;vertical-align:middle}
 .tut::after{content:'';position:absolute;left:var(--ax,50%);width:0;height:0;border:22px solid transparent;transform:translateX(-50%)}
 .tut.down::after{top:100%;border-top-color:var(--gold)}.tut.up::after{bottom:100%;border-bottom-color:var(--gold)}
 @keyframes tutIn{from{transform:scale(.7);opacity:0}}
+.scr.vsr{padding:0;background:#000;display:block}
+.vsr.vshk{animation:vshk .38s}@keyframes vshk{20%{translate:calc(var(--sh)*-1) calc(var(--sh)*.5)}40%{translate:var(--sh) calc(var(--sh)*-.6)}60%{translate:calc(var(--sh)*-.6) 0}80%{translate:calc(var(--sh)*.3) 0}}
+.vsr .vh{position:absolute;left:0;right:0;height:50%;overflow:hidden;transition:transform .5s cubic-bezier(.2,1.1,.3,1),filter .4s}
+.vsr .vh.top{top:0;clip-path:polygon(0 0,100% 0,100% 86%,0 100%);transform:translateY(-105%)}
+.vsr .vh.bot{bottom:0;clip-path:polygon(0 14%,100% 0,100% 100%,0 100%);transform:translateY(105%)}
+.vsr.in .vh{transform:none}
+.vsr .vart{position:absolute;inset:-4%;background:#222 center 30%/cover no-repeat;animation:vzoom 14s linear forwards}
+@keyframes vzoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+.vsr .vh.top .vart:after,.vsr .vh.bot .vart:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 35%,#000b)}
+.vsr .vh.bot .vart:after{background:linear-gradient(270deg,#0000 35%,#000b)}
+.vsr .vstreak{position:absolute;inset:0;background:repeating-linear-gradient(-8deg,transparent 0 46px,#ffffff1c 46px 50px,transparent 50px 120px);animation:vstr 1.2s linear infinite}
+@keyframes vstr{to{background-position:-240px 0}}
+.vsr .vpart i{position:absolute;bottom:-20px;width:10px;height:10px;border-radius:50%;opacity:0;animation:vup 3s linear infinite}
+@keyframes vup{0%{transform:translateY(0) scale(1);opacity:0}15%{opacity:1}100%{transform:translateY(-900px) scale(.3);opacity:0}}
+.vsr .vnm{position:absolute;z-index:2;color:#fff;font-weight:900;text-shadow:0 6px 0 #000,0 0 24px #000;opacity:0;transition:.45s cubic-bezier(.2,1.2,.4,1)}
+.vsr .vnm b{display:block;font-size:84px;line-height:1}.vsr .vnm small{display:block;font-size:42px;opacity:.9;margin-top:6px}
+.vsr .vh.top .vnm{right:50px;top:110px;text-align:right;transform:translateX(300px)}.vsr .vh.bot .vnm{left:50px;bottom:110px;transform:translateX(-300px);transition-delay:.12s}
+.vsr.names .vnm{opacity:1;transform:none}
+.vsr .vnm:after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:6px;background:linear-gradient(90deg,#0000,#fff,#0000);opacity:0}
+.vsr.names .vnm:after{animation:vtrail .7s .2s both}@keyframes vtrail{0%{opacity:0;transform:scaleX(.1)}40%{opacity:1}100%{opacity:0;transform:scaleX(1.4)}}
+.vsr .vbolt{position:absolute;z-index:3;left:-40px;top:780px;width:1160px;height:360px;opacity:0;transform:scaleX(0);transition:.25s}
+.vsr .vbolt path{fill:#000;stroke:#7a2cff;stroke-width:10;filter:drop-shadow(0 0 22px #9b5cff)}
+.vsr.bolt .vbolt{opacity:1;transform:none;animation:vbolt 2.4s ease-in-out .3s infinite}
+@keyframes vbolt{0%,100%{filter:none}50%{filter:brightness(1.6) drop-shadow(0 0 30px #b98cff)}}
+.vsr.tense .vbolt{animation:vbolt .5s ease-in-out infinite}
+.vsr.tense .vh{animation:vtense .5s ease-in-out infinite}@keyframes vtense{50%{filter:brightness(1.15) saturate(1.3)}}
+.vsr .vvs{position:absolute;z-index:4;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;background:url("Icones/VS.png") center/contain no-repeat;filter:drop-shadow(0 10px 30px #000);opacity:0;transform:translateY(-900px) scale(1.6)}
+.vsr.vsin .vvs{opacity:1;transform:none;transition:transform .23s cubic-bezier(.7,0,1,.5),opacity .1s}
+.vsr.choose .vvs,.vsr.picked .vvs{opacity:0;transform:scale(2.2);transition:.4s}
+.vsr .vopts{position:absolute;z-index:5;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center;gap:34px;opacity:0;pointer-events:none;transition:.3s}
+.vsr.choose .vopts{opacity:1;pointer-events:auto}
+.btn.vopt{width:270px;height:270px;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border-width:8px;box-shadow:0 12px 0 #7a0014,0 18px 30px #000a}
+.btn.vopt span{font-size:118px;line-height:1.05}.btn.vopt small{font-size:34px;margin-top:-4px}
+.vsr.choose .btn.vopt{animation:popIn .35s cubic-bezier(.3,1.6,.5,1) backwards,breathe 2.6s ease-in-out .4s infinite,sheen 4.6s ease-in-out infinite}
+.vsr .vhint{position:absolute;z-index:5;left:0;right:0;top:1170px;text-align:center;color:#fff;font-size:42px;font-weight:900;text-shadow:0 4px 0 #000;opacity:0;transition:.3s}
+.vsr.choose .vhint{opacity:1}
+.vsr .vpick{position:absolute;z-index:2;width:200px;height:200px;border-radius:50%;background:#fff;border:10px solid #000;display:flex;align-items:center;justify-content:center;font-size:120px;font-weight:900;color:#1b1b1b;opacity:0;transform:scale(.3);transition:.3s cubic-bezier(.3,1.6,.5,1)}
+.vsr .vh.top .vpick{right:110px;bottom:230px}.vsr .vh.bot .vpick{left:110px;top:230px}
+.vsr.picked .vpick{opacity:1;transform:none}.vsr.clash .vpick{opacity:0}
+.vsr .vpick.q{background:#2b334a;color:#fff;animation:vq 1s ease-in-out infinite}@keyframes vq{50%{transform:scale(1.1)}}
+.vsr .vcd{position:absolute;z-index:7;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:150px;font-weight:900;font-style:italic;color:#ffd84d;-webkit-text-stroke:10px #000;paint-order:stroke;text-shadow:0 12px 0 #000}
+.vsr .vcd.pop{animation:vcd .4s cubic-bezier(.3,1.8,.5,1)}@keyframes vcd{0%{transform:translateY(-50%) scale(2.4);opacity:0}100%{transform:translateY(-50%) scale(1);opacity:1}}
+.vsr .vhand{position:absolute;z-index:6;left:50%;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#f2a900);border:12px solid #000;display:flex;align-items:center;justify-content:center;font-size:140px;opacity:0;box-shadow:0 0 50px #000c;overflow:visible}
+.vsr .vhand.op{top:440px}.vsr .vhand.me{top:1240px}
+.vsr .vhand.vsh{opacity:1;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.vsr .vhand.op.vwd{transform:translateY(-70px) scale(1.08) rotate(-6deg);transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+.vsr .vhand.me.vwd{transform:translateY(70px) scale(1.08) rotate(6deg);transition:transform .2s cubic-bezier(.2,.8,.3,1)}
+.vsr .vhand.op.vsl{transform:translateY(240px) scale(1.15);transition:transform .52s cubic-bezier(.2,.9,.4,1)}
+.vsr .vhand.me.vsl{transform:translateY(-240px) scale(1.15);transition:transform .52s cubic-bezier(.2,.9,.4,1)}
+.vsr .vhand.op.vht{transform:translateY(300px) scale(1.25);transition:transform .09s cubic-bezier(.8,0,1,.6)}
+.vsr .vhand.me.vht{transform:translateY(-300px) scale(1.25);transition:transform .09s cubic-bezier(.8,0,1,.6)}
+.vsr .vhand.op.vbk,.vsr .vhand.me.vbk{transform:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.3)}
+.vsr .vhand.vwn{z-index:7;box-shadow:0 0 0 10px #fff,0 0 90px #ffd84d;animation:vwin .6s ease-out}@keyframes vwin{40%{filter:brightness(1.8)}}
+.vsr .vhand.op.vwn{transform:translateY(250px) scale(1.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.vsr .vhand.me.vwn{transform:translateY(-250px) scale(1.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.vsr .vhand.lose-crush{animation:vcrush .5s forwards}
+.vsr .vhand.op.lose-crush{transform:translateY(330px)}.vsr .vhand.me.lose-crush{transform:translateY(-330px)}
+@keyframes vcrush{0%{scale:1 1}30%{scale:1.5 .35}100%{scale:1.7 .15;opacity:0;filter:brightness(.4)}}
+.vsr .vhand.lose-cut{background:none;border-color:transparent;box-shadow:none}
+.vsr .vhand.op.lose-cut{transform:translateY(330px)}.vsr .vhand.me.lose-cut{transform:translateY(-330px)}
+.vsr .vhalf{position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe9a8 45%,#f2a900);border:12px solid #000;display:flex;align-items:center;justify-content:center;font-size:140px}
+.vsr .vhalf.l{clip-path:polygon(0 0,52% 0,48% 100%,0 100%);animation:vcutl .55s forwards}.vsr .vhalf.r{clip-path:polygon(52% 0,100% 0,100% 100%,48% 100%);animation:vcutr .55s forwards}
+@keyframes vcutl{to{transform:translate(-160px,60px) rotate(-35deg);opacity:0}}@keyframes vcutr{to{transform:translate(160px,60px) rotate(35deg);opacity:0}}
+.vsr .vhand.lose-wrap{animation:vwrap .55s forwards}
+.vsr .vhand.op.lose-wrap{transform:translateY(330px)}.vsr .vhand.me.lose-wrap{transform:translateY(-330px)}
+@keyframes vwrap{0%{}40%{scale:.7;filter:brightness(.6)}100%{scale:.15;opacity:0;rotate:200deg}}
+.vsr .vh.win{filter:brightness(1.15) saturate(1.2)}.vsr .vh.win .vart{animation:vzoom 14s linear forwards,vwinz .6s ease-out}@keyframes vwinz{50%{filter:brightness(1.6)}}
+.vsr .vh.lose{filter:brightness(.42) saturate(.5);animation:vlose .4s}@keyframes vlose{25%{translate:-14px 0}50%{translate:12px 0}75%{translate:-6px 0}}
+.vsr .vres{position:absolute;z-index:8;left:80px;right:80px;top:50%;transform:translateY(-50%) scale(0) rotate(-3deg);text-align:center;font-size:92px;font-weight:900;color:#fff;line-height:1.1;padding:40px 30px;border-radius:40px;border:8px solid #ffffffd9;text-shadow:0 5px 0 #0006;overflow:hidden;background-size:260% 100%,auto;background-repeat:no-repeat}
+.vsr .vres.win{--bgi:linear-gradient(180deg,#5dff8f 0%,#1fb158 48%,#12893f 100%);box-shadow:0 14px 0 #0a5a27,0 0 70px #36d26a99,inset 0 4px 0 #ffffff70}
+.vsr .vres.lose{--bgi:linear-gradient(180deg,#ff5468 0%,#ee1132 48%,#c8001c 100%);box-shadow:0 14px 0 #6e0b0e,0 0 70px #ff4d4d99,inset 0 4px 0 #ffffff70}
+.vsr .vres.tie{--bgi:linear-gradient(180deg,#7d8bb0,#46507a 55%,#2b334a);box-shadow:0 14px 0 #151a28,inset 0 4px 0 #ffffff50}
+.vsr .vres{background-image:linear-gradient(105deg,transparent 40%,#ffffff66 50%,transparent 60%),var(--bgi,none)}
+.vsr .vres.on{transform:translateY(-50%) rotate(-3deg);animation:vslam .4s cubic-bezier(.3,1.7,.5,1),breathe 2.6s ease-in-out .5s infinite,sheen 2.4s ease-in-out .3s infinite}
+@keyframes vslam{0%{transform:translateY(-50%) scale(2.6) rotate(-3deg);opacity:0}100%{transform:translateY(-50%) scale(1) rotate(-3deg);opacity:1}}
+.vsr .vflash{position:absolute;inset:0;z-index:9;background:#fff;pointer-events:none;animation:flw .3s ease-out both}
+.vsr.inv{filter:invert(1) grayscale(1) contrast(2.2)}
+.vsr .vfx{position:absolute;inset:0;z-index:9;pointer-events:none}
+.vsr .vwipe{position:absolute;inset:0;z-index:10;background:#fff;animation:vwipe .33s ease-in forwards}@keyframes vwipe{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,130% 0,100% 100%,-30% 100%)}}
+.vsr .vtut{position:absolute;z-index:9;left:30px;right:30px;top:24px;margin:0;font-size:30px;padding:20px 26px}
+
 .tutrps{margin:60px 60px 0;background:#fffdf3;color:#1b1b1b;border:5px solid var(--gold);border-radius:30px;padding:28px 34px;font-size:34px;line-height:1.4;text-align:left}
 .tut.wait{pointer-events:none}.tut.wait small{pointer-events:auto}
 .tutring{position:absolute;z-index:43;border:6px solid var(--gold);border-radius:18px;pointer-events:none;animation:ring 1s ease-in-out infinite}
@@ -1292,7 +1373,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261207-151157';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261207-180941';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1939,8 +2020,8 @@ function starPath(n, r1, r2){                  // estrela de choque irregular, g
     d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1); }
   return d+'Z';
 }
-function impactFx(x, y, dirX, dirY){
-  const st=GL(), S=900;
+function impactFx(x, y, dirX, dirY, host){
+  const st=host||GL(), S=900;
   const svg=svgEl('svg',{width:S,height:S,viewBox:`${-S/2} ${-S/2} ${S} ${S}`,class:'impact'});
   svg.style.left=(x-S/2)+'px'; svg.style.top=(y-S/2)+'px';
   // linhas de impacto radiais
@@ -1969,11 +2050,11 @@ function impactFx(x, y, dirX, dirY){
     st.appendChild(f); setTimeout(()=>f.remove(),560);
   }
 }
-function speedLines(x0,y0,x1,y1){              // rastro da investida
+function speedLines(x0,y0,x1,y1,host){              // rastro da investida
   const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI, len=Math.hypot(x1-x0,y1-y0);
   const w=el('div','speed'); w.style.cssText=`left:${x0}px;top:${y0}px;width:${len}px;transform:rotate(${ang}deg)`;
   for(let i=0;i<9;i++){ const l=el('i'); l.style.top=(Math.random()*240-120)+'px'; l.style.height=(3+Math.random()*6)+'px'; l.style.animationDelay=(Math.random()*40)+'ms'; w.appendChild(l); }
-  GL().appendChild(w); setTimeout(()=>w.remove(),320);
+  (host||GL()).appendChild(w); setTimeout(()=>w.remove(),320);
 }
 function impactFrame(){                        // quadro de impacto: tela em alto contraste por um instante
   const b=$('#board'); b.classList.add('iframe'); setTimeout(()=>b.classList.remove('iframe'),70);
@@ -3153,26 +3234,13 @@ async function netGo(mv){                                              // conect
 async function netRaw(ms){                            // espera a próxima mensagem do oponente antes da partida começar
   const t0=Date.now(); while(NET && !NET.inbox.length){ if(Date.now()-t0>ms) return null; await new Promise(r=>{ NET.wait=r; setTimeout(r,500); }); } return NET?NET.inbox.shift():null; }
 async function netRps(mv){                            // pedra, papel e tesoura online: os dois escolhem, quem ganhar começa
-  const opts=[['✊','pedra'],['✋','papel'],['✌️','tesoura']]; let msg='Pedra, papel ou tesoura!', round=0, early=[];
-  while(true){ round++;
-    const mine=await new Promise(res=>{
-      const s=el('div','scr mflow'); s.appendChild(el('h2','','QUEM COMEÇA?')); s.appendChild(el('div','big',msg));
-      const row=el('div','row'); row.style.marginTop='40px'; const res2=el('div','big'); res2.style.fontSize='60px';
-      let done=false; const go=i=>{ if(done) return; done=true; row.querySelectorAll('button').forEach(b=>b.disabled=true); res2.textContent=`Você escolheu ${opts[i][0]}. Esperando ${mv.opp.nickname}...`; res(i); };
-      opts.forEach(([ic],i)=>row.appendChild(btn(ic,'rpsb',()=>go(i))));
-      const tmo=el('div','mmtm',''); let left=15; const tk=setInterval(()=>{ left--; tmo.textContent=left>0&&!done?`${left}s`:''; if(left<=0){ clearInterval(tk); go(Math.floor(Math.random()*3)); } if(done) clearInterval(tk); },1000);   // sem escolha em 15 s: escolhe sozinho
-      s.appendChild(row); s.appendChild(res2); s.appendChild(tmo); setScreen(s); });
+  const o=mv.opp||{}; const op=vsInfo(o.avatar, o.nickname||'Oponente', o.rank?('Ranque '+o.rank):(o.honor!=null?'Ranque '+rankName(o.honor):''));
+  let early=[];
+  return await vsRps(myVsInfo(), op, async(round, mine)=>{
     netSend({t:'rps', r:round, c:mine});
-    let theirs=null; const k=early.findIndex(m=>m.r===round); if(k>=0) theirs=early.splice(k,1)[0].c;
-    while(theirs==null){ const m=await netRaw(45000); if(!m) return null; if(m.t==='rps'){ if(m.r===round) theirs=m.c; else if(m.r>round) early.push(m); } }
-    const scr=$('#screen').querySelector('.big:last-of-type'); 
-    const r=el('div','big',`Você ${opts[mine][0]} × ${opts[theirs][0]} ${esc(mv.opp.nickname)}`); r.style.fontSize='80px'; $('#screen').firstChild&&$('#screen').firstChild.appendChild(r);
-    await sleep(1000);
-    if(mine===theirs){ msg='Empate! Jogue de novo.'; continue; }
-    const win=(mine-theirs+3)%3===1;
-    const w=el('div','big',win?'Você começa!':`${esc(mv.opp.nickname)} começa!`); w.style.cssText=`margin-top:30px;color:${win?'#2ee66b':'#e60012'}`; $('#screen').firstChild&&$('#screen').firstChild.appendChild(w);
-    await sleep(1300); return win?0:1;
-  }
+    const k=early.findIndex(m=>m.r===round); if(k>=0) return early.splice(k,1)[0].c;
+    while(true){ const m=await netRaw(45000); if(!m) return null; if(m.t==='rps'){ if(m.r===round) return m.c; if(m.r>round) early.push(m); } }
+  });
 }
 function privateMenu(){                                                // Partida privada: criar sala ou entrar com código
   if(!SB){ toast('Partidas contra jogadores precisam de internet.'); return; }
@@ -4881,31 +4949,106 @@ function startFlow(ev){
   if(!history.state || history.state.s!=='game') nav('game');
   musicQuiet(); rps();
 }
-function rps(msg){
-  const s=el('div','scr mflow');
-  s.appendChild(el('h2','','QUEM COMEÇA?'));
-  s.appendChild(el('div','big',msg||'Pedra, papel ou tesoura!'));
-  const row=el('div','row'); row.style.marginTop='40px';
-  const opts=[['✊','pedra'],['✋','papel'],['✌️','tesoura']];
-  const res=el('div','big'); res.style.fontSize='80px';
-  opts.forEach(([ic,nm],i)=>{
-    row.appendChild(btn(ic,'rpsb',async()=>{
-      const bot=Math.floor(Math.random()*3);
-      row.querySelectorAll('button').forEach(b=>b.disabled=true);
-      res.innerHTML=`Você ${opts[i][0]} × ${opts[bot][0]} Oponente`;
-      await sleep(900);
-      if(!s.isConnected) return;                 // voltou para o menu
-      if(i===bot){ rps('Empate! Jogue de novo.'); return; }
-      const win=(i-bot+3)%3===1;
-      res.innerHTML+=`<div style="margin-top:30px;color:${win?'#2ee66b':'#e60012'}">${win?'Você começa!':'O oponente começa!'}</div>`;
-      await sleep(1300);
-      if(!s.isConnected) return;
-      beginMatch(win?0:1);
-    }));
-  });
-  s.appendChild(row); s.appendChild(res);
-  if(tutOn()) s.appendChild(el('div','tutrps','<b>Quem começa?</b> Antes de cada partida vocês jogam <b>pedra, papel ou tesoura</b>. Toque em ✊ pedra, ✋ papel ou ✌️ tesoura. Pedra ganha da tesoura, tesoura ganha do papel e papel ganha da pedra. Quem vencer começa a partida. Se der empate, joga de novo.'));   // tutorial
+/* ---------- tela de VERSUS + pedra, papel e tesoura (contra a máquina e online) ---------- */
+function sfx2(kind, rate){                                         // sons da tela de versus, feitos na hora
+  if(!CFG.sfx) return;
+  try{ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); if(ACX.state==='suspended') ACX.resume();
+    const c=ACX, t=c.currentTime, out=c.createGain(); out.gain.value=.9; out.connect(c.destination);
+    const tone=(type,f0,f1,v,d,at=0)=>{ const o=c.createOscillator(), g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t+at); if(f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t+at+d); g.gain.setValueAtTime(.0001,t+at); g.gain.exponentialRampToValueAtTime(v,t+at+.008); g.gain.exponentialRampToValueAtTime(.0001,t+at+d); o.connect(g); g.connect(out); o.start(t+at); o.stop(t+at+d+.03); };
+    const noise=(v,d,f,q,at=0,type='bandpass')=>{ const n=Math.floor(c.sampleRate*d), b=c.createBuffer(1,n,c.sampleRate), x=b.getChannelData(0); for(let i=0;i<n;i++) x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+      const s=c.createBufferSource(); s.buffer=b; const fl=c.createBiquadFilter(); fl.type=type; fl.frequency.value=f; fl.Q.value=q; const g=c.createGain(); g.gain.value=v; s.connect(fl); fl.connect(g); g.connect(out); s.start(t+at); };
+    if(kind==='boom'){ tone('sine',120,32,.9,.7); noise(.6,.35,200,.8); }                                   // VS caindo
+    else if(kind==='zap'){ for(let i=0;i<5;i++) noise(.35,.06,2400+Math.random()*2500,6,i*.045); tone('sawtooth',90,60,.12,.3); }   // raio acendendo
+    else if(kind==='tick'){ tone('triangle',1500,1100,.25,.06); }
+    else if(kind==='drum'){ tone('sine',150*(rate||1),55,.8,.28); noise(.35,.12,900,1); }                    // contagem
+    else if(kind==='clang'){ [523,1240,1871,2794,3520].forEach((f,i)=>tone(i%2?'square':'triangle',f,f*.985,.16/(i+1)*2,.9-i*.1)); noise(.7,.18,3000,1.2); tone('sine',90,40,.8,.35); }   // choque metálico com eco
+    else if(kind==='whoosh'){ noise(.5,.28,700,.7,0,'bandpass'); }
+    else if(kind==='beat'){ tone('sine',70,45,.9,.16); tone('sine',62,40,.7,.16,.18); }                        // batida de coração
+    else if(kind==='win'){ [523,659,784,1047].forEach((f,i)=>tone('triangle',f,f,.32,i===3?.55:.16,i*.11)); tone('square',1047,1047,.06,.5,.33); }
+    else if(kind==='lose'){ tone('sawtooth',330,165,.22,.6); tone('sawtooth',247,124,.16,.7,.12); }
+    else if(kind==='tie'){ tone('triangle',440,440,.2,.12); tone('triangle',440,440,.2,.12,.16); }
+    else if(kind==='crush'){ noise(.8,.25,500,1); tone('square',140,50,.3,.2); }
+    else if(kind==='cut'){ noise(.6,.22,5000,3); tone('sawtooth',2200,600,.12,.18); }
+    else if(kind==='wrap'){ noise(.5,.4,1500,.6); tone('sine',300,180,.2,.35); }
+  }catch(e){}
+}
+const RPS_IC=['✊','✋','✌️'], RPS_NM=['Pedra','Papel','Tesoura'];
+const VS_COL={terra:'#d07a3a',escuridao:'#b066ff',metal:'#b8c6ca'};
+function vsInfo(av, name, sub){ const d=DEFS[av]; return {av:d?av:null, name:name||'Jogador', sub:sub||'', col:d?(VS_COL[d.el]||(ELEM[d.el]||{}).c||'#ffd84d'):'#ffd84d'}; }
+async function vsRps(me, op, getOpp, opt){                       // devolve 0 (você começa), 1 (oponente começa) ou null (saiu/caiu)
+  opt=opt||{};
+  const s=el('div','scr vsr mflow'), wait=ms=>new Promise(r=>setTimeout(r,ms)), alive=()=>s.isConnected;
+  const half=(who,inf)=>{ const h=el('div','vh '+who); const a=el('div','vart'); if(inf.av) a.style.backgroundImage=`url("${vq('Avatares/'+inf.av+'.jpg')}")`; h.append(a, el('div','vstreak'));
+    const pt=el('div','vpart'); for(let i=0;i<14;i++){ const k=el('i'); k.style.cssText=`left:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;background:${inf.col};box-shadow:0 0 12px ${inf.col}`; pt.appendChild(k); } h.appendChild(pt);
+    const nm=el('div','vnm',`<b>${esc(inf.name)}</b><small>${esc(inf.sub)}</small>`); h.appendChild(nm);
+    const pk=el('div','vpick'); h.appendChild(pk); return {h,nm,pk}; };
+  const T=half('top',op), B=half('bot',me);
+  const bolt=svgEl('svg',{class:'vbolt',viewBox:'0 0 1160 360',preserveAspectRatio:'none'});
+  bolt.appendChild(svgEl('path',{d:'M0 300 L250 170 L215 245 L470 95 L440 190 L700 30 L660 140 L1160 0 L1160 60 L700 200 L745 95 L480 255 L515 165 L260 305 L295 225 L0 360 Z'}));
+  const vs=el('div','vvs'), fx=el('div','vfx'), opts=el('div','vopts'), hint=el('div','vhint','Escolha: pedra, papel ou tesoura'), cd=el('div','vcd'), res=el('div','vres');
+  const hop=el('div','vhand op'), hme=el('div','vhand me');
+  s.append(T.h,B.h,bolt,vs,opts,hint,hop,hme,cd,res,fx);
+  if(tutOn()) s.appendChild(el('div','tutrps vtut','<b>Quem começa?</b> Toque em ✊ pedra, ✋ papel ou ✌️ tesoura. Pedra ganha da tesoura, tesoura ganha do papel e papel ganha da pedra. Quem vencer começa a partida. Empate: joga de novo.'));
   setScreen(s);
+  const shake=px=>{ s.style.setProperty('--sh',px+'px'); s.classList.remove('vshk'); void s.offsetWidth; s.classList.add('vshk'); };
+  const flash=cls=>{ const f=el('div',cls); s.appendChild(f); setTimeout(()=>f.remove(),400); };
+  // 1) entrada: painéis deslizam, raio acende, VS cai
+  await wait(60); s.classList.add('in'); sfx2('whoosh'); await wait(520); if(!alive()) return null;
+  s.classList.add('bolt'); sfx2('zap'); await wait(260);
+  s.classList.add('vsin'); await wait(230); sfx2('boom'); vib(60); shake(26); flash('vflash'); impactFx(540,960,0,1,fx);
+  await wait(320); s.classList.add('names'); sfx2('whoosh'); await wait(900); if(!alive()) return null;
+  let round=0;
+  while(alive()){ round++;
+    // 2) escolha
+    s.classList.remove('picked','clash','done'); s.classList.add('choose'); res.className='vres'; cd.textContent=''; [hop,hme].forEach(h=>{ h.className='vhand '+(h===hop?'op':'me'); h.textContent=''; h.style.cssText=''; }); [T,B].forEach(x=>{ x.h.classList.remove('win','lose'); x.pk.textContent=''; });
+    opts.innerHTML=''; let left=15, picked=null;
+    const mine=await new Promise(done=>{ const go=i=>{ if(picked!=null) return; picked=i; sfx2('tick'); vib(20); clearInterval(tk); done(i); };
+      RPS_IC.forEach((ic,i)=>{ const b=btn('', 'breathe vopt', ()=>go(i)); b.innerHTML=`<span>${ic}</span><small>${RPS_NM[i]}</small>`; b.style.animationDelay=`${i*.12}s`; opts.appendChild(b); });
+      const tk=setInterval(()=>{ if(!alive()){ clearInterval(tk); done(null); return; } left--; if(left<=7){ s.classList.add('tense'); sfx2('beat'); if(left<=3) setTimeout(()=>alive()&&picked==null&&sfx2('beat'),500); } if(left<=0) go(Math.floor(Math.random()*3)); },1000); });
+    s.classList.remove('tense'); if(mine==null||!alive()) return null;
+    s.classList.remove('choose'); s.classList.add('picked');
+    B.pk.textContent=RPS_IC[mine]; T.pk.textContent='?'; T.pk.classList.add('q');      // o oponente fica em segredo até os dois escolherem
+    const theirs=await getOpp(round, mine); if(theirs==null||!alive()) return null;
+    // 3) contagem
+    for(const [w,r] of [['PEDRA…',1],['PAPEL…',1.15],['TESOURA…',1.3],['JÁ!',1.6]]){ cd.textContent=w; cd.classList.remove('pop'); void cd.offsetWidth; cd.classList.add('pop'); sfx2('drum',r); if(w==='JÁ!'){ vib(30); shake(12); } await wait(w==='JÁ!'?330:430); if(!alive()) return null; }
+    cd.textContent='';
+    T.pk.classList.remove('q'); T.pk.textContent=RPS_IC[theirs];
+    // 4) choque: as escolhas saem dos lados, pegam impulso, quase param (câmera lenta) e batem no meio
+    hop.textContent=RPS_IC[theirs]; hme.textContent=RPS_IC[mine]; s.classList.add('clash');
+    hop.classList.add('vsh'); hme.classList.add('vsh'); await wait(360);
+    hop.classList.add('vwd'); hme.classList.add('vwd'); await wait(200);
+    hop.classList.add('vsl'); hme.classList.add('vsl'); sfx2('whoosh'); await wait(520);
+    speedLines(540,520,540,900,fx); speedLines(540,1400,540,1020,fx);
+    hop.classList.add('vht'); hme.classList.add('vht'); await wait(90); if(!alive()) return null;
+    s.classList.add('inv'); setTimeout(()=>s.classList.remove('inv'),110);              // quadro de impacto (cores invertidas)
+    flash('vflash'); impactFx(540,960,0,1,fx); impactFx(540,960,0,-1,fx); shake(34); sfx2('clang'); vib([70,30,70]);
+    await wait(260); if(!alive()) return null;
+    if(mine===theirs){                                                                 // empate: batem e voltam
+      hop.classList.add('vbk'); hme.classList.add('vbk'); sfx2('tie');
+      res.innerHTML='<span>Empate! De novo</span>'; res.className='vres tie on'; await wait(1300); if(!alive()) return null; res.className='vres'; continue; }
+    const win=(mine-theirs+3)%3===1, wv=win?mine:theirs, lh=win?hop:hme, wh=win?hme:hop;
+    // 5) destruição temática de quem perdeu
+    const how=wv===0?'crush':wv===2?'cut':'wrap'; lh.classList.add('lose-'+how); wh.classList.add('vwn'); sfx2(how);
+    if(how==='cut'){ const a=el('div','vhalf l',RPS_IC[1]), b=el('div','vhalf r',RPS_IC[1]); lh.textContent=''; lh.append(a,b); }
+    await wait(520); if(!alive()) return null;
+    (win?B:T).h.classList.add('win'); (win?T:B).h.classList.add('lose');
+    res.innerHTML=`<span>${win?'É você que começa!':'É o seu oponente que começa!'}</span>`; res.className='vres on '+(win?'win':'lose'); sfx2(win?'win':'lose'); vib(win?[40,40,80]:120);
+    await wait(1700); if(!alive()) return null;
+    s.classList.add('out'); flash('vwipe'); await wait(330);
+    return win?0:1;
+  }
+  return null;
+}
+
+function myVsInfo(){                                  // você na tela de versus: avatar, apelido e ranque
+  let av=ACC.user&&ACC.profile&&DEFS[ACC.profile.avatar]?ACC.profile.avatar:null;
+  if(!av){ const d=loadDeck(); av=+Object.keys(d||{}).filter(k=>DEFS[k]&&DEFS[k].kind==='char').sort((a,b)=>(STARS[b]||1)-(STARS[a]||1))[0]||null; }
+  return vsInfo(av, ACC.profile&&ACC.profile.nickname||'Você', ACC.profile?('Ranque '+rankName(ACC.profile.honor)):'Convidado'); }
+function rps(){                                        // contra a máquina: tela de versus com o baralho da máquina (nome e avatar do Arsenal)
+  const bAv=(EVT_BOT&&DEFS[EVT_BOT.avatar])?EVT_BOT.avatar:BOT_AVATAR;
+  const op=vsInfo(bAv, (EVT_BOT&&EVT_BOT.nome)||'Máquina', 'Máquina');
+  vsRps(myVsInfo(), op, async()=>{ await new Promise(r=>setTimeout(r,250+Math.random()*450)); return Math.floor(Math.random()*3); })
+    .then(r=>{ if(r!=null && document.querySelector('#screen .vsr')) beginMatch(r); });
 }
 
 /* ---------- abertura (só quando o site é aberto): cofesoapp -> carregando -> toque para iniciar ---------- */
