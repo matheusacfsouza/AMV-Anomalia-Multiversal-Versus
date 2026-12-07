@@ -375,7 +375,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .spack .ptag{position:absolute;left:3%;top:6%;z-index:3;background:#7b5cff;border:3px solid #fff;border-radius:20px;padding:4px 16px;font-size:24px;font-weight:900}
 .pkrow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;max-width:950px}.pkrow .pc{position:relative;width:150px;aspect-ratio:5/7;background:center/100% 100%;border-radius:10px;box-shadow:0 6px 16px #000a;cursor:pointer;overflow:visible}
 .pkrow .pc.sel{box-shadow:0 0 0 5px #3db6ff,0 0 28px 8px #3db6ffcc;transform:translateY(-6px)}
-.pkbuy .bigcard{width:700px;height:980px}.pkbuy.many .pkrow{flex-wrap:nowrap;gap:8px;max-width:980px}.pkbuy.many .pkrow .pc{width:auto;flex:1 1 0;min-width:0;max-width:92px}.pkbuy.many .bigcard{width:620px;height:868px}.pkbuy .bigcard.own{filter:saturate(.15)}
+.pkbuy .bigcard{width:700px;height:980px}.pkbuy.many{justify-content:flex-start;padding-top:10px}.pkbuy.many .xres{margin:0}.pkbuy.many .pkrow{flex-wrap:nowrap;gap:8px;max-width:none;width:960px;margin-top:10px}.pkbuy.many .pkrow .pc{width:88px;flex:0 0 88px}.pkbuy.many .bigcard{width:600px;height:840px;margin-top:4px}.pkbuy .bigcard.own{filter:saturate(.15)}
 .pc .pim{position:absolute;inset:0;background:center/100% 100%;border-radius:inherit}.pc.own .pim{filter:saturate(.15)}.pc.holo{overflow:hidden}.spack .pc.holo{overflow:hidden}
 .pc.holo::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 38%,#ffffffaa 50%,transparent 62%);background-size:260% 100%;background-repeat:no-repeat;animation:bcSheen 3.6s ease-in-out infinite;pointer-events:none}
 .pc{position:relative}.pc .sq{position:absolute;top:-10px;right:-10px;background:#e8112d;border:3px solid #fff;border-radius:50%;min-width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;filter:none;z-index:2}
@@ -1288,7 +1288,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261206-205714';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261206-212055';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
