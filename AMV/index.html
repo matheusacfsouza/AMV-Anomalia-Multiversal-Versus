@@ -568,6 +568,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .hev{background:linear-gradient(170deg,#1fbf63,#0d7a3c);align-items:flex-start!important;text-align:left}.hev b{text-align:left!important;font-size:44px!important}.hev small{text-align:left!important;font-size:28px!important}
 .hev .hk{font-size:26px!important;font-weight:900;background:#08361b;border:2px solid #fff;border-radius:20px;padding:4px 16px;margin-bottom:auto}
 .hpk{background:linear-gradient(170deg,#7b5cff,#3420a0)}
+.hcol{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;min-width:0}.hcol .hrk{width:100%}.hrow .hrk.hfree{height:190px}.hfree.ready{border-color:#ffd84d;box-shadow:0 0 24px #ffd84d88}.hfree .hrkp{width:96px;height:136px}
 .hrow .hrk{align-self:end;height:220px;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:18px;padding:16px 22px!important;background:#0b1024e6;border-color:#ffffff55}
 .hrkp{width:120px;height:170px;flex:none;filter:drop-shadow(0 6px 6px #0009)}.hrkp svg{width:100%;height:100%}
 .hrki{display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0}
@@ -1288,7 +1289,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261206-213209';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261206-214338';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -2874,7 +2875,7 @@ function endGame(winner, gaveUp){
     const mv=mvpOf(); if(mv && DEFS[mv.id]){ const c=el('div','rmvp'); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[mv.id].mini}")`; im.onclick=()=>bigCardView(DEFS[mv.id]); c.appendChild(im);
       c.appendChild(el('div','tx',`<small>Carta destaque</small><b>${esc(DEFS[mv.id].name.split(' - ')[0])}</b><em>causou ${mv.n.toLocaleString('pt-BR')} de dano</em>`)); box.appendChild(c); }
     const rw=el('div','rew'); rw.appendChild(el('div','note','Calculando XP...')); box.appendChild(rw);
-    const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); box.appendChild(row);
+    const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); if(tutRun && !net){ row.appendChild(btn('Ir para o início','breathe',()=>{ leaveMatch(); try{ history.replaceState({s:'home'},''); }catch(e){} titleScreen(); })); } else { row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); } box.appendChild(row);   // tutorial: sem revanche, volta ao início
     if(net && nmode==='private' && !oppLeft && !meLeft) privRematch(box,row);   // sala privada: revanche com o mesmo amigo
     showModal(box);
     const rr=await reward; if(net && rr && rr.won!=null && rr.won!==won){ const bg=box.querySelector('.big span'); if(bg){ bg.textContent=rr.won?'VITÓRIA!':'DERROTA'; bg.style.color=rr.won?'#2ee66b':'#e60012'; } const ol=box.querySelector('.oleft'); if(ol && !rr.won) ol.innerHTML='<span style="font-size:40px;color:#bbb">A partida já tinha terminado: sua conexão ficou fora por mais de 30 segundos.</span>'; }   // vale o que o servidor registrou primeiro
@@ -3499,13 +3500,18 @@ async function botTurn(){
    TELAS: título, baralho, pedra-papel-tesoura
    ============================================================ */
 const DECKS_MAX=20;                                 // cada jogador guarda até 20 baralhos
-function decksSave(L){ try{ localStorage.setItem('amv_decks',JSON.stringify(L)); }catch(e){} }
+const dkKey=k=>'amv_'+k+':'+((typeof ACC!=='undefined'&&ACC.user&&ACC.user.id)||'guest');   // baralhos guardados por conta: uma conta nunca vê os baralhos da outra
+function decksSave(L){ try{ localStorage.setItem(dkKey('decks'),JSON.stringify(L)); }catch(e){} }
 function decksAll(){
-  try{ const L=JSON.parse(localStorage.getItem('amv_decks')||'null'); if(Array.isArray(L)&&L.length) return L; }catch(e){}
-  let old=null; try{ old=JSON.parse(localStorage.getItem('amv_deck2')||'null'); }catch(e){}   // traz o baralho antigo (único) para a lista
-  const L=[{id:'d'+Date.now(),nome:'Baralho 1',cartas:old&&Object.keys(old).length?old:{...DEFAULT_DECK}}];
-  decksSave(L); try{ localStorage.setItem('amv_deck_on',L[0].id); }catch(e){} return L; }
-function deckOnId(){ const L=decksAll(); let id=null; try{ id=localStorage.getItem('amv_deck_on'); }catch(e){} return (L.find(d=>d.id===id)||L[0]).id; }
+  try{ const L=JSON.parse(localStorage.getItem(dkKey('decks'))||'null'); if(Array.isArray(L)&&L.length) return L; }catch(e){}
+  try{ const lg=JSON.parse(localStorage.getItem('amv_decks')||'null');   // baralhos antigos (sem dono): só fica com eles a conta que tem todas as cartas; depois são apagados
+    if(Array.isArray(lg) && ACC.user && COLL){ const mine=lg.filter(d=>d&&d.cartas&&Object.entries(d.cartas).every(([id,n])=>DEFS[id]&&owned(id)>=(n|0)));
+      localStorage.removeItem('amv_decks'); localStorage.removeItem('amv_deck2'); localStorage.removeItem('amv_deck_on');
+      if(mine.length){ decksSave(mine); localStorage.setItem(dkKey('deck_on'),mine[0].id); return mine; } } }catch(e){}
+  const L=[{id:'d'+Date.now(),nome:'Baralho 1',cartas:{...DEFAULT_DECK}}];
+  if(ACC.user && !COLL) return L;   // coleção ainda carregando: não grava nada
+  decksSave(L); try{ localStorage.setItem(dkKey('deck_on'),L[0].id); }catch(e){} return L; }
+function deckOnId(){ const L=decksAll(); let id=null; try{ id=localStorage.getItem(dkKey('deck_on')); }catch(e){} return (L.find(d=>d.id===id)||L[0]).id; }
 function deckClean(c){ const o={}; for(const id in c) if(DEFS[id] && (c[id]|0)>0) o[id]=c[id]|0; return o; }   // cartas retiradas do jogo saem do baralho
 function loadDeck(){ const L=decksAll(), d=L.find(x=>x.id===deckOnId()); const c=deckClean(d&&d.cartas||{}); return Object.keys(c).length?c:Object.assign({},DEFAULT_DECK); }
 function saveDeck(c, nome){ const L=decksAll(), d=L.find(x=>x.id===deckOnId()); if(!d) return; d.cartas=deckClean(c); if(nome) d.nome=nome; decksSave(L); }
@@ -4014,7 +4020,8 @@ function titleScreen(){
   const row=el('div','hrow');                                                    // Pack do dia (esquerda) e evento do dia (direita), meio a meio, com a arte dos banners
   const rkw=ACC.profile?(ACC.profile.rank_wins|0)%3:0;                         // ranqueada: a cada 3 vitórias, 1 carta
   const pk=el('button','hrk',`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>${ACC.profile?rkw+'/3':'—'}</b><small>${ACC.profile?'vitórias para a carta':'entre para jogar'}</small><i><em style="width:${Math.round(rkw/3*100)}%"></em></i><span>RANQUEADA</span></div>`);
-  pk.onclick=()=>{ sfx('click'); rankScreen(); }; row.appendChild(pk);
+  pk.onclick=()=>{ sfx('click'); rankScreen(); };
+  const hc=el('div','hcol'); hc.append(el('button','hrk hfree'),pk); row.appendChild(hc); setTimeout(freeBtn,0);   // pacotes grátis em cima da ranqueada
   const ev=el('button','hev','<span class="hk pve">Evento</span><b>Carregando...</b><small></small>'); ev.onclick=()=>{ sfx('click'); const e=ev._e; if(e) eventOpen(e); else goTab('modes'); }; row.appendChild(ev);
   s.appendChild(row);
   const homeArt=(btn,b,folder)=>{ const bg=(b&&b.bg)||{}, fl=(bg.files&&bg.files.length?bg.files:(bg.file?[bg.file]:[])); if(!fl.length) return;   // botão da tela inicial: troca as artes como o banner, cada uma enquadrada no Arsenal (banner.homePos)
@@ -4085,19 +4092,23 @@ function packCfg(ctx, item){                            // visual do pacote: o d
   const tit={loja:item&&item.nome, evento:item&&item.nome, ranqueada:'Ranqueada', gratis:'Pacote grátis', presente:'Presente'}[ctx]||'';
   return {cor:own.cor||base.cor||({loja:'#7b2cff',evento:'#1f9e4a',ranqueada:'#d4202a',gratis:'#ff8a00',presente:'#e0a400'}[ctx]||'#d4202a'), img:own.img||base.img||'', titulo:own.titulo||base.titulo||tit}; }
 const openPack=(ctx,item,ids)=>packOpen(packCfg(ctx,item),ids.filter(id=>DEFS[id]),{img:id=>DEFS[id].img, sfx:k=>sfx(k==='tear'?'hit':'click')});
-async function freePack(btnEl){                         // pacote grátis a cada 12 horas (1 carta)
+const FREE_MAX=2, FREE_MS=12*3600e3;
+function freeState(){ const now=Date.now(), a0=ACC.profile&&ACC.profile.free_pack_at?new Date(ACC.profile.free_pack_at).getTime():0, anc=Math.max(a0||0, now-FREE_MAX*FREE_MS);   // acumula até 2, 1 a cada 12h; conta nova já tem 2
+  const n=Math.min(FREE_MAX, Math.floor((now-anc)/FREE_MS)); return {n, next:n<FREE_MAX?anc+(n+1)*FREE_MS:0}; }
+async function freePack(btnEl){                         // pacote grátis (1 carta)
   if(!SB||!ACC.user){ toast('Entre na sua conta para ganhar o pacote grátis.'); return; }
-  const at=ACC.profile&&ACC.profile.free_pack_at?new Date(ACC.profile.free_pack_at).getTime()+12*3600e3:0;
-  if(at>Date.now()){ const m=Math.ceil((at-Date.now())/60000); toast(`Próximo pacote grátis em ${Math.floor(m/60)}h ${m%60}min.`); return; }
+  const fs=freeState(); if(fs.n<1){ const m=Math.ceil((fs.next-Date.now())/60000); toast(`Próximo pacote grátis em ${Math.floor(m/60)}h ${m%60}min.`); return; }
+  if(btnEl) btnEl.disabled=true;
   let r; try{ r=(await SB.rpc('free_pack_open')).data; }catch(e){}
-  if(!r||!r.ok){ if(r&&r.reason==='cedo'&&r.next_at&&ACC.profile){ ACC.profile.free_pack_at=new Date(new Date(r.next_at).getTime()-12*3600e3).toISOString(); freeBtn(); } toast(r&&r.reason==='cedo'?'Ainda não chegou a hora do próximo pacote.':'Não foi possível abrir agora.'); return; }
-  if(ACC.profile) ACC.profile.free_pack_at=new Date().toISOString(); if(COLL) COLL[r.card]=(COLL[r.card]|0)+1; freeBtn();
+  if(btnEl) btnEl.disabled=false;
+  if(!r||!r.ok){ if(r&&r.reason==='cedo'&&r.next_at&&ACC.profile){ ACC.profile.free_pack_at=new Date(new Date(r.next_at).getTime()-FREE_MS).toISOString(); freeBtn(); } toast(r&&r.reason==='cedo'?'Ainda não chegou a hora do próximo pacote.':'Não foi possível abrir agora.'); return; }
+  if(ACC.profile) ACC.profile.free_pack_at=r.free_pack_at; if(COLL) COLL[r.card]=(COLL[r.card]|0)+1; freeBtn();
   await openPack('gratis',null,[r.card]); }
-function freeBtn(){ const home=document.querySelector('.scr.home'); if(!home) return; let b=home.querySelector('.tbn.free');
-  if(!ACC.user){ if(b) b.remove(); return; }
-  if(!b){ b=el('button','tbn free',PACK_SVG+'<small></small>'); b.setAttribute('aria-label','Pacote grátis'); b.onclick=()=>freePack(b); home.appendChild(b); }
-  const at=ACC.profile&&ACC.profile.free_pack_at?new Date(ACC.profile.free_pack_at).getTime()+12*3600e3:0, left=at-Date.now();
-  b.classList.toggle('ready',left<=0); b.querySelector('small').textContent=left<=0?'Grátis!':`${Math.floor(left/3600e3)}h ${Math.ceil(left%3600e3/60000)}m`; }
+function freeBtn(){ const b=document.querySelector('.scr.home .hfree'); if(!b) return;
+  if(!ACC.user){ b.innerHTML=`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>—</b><small>entre para ganhar</small><span>PACOTES GRÁTIS</span></div>`; b.onclick=()=>freePack(null); b.classList.remove('ready'); return; }
+  const fs=freeState(), m=fs.next?Math.max(1,Math.ceil((fs.next-Date.now())/60000)):0;
+  b.classList.toggle('ready',fs.n>0); b.onclick=()=>{ sfx('click'); freePack(b); };
+  b.innerHTML=`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>${fs.n}/${FREE_MAX}</b><small>${fs.n?'toque para abrir':'próximo em'}${fs.next?` ${fs.n?'· mais 1 em ':''}${Math.floor(m/60)}h ${m%60}m`:''}</small><i><em style="width:${fs.n/FREE_MAX*100}%"></em></i><span>PACOTES GRÁTIS</span></div>`; }
 setInterval(freeBtn,30000);
 const PACK_SVG=`<svg viewBox="0 0 120 170"><defs><linearGradient id="pkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#9a1d00"/></linearGradient></defs><path d="M8 10 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 V160 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 Z" fill="url(#pkg)" stroke="#fff" stroke-width="3"/><rect x="8" y="22" width="104" height="10" fill="#0003"/><rect x="8" y="138" width="104" height="10" fill="#0003"/><image href="Logo/icone-192-v4.png" x="25" y="48" width="70" height="70"/></svg>`;   // pacotinho de cartas (contador da ranqueada)
 const EL_COR={agua:'#0796de',terra:'#410e00',fogo:'#ff0803',ar:'#f2efe9',grama:'#32bf0b',raio:'#fdcd00',metal:'#677d82',escuridao:'#28003b',divino:'#fb9e23'};   // cor de cada tipo
@@ -4125,7 +4136,7 @@ function deckScreen(tab){
       x.appendChild(el('div','dnum',String(i+1).padStart(2,'0')));
       const bx=el('div','dcase'); if(cv){ const im=el('div','dcv'); im.style.backgroundImage=`url("${DEFS[cv].mini}")`; bx.appendChild(im); } x.appendChild(bx);
       x.appendChild(el('div','dname'+(dk.id===on?' inuse':''),`<b>${esc(dk.nome||'Baralho')}</b>`)); if(bad){ x.classList.add('unav'); x.appendChild(el('div','dunav','Indisponível para uso')); }   // baralho incompleto: apagado
-      if(editing && L.length>1){ const del=el('button','ddel','✕'); del.onclick=e=>{ e.stopPropagation(); confirmBox(`Apagar o baralho "${esc(dk.nome)}"?`,'Apagar',()=>{ const L2=decksAll().filter(z=>z.id!==dk.id); decksSave(L2); if(dk.id===on) try{ localStorage.setItem('amv_deck_on',L2[0].id); }catch(e2){} drawList(); }); }; x.appendChild(del); }
+      if(editing && L.length>1){ const del=el('button','ddel','✕'); del.onclick=e=>{ e.stopPropagation(); confirmBox(`Apagar o baralho "${esc(dk.nome)}"?`,'Apagar',()=>{ const L2=decksAll().filter(z=>z.id!==dk.id); decksSave(L2); if(dk.id===on) try{ localStorage.setItem(dkKey('deck_on'),L2[0].id); }catch(e2){} drawList(); }); }; x.appendChild(del); }
       if(editing && L.length<DECKS_MAX){ const cp=el('button','dcopy','⧉'); cp.title='Copiar baralho'; cp.onclick=e=>{ e.stopPropagation(); const L2=decksAll(); if(L2.length>=DECKS_MAX){ toast(`Você já tem ${DECKS_MAX} baralhos.`); return; }
         L2.splice(L2.findIndex(z=>z.id===dk.id)+1,0,{...JSON.parse(JSON.stringify(dk)),id:'d'+Date.now(),nome:((dk.nome||'Baralho')+' (cópia)').slice(0,24)}); decksSave(L2); sfx('heal'); toast('Baralho copiado!'); drawList(); }; x.appendChild(cp); }   // copiar: só se ainda houver espaço
       x.dataset.id=dk.id; x.onclick=()=>{ if(editing||x._dragged) return; sfx('click'); deckEdit(dk.id); };
@@ -4165,7 +4176,7 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
   const nm=el('input','dename'); nm.value=nome; nm.maxLength=24; nm.oninput=()=>{ nome=nm.value; }; top.appendChild(nm);
   const info=el('div','deinfo'); top.appendChild(info);
   const acts=el('div','row deacts'); s.appendChild(acts);
-  const useB=el('div','dm duse'); useB.onclick=()=>{ try{ localStorage.setItem('amv_deck_on',id); }catch(e){} sfx('click'); upd(); };   // fica na barra de baixo, à direita do Salvar
+  const useB=el('div','dm duse'); useB.onclick=()=>{ try{ localStorage.setItem(dkKey('deck_on'),id); }catch(e){} sfx('click'); upd(); };   // fica na barra de baixo, à direita do Salvar
   const capaB=btn('🖼️ Capa','sec',()=>{ const ids=Object.keys(counts).filter(k=>counts[k]>0); if(!ids.length){ toast('Ponha cartas no baralho primeiro.'); return; }
     const box=el('div','mbox'); box.appendChild(el('div','xres','<b>Escolha a capa</b>')); const g=el('div','pickgrid'); ids.forEach(k=>{ const c=el('div','pk'); c.style.backgroundImage=`url("${DEFS[k].mini}")`; if(+k===+(capa||deckCover({cartas:counts}))) c.classList.add('sel'); c.onclick=()=>{ capa=+k; closeModal(); upd(); }; g.appendChild(c); }); box.appendChild(g); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); });
   let back=myBack();
@@ -4256,7 +4267,7 @@ async function shopScreen(tab, side){
   const body=el('div','sbody'); ov.appendChild(body);
   const dock=el('div','sdock'); const sb=el('div','ssub'); dock.appendChild(sb);
   const tabs=el('div','stabs');
-  const bkb=el('div','stab sexit','<span>🏠</span>Início'); bkb.onclick=()=>{ clearInterval(ov._t); ov.remove(); accChip(); };
+  const bkb=el('div','stab sexit','<span>🏠</span>Início'); bkb.onclick=()=>{ clearInterval(ov._t); ov.remove(); accChip(); if(!onHome()){ try{ history.replaceState({s:'home'},''); }catch(e){} titleScreen(); } };   // Início sempre leva ao início
   [['cos','✨','Cosméticos'],['home'],['cards','🃏','Cartas']].forEach(([k,ic,n])=>{ if(k==='home'){ tabs.appendChild(bkb); return; }   // ordem: Cosméticos · Início · Cartas
     const t=el('div','stab'+(SHOPV.tab===k?' on':''),`<span>${ic}</span>${n}`); t.onclick=()=>{ sfx('click'); shopScreen(k, k==='cards'?'daily':'av'); }; tabs.appendChild(t); });
   dock.appendChild(tabs); ov.appendChild(dock);
