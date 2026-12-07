@@ -235,6 +235,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .pkov .pkcard.gone{animation:pkgone .35s ease-in forwards}
 @keyframes pkgone{to{transform:translateX(-80vw) rotate(-20deg);opacity:0}}
 .pkov .pkcnt{position:absolute;top:5vh;color:#fff;font-size:min(4vw,2.2vh);font-weight:700;opacity:.8}
+.pkov .pkch{position:absolute;bottom:12vh;left:0;right:0;text-align:center}
 .pkov .pksum{display:flex;flex-wrap:wrap;gap:2vw;justify-content:center;max-width:92vw}.pkov .pksum div{width:min(26vw,17vh);aspect-ratio:5/7;border-radius:4%;background:center/cover no-repeat;box-shadow:0 8px 20px #0009}
 .pkov .pkbtn{border:4px solid #fff;border-radius:40px;background:linear-gradient(180deg,#3ad16a,#14883a);color:#fff;font-size:min(5vw,2.8vh);font-weight:900;padding:1.4vh 9vw;font-family:inherit}
 @keyframes pkwob{0%,100%{transform:rotateY(-14deg)}50%{transform:rotateY(14deg)}}
@@ -871,6 +872,8 @@ img.cry{object-fit:contain;vertical-align:middle}
 .tut::after{content:'';position:absolute;left:var(--ax,50%);width:0;height:0;border:22px solid transparent;transform:translateX(-50%)}
 .tut.down::after{top:100%;border-top-color:var(--gold)}.tut.up::after{bottom:100%;border-bottom-color:var(--gold)}
 @keyframes tutIn{from{transform:scale(.7);opacity:0}}
+.tutrps{margin:60px 60px 0;background:#fffdf3;color:#1b1b1b;border:5px solid var(--gold);border-radius:30px;padding:28px 34px;font-size:34px;line-height:1.4;text-align:left}
+.tut.wait{pointer-events:none}.tut.wait small{pointer-events:auto}
 .tutring{position:absolute;z-index:43;border:6px solid var(--gold);border-radius:18px;pointer-events:none;animation:ring 1s ease-in-out infinite}
 @keyframes ring{50%{box-shadow:0 0 0 14px #ffd84d55}}
 .dpeek{pointer-events:none}.dedit .im,.dedit .dkc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
@@ -1289,7 +1292,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261206-214338';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261206-225047';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -2066,6 +2069,7 @@ setInterval(()=>{
   figSync();
   if(!G || G.over || !G.tEnd){ TMR.classList.remove('on'); return; }
   if(PAUSED) return;
+  if(G.tutRun) G.tEnd=Date.now()+TURN_MS;   // tutorial: o relógio fica parado
   const left=Math.max(0,G.tEnd-Date.now()), sec=Math.ceil(left/1000), r=left/TURN_MS;
   TMR.classList.add('on'); TMR.firstChild.textContent=sec;
   TMR.style.setProperty('--tp',r.toFixed(3)); TMR.style.setProperty('--tc', `hsl(${Math.round(120*r)},85%,50%)`);   // verde -> amarelo -> laranja -> vermelho, como a vida
@@ -2447,24 +2451,40 @@ async function tutReward(rw){                           // terminou a partida gu
     else if(data&&data.reason==='ja_recebeu' && ACC.profile) ACC.profile.tutorial_at=ACC.profile.tutorial_at||new Date().toISOString(); }catch(e){} }
 function tutDone(){ try{ localStorage.setItem('amv_tut','1'); }catch(e){} if(G) G.tut=null; tutHide(); }
 function tutHide(){ document.querySelectorAll('.tut,.tutring').forEach(e=>e.remove()); }
+const TUT_P0=()=>G.turn===0&&G.phase==='prep'&&canAct();
+const TR={menu:[12,1465,144,162], tmr:[927,730,124,124], decks:[[923,1344,132,177],[24,408,132,177]], voids:[[923,1145,132,177],[24,608,132,177]], hand:[60,1630,960,290],
+  chars:[170,1000,740,325], powers:[222,1320,670,280], field:[11,861,149,198]};
 const TUT_STEPS=[
-  {k:'start', when:()=>G.turn===0&&G.phase==='prep'&&canAct(), top:640, txt:'<b>Bem-vindo à sua primeira batalha!</b> Cada jogador começa com <b>6000</b> de vida. Zere a vida do oponente para vencer. Vou te mostrar o básico.', ok:'Vamos lá'},
-  {k:'hand', when:()=>G.turn===0&&G.phase==='prep'&&canAct()&&P(0).hand.length, top:1170, arrow:'down', ring:[60,1630,960,290], txt:'Esta é a sua <b>mão</b>. <b>Arraste</b> uma carta para cima até um espaço que brilha para jogá-la. <b>Segure</b> o dedo sobre a carta para ver ela grande.'},
-  {k:'played', when:()=>G.turn===0&&canAct()&&P(0).chars.some(Boolean), top:560, arrow:'down', txt:'Seus <b>Personagens</b> ficam nesta fileira e são eles que atacam. <b>Apoiadores</b>, <b>Ferramentas</b> e <b>Itens</b> dão bônus e efeitos. Segure o dedo sobre qualquer carta para ver o que ela faz.'},
-  {k:'gotoatk', when:()=>G.turn===0&&G.phase==='prep'&&canAct()&&P(0).chars.some(c=>c&&canAtk(0,c)), top:600, arrow:'down', ax:'91%', ring:[925,878,128,173], txt:'Terminou de preparar? Toque em <b>Ir para o ataque</b>.'},
-  {k:'attack', when:()=>G.turn===0&&G.phase==='attack'&&canAct(), top:330, txt:'Toque no seu Personagem para <b>atacar</b>. Se o ATQ dele for <b>maior</b>, o alvo vai para o vazio. Se for <b>igual</b>, os dois vão. Sem Personagens para defender, o ataque vai <b>direto</b> na vida.'},
+  {k:'start', when:TUT_P0, top:640, txt:'<b>Bem-vindo à sua primeira batalha!</b> Cada jogador começa com <b>6000</b> de vida. Zere a vida do oponente para vencer. Vou te mostrar o básico.', ok:'Vamos lá'},
+  {k:'menu', when:TUT_P0, top:1060, arrow:'down', ax:'8%', ring:TR.menu, txt:'Neste botão fica o <b>Menu</b>: <b>Continuar</b>, <b>Histórico</b> da partida, <b>Música</b> e <b>Regras</b>.'},
+  {k:'first', when:TUT_P0, top:640, txt:'<b>Ninguém pode atacar no primeiro turno</b> da partida: quem começa usa esse turno para preparar o campo.'},
+  {k:'timer', when:TUT_P0, top:330, arrow:'down', ax:'91%', ring:TR.tmr, txt:'Cada jogador tem <b>90 segundos</b> por turno. Quando o relógio chega a <b>0</b>, o turno passa sozinho para o oponente. <i>No tutorial o relógio fica parado.</i>'},
+  {k:'decks', when:TUT_P0, top:700, ring:TR.decks, txt:'Aqui ficam os <b>baralhos</b>: o seu embaixo, à direita, e o do oponente em cima, à esquerda. Você compra 1 carta do seu baralho no começo de cada turno.'},
+  {k:'deckout', when:TUT_P0, top:700, ring:TR.decks, txt:'Atenção: se chegar a sua vez de comprar e o seu baralho estiver <b>vazio</b>, você <b>perde</b> a partida.'},
+  {k:'voids', when:TUT_P0, top:780, ring:TR.voids, txt:'Aqui fica o <b>Vazio</b>, o seu e o do oponente. É para lá que vão as cartas destruídas e usadas. <b>Toque</b> nele para ver as cartas que estão lá.'},
+  {k:'hold', when:TUT_P0, top:1170, arrow:'down', ring:TR.hand, txt:'<b>Segure o dedo</b> sobre qualquer carta, sua ou do oponente, no campo ou na sua mão, para ver ela <b>grande</b> na tela.'},
+  {k:'hand', when:()=>TUT_P0()&&P(0).hand.length, top:1170, arrow:'down', ring:TR.hand, txt:'Esta é a sua <b>mão</b>. Para jogar uma carta, <b>arraste</b> ela para cima até um espaço que brilha. Vamos jogar uma de cada tipo!'},
+  {k:'w_char', when:()=>TUT_P0()&&(P(0).chars.some(Boolean)||P(0).hand.some(c=>c.def.kind==='char')), wait:()=>P(0).chars.some(Boolean), top:300, ring:TR.chars, txt:'<b>Personagens</b> são jogados nesta fileira. São eles que <b>atacam</b> e defendem a sua vida. <b>Arraste um Personagem da sua mão para cá.</b>'},
+  {k:'w_tool', when:()=>TUT_P0()&&P(0).chars.some(Boolean)&&(P(0).chars.some(c=>c&&c.equips.length)||P(0).hand.some(c=>c.def.kind==='tool'&&chars(0).some(x=>toolOk(c,x)))), wait:()=>P(0).chars.some(c=>c&&c.equips.length), top:300, ring:TR.chars, txt:'<b>Ferramenta</b> fica equipada num Personagem e dá bônus a ele. <b>Arraste a Ferramenta da sua mão para cima do seu Personagem.</b>'},
+  {k:'w_field', when:()=>TUT_P0()&&(!!P(0).field||P(0).hand.some(c=>c.def.kind==='field')), wait:()=>!!P(0).field, top:300, ring:TR.field, txt:'<b>Campo</b> fica neste espaço e muda as regras da partida enquanto estiver em jogo, para os dois lados. <b>Arraste o Campo da sua mão para cá.</b>'},
+  {k:'w_sup', when:()=>TUT_P0()&&(supports(0).length>0||P(0).hand.some(c=>c.def.kind==='support')), wait:()=>supports(0).length>0, top:300, ring:TR.powers, txt:'<b>Apoiador</b> fica nesta fileira e ajuda com efeitos especiais. <b>Arraste o Apoiador da sua mão para cá.</b>'},
+  {k:'t_item', when:()=>TUT_P0(), top:820, arrow:'down', ring:TR.powers, txt:'Muito bem! Já o <b>Item</b> é jogado nesta mesma fileira, faz o efeito na hora e depois vai para o Vazio. Use quando precisar.'},
+  {k:'gotoatk', when:()=>TUT_P0()&&P(0).chars.some(c=>c&&canAtk(0,c)), top:600, arrow:'down', ax:'91%', ring:[925,878,128,173], txt:'Terminou de preparar? Toque em <b>Ir para o ataque</b>.'},
+  {k:'attack', when:()=>G.turn===0&&G.phase==='attack'&&canAct(), top:330, txt:'Toque no seu Personagem para <b>atacar</b>. Se o ATQ dele for <b>maior</b>, o alvo vai para o Vazio. Se for <b>igual</b>, os dois vão.'},
+  {k:'direct', when:()=>G.turn===0&&G.phase==='attack'&&canAct(), top:330, txt:'Se o oponente <b>não tiver Personagens</b> no campo, você pode <b>atacar direto</b> a vida dele.'},
   {k:'endturn', when:()=>G.turn===0&&G.phase==='attack'&&canAct()&&!P(0).chars.some(c=>c&&!c.attacked&&canAtk(0,c)), top:600, arrow:'down', ax:'91%', ring:[925,878,128,173], txt:'Quando acabar os ataques, toque em <b>Fim do turno</b> para passar a vez.'},
-  {k:'opp', when:()=>G.turn===1, top:140, arrow:'up', ax:'50%', txt:'Agora é a vez do <b>oponente</b>. Acompanhe a vida de vocês dois aqui no topo. Boa sorte!', last:true}
+  {k:'opp', when:()=>G.turn===1&&G.tut.shown.has('endturn'), top:140, arrow:'up', ax:'50%', txt:'Agora é a vez do <b>oponente</b>. Acompanhe a vida de vocês dois aqui no topo. Boa sorte!', last:true}
 ];
 function tutCheck(){
+  if(G&&G.tut&&G.tut.wait){ if(G.tut.wait()){ G.tut.wait=null; tutHide(); setTimeout(tutCheck,400); } return; }   // passo que espera o jogador jogar a carta
   if(!G||!G.tut||G.over||G.pick||document.querySelector('.tut,.asback')||$('#modal').classList.contains('on')) return;
   const st=TUT_STEPS.find(t=>!G.tut.shown.has(t.k) && t.when()); if(!st) return;
   if(st.k==='played' && !G.tut.shown.has('hand')) return;
   G.tut.shown.add(st.k);
   const b=el('div','tut'+(st.arrow?' '+st.arrow:'')); b.style.top=st.top+'px'; if(st.ax) b.style.setProperty('--ax',st.ax);
   b.appendChild(el('div','',st.txt)); const r=el('div','tr'); const sk=el('small','','Pular tutorial'); sk.onclick=()=>{ if(G) G.tutSkip=true; tutDone(); };
-  r.appendChild(st.last?el('span'):sk); r.appendChild(btn(st.ok||'Entendi','',()=>{ tutHide(); if(st.last) tutDone(); else setTimeout(tutCheck,250); })); b.appendChild(r);
-  if(st.ring){ const g=el('div','tutring'); g.style.cssText=`left:${st.ring[0]}px;top:${st.ring[1]}px;width:${st.ring[2]}px;height:${st.ring[3]}px`; GL().appendChild(g); }
+  r.appendChild(st.last?el('span'):sk); if(st.wait){ G.tut.wait=st.wait; b.classList.add('wait'); } else r.appendChild(btn(st.ok||'Entendi','',()=>{ tutHide(); if(st.last) tutDone(); else setTimeout(tutCheck,250); })); b.appendChild(r);
+  if(st.ring){ (Array.isArray(st.ring[0])?st.ring:[st.ring]).forEach(q=>{ const g=el('div','tutring'); g.style.cssText=`left:${q[0]}px;top:${q[1]}px;width:${q[2]}px;height:${q[3]}px`; GL().appendChild(g); }); }   // um ou vários destaques
   GL().appendChild(b); sfx('click');
 }
 function cardTap(r, ce){                           // toque numa carta do campo: faz a ação direto
@@ -2875,7 +2895,9 @@ function endGame(winner, gaveUp){
     const mv=mvpOf(); if(mv && DEFS[mv.id]){ const c=el('div','rmvp'); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[mv.id].mini}")`; im.onclick=()=>bigCardView(DEFS[mv.id]); c.appendChild(im);
       c.appendChild(el('div','tx',`<small>Carta destaque</small><b>${esc(DEFS[mv.id].name.split(' - ')[0])}</b><em>causou ${mv.n.toLocaleString('pt-BR')} de dano</em>`)); box.appendChild(c); }
     const rw=el('div','rew'); rw.appendChild(el('div','note','Calculando XP...')); box.appendChild(rw);
-    const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); if(tutRun && !net){ row.appendChild(btn('Ir para o início','breathe',()=>{ leaveMatch(); try{ history.replaceState({s:'home'},''); }catch(e){} titleScreen(); })); } else { row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); } box.appendChild(row);   // tutorial: sem revanche, volta ao início
+    const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); }); if(tutRun && !net){ const home=()=>{ leaveMatch(); try{ history.replaceState({s:'home'},''); }catch(e){} titleScreen(); };
+      if(!ACC.user && SB){ box.appendChild(el('div','note','<b>Crie a sua conta</b> para guardar suas cartas, ganhar prêmios e jogar online.')); row.appendChild(btn('Criar conta','breathe',()=>{ home(); setTimeout(()=>authModal('signup'),300); })); row.appendChild(btn('Sair','sec',home)); }   // convidado: oferece criar a conta; Sair volta ao início
+      else row.appendChild(btn('Ir para o início','breathe',home)); } else { row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); } box.appendChild(row);   // tutorial: sem revanche, volta ao início
     if(net && nmode==='private' && !oppLeft && !meLeft) privRematch(box,row);   // sala privada: revanche com o mesmo amigo
     showModal(box);
     const rr=await reward; if(net && rr && rr.won!=null && rr.won!==won){ const bg=box.querySelector('.big span'); if(bg){ bg.textContent=rr.won?'VITÓRIA!':'DERROTA'; bg.style.color=rr.won?'#2ee66b':'#e60012'; } const ol=box.querySelector('.oleft'); if(ol && !rr.won) ol.innerHTML='<span style="font-size:40px;color:#bbb">A partida já tinha terminado: sua conexão ficou fora por mais de 30 segundos.</span>'; }   // vale o que o servidor registrou primeiro
@@ -2999,6 +3021,14 @@ async function beginMatch(first){
   for(const p of [0,1]){
     const pl=P(p);
     for(let i=0;i<HAND_START;i++) pl.hand.push(pl.deck.shift());
+    if(p===0 && G.tut){ const need=['char','field','tool','item','support'];   // tutorial: 1 carta de cada tipo na mão (a Ferramenta serve no Personagem da mão)
+      const swapIn=(x,keep)=>{ const h=pl.hand.findIndex(c=>!keep.includes(c) && (!need.includes(c.def.kind) || pl.hand.filter(y=>y.def.kind===c.def.kind).length>1)); const k=h>=0?h:pl.hand.findIndex(c=>!keep.includes(c)); if(k<0) return; pl.deck.splice(pl.deck.indexOf(x),1); pl.deck.push(pl.hand.splice(k,1,x)[0]); };
+      const kept=[];
+      let tl=pl.deck.find(t=>t.def.kind==='tool' && pl.hand.some(c=>c.def.kind==='char'&&toolOk(t,c)));
+      if(!tl){ for(const t of pl.deck.filter(t=>t.def.kind==='tool')){ const c=pl.deck.find(c=>c.def.kind==='char'&&toolOk(t,c)); if(c){ swapIn(c,kept); kept.push(c); tl=t; break; } } }
+      if(tl && !pl.hand.includes(tl)){ kept.push(...pl.hand.filter(c=>c.def.kind==='char'&&toolOk(tl,c)).slice(0,1)); swapIn(tl,kept); kept.push(tl); }
+      ['char','field','item','support'].forEach(k=>{ const have=pl.hand.find(c=>c.def.kind===k); if(have){ kept.push(have); return; } const d=pl.deck.find(c=>c.def.kind===k); if(d){ swapIn(d,kept); kept.push(d); } });
+      shuffle(pl.deck); }
     if(!pl.hand.some(c=>c.def.kind==='char')){            // garante 1 Personagem na mão inicial
       const k=pl.deck.findIndex(c=>c.def.kind==='char');
       if(k>=0){ const ch=pl.deck.splice(k,1)[0]; const out=pl.hand.pop(); pl.deck.push(out); pl.hand.push(ch); shuffle(pl.deck); }
@@ -3674,7 +3704,7 @@ function authModal(mode){
   const box=el('div','mbox'); const f=el('div','form'); box.appendChild(f);
   if(!SB){ f.appendChild(el('h2','','Conta'));
     f.appendChild(el('div','err',location.protocol==='file:'?'O login só funciona no site (amv.cofesoapp.com.br).':'Não foi possível conectar ao servidor agora.'));
-    f.appendChild(btn('Jogar como convidado','',()=>{ try{localStorage.setItem('amv_guest','1');}catch(e){} closeModal(); accChip(); }));
+    f.appendChild(btn('Jogar como convidado','',guestStart));
     showModal(box); return; }
   const tabs=el('div','tabs');
   tabs.appendChild(btn('Entrar',mode==='login'?'':'sec',()=>authModal('login')));
@@ -3725,7 +3755,7 @@ function authModal(mode){
   const g=el('button','gbtn','<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google');
   g.onclick=async()=>{ err.textContent=''; const {error}=await SB.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.origin+location.pathname}}); if(error) err.textContent=errPt(error); };
   if(GOOGLE_LOGIN) f.appendChild(g);
-  f.appendChild(el('button','link','Jogar como convidado')).onclick=()=>{ try{localStorage.setItem('amv_guest','1');}catch(e){} closeModal(); accChip(); toast('Jogando como convidado: seu progresso não será salvo.'); };
+  f.appendChild(el('button','link','Jogar como convidado')).onclick=guestStart;
   showModal(box);
 }
 /* ---- tela de perfil (referência: perfil do Pokémon TCG Pocket, em versão escura) ---- */
@@ -3802,7 +3832,24 @@ const misDot=()=>['daily','weekly','event'].some(kindDot);
 const missionsPending=()=>!!(ACC.user && MIS.some(m=>m.kind==='daily' && m.progress<m.goal));
 /* ---- Coleção: cartas que o jogador possui (convidado = baralho padrão) ---- */
 let COLL=null;
-const owned=id=> (ACC.user && COLL) ? (COLL[id]|0) : (DEFAULT_DECK[id]|0);
+let GUEST_DECK=(()=>{ try{ const d=JSON.parse(localStorage.getItem('amv_guest_deck')||'null'); return d&&typeof d==='object'?d:null; }catch(e){ return null; } })();   // convidado: baralho inicial que ele escolheu
+const owned=id=> (ACC.user && COLL) ? (COLL[id]|0) : ((GUEST_DECK||DEFAULT_DECK)[id]|0);
+function guestStart(){                               // convidado: escolhe 1 dos baralhos iniciais (Arsenal > Contas novas) e vai direto para o tutorial
+  try{ localStorage.setItem('amv_guest','1'); }catch(e){} closeModal(); accChip();
+  const L=((ARS&&ARS.iniciante&&ARS.iniciante.baralhos)||[]).filter(d=>d&&d.cartas&&Object.keys(d.cartas).some(k=>DEFS[k]));
+  const go=(deck,nome)=>{ GUEST_DECK=deck; try{ localStorage.setItem('amv_guest_deck',JSON.stringify(deck)); localStorage.removeItem('amv_tut'); }catch(e){} saveDeck(deck,nome); TUT_FORCE=true; setTimeout(()=>{ if(!G) tutStart(); },300); };
+  if(!L.length){ go({...DEFAULT_DECK},'Baralho 1'); return; }
+  const box=el('div','mbox stpick'); box.appendChild(el('h2','','Escolha seu baralho'));
+  box.appendChild(el('div','note','Você vai jogar com ele no tutorial. Crie uma conta depois para guardar suas cartas.'));
+  let sel=-1; const list=el('div','stlist'); box.appendChild(list);
+  const ok=btn('Escolher este baralho','',()=>{ if(sel<0) return; const dk=L[sel], deck={}; for(const k in dk.cartas) if(DEFS[k]) deck[k]=dk.cartas[k]|0; closeModal(); go(deck, dk.nome||'Baralho 1'); }); ok.disabled=true;
+  L.forEach((dk,i)=>{ const it=el('div','stdeck'); const av=el('div','stav'); if(DEFS[dk.avatar]) av.appendChild(avatarEl(dk.avatar)); it.appendChild(av);
+    const n=Object.values(dk.cartas||{}).reduce((a,b)=>a+(b|0),0); const info=el('div','stinfo',`<b>${esc(dk.nome||('Baralho '+(i+1)))}</b><small>${n} cartas</small>`);
+    const strip=el('div','ststrip'); Object.keys(dk.cartas||{}).filter(k=>DEFS[k]).sort((a,b)=>(STARS[b]||1)-(STARS[a]||1)).slice(0,8).forEach(k=>{ const m=el('div','stm2'); m.style.backgroundImage=`url("${DEFS[k].mini}")`; strip.appendChild(m); });
+    info.appendChild(strip); it.appendChild(info);
+    it.onclick=()=>{ sel=i; list.querySelectorAll('.stdeck').forEach((x,k)=>x.classList.toggle('on',k===i)); ok.disabled=false; sfx('click'); };
+    list.appendChild(it); });
+  box.appendChild(ok); showModal(box); }
 async function loadCosmetics(){ COS={avatars:[],backs:[]}; if(!SB||!ACC.user) return; try{ const {data}=await SB.rpc('my_cosmetics'); if(data) COS={avatars:(data.avatars||[]).map(Number),backs:data.backs||[]}; }catch(e){} }
 const ownAvatar=id=> AVATARS.includes(id) || COS.avatars.includes(id) || (ACC.profile&&ACC.profile.avatar===id);
 const AV_GOLD=[0,200,500,1000,2000,5000];   // avatar custa conforme as estrelas da carta
@@ -4065,7 +4112,7 @@ function packOpen(cfg, ids, opt){                        // abertura: o pacote c
   return new Promise(res=>{
     const ov=document.createElement('div'); ov.className='pkov'; document.body.appendChild(ov);
     const pk=packEl(cfg,{spin:false}); pk.firstChild.style.animation='pkwob 2.4s ease-in-out infinite'; ov.appendChild(pk);
-    const hint=document.createElement('div'); hint.className='pkhint'; hint.textContent='Arraste no topo do pacote para abrir'; ov.appendChild(hint);
+    const hint=document.createElement('div'); hint.className='pkhint'; hint.textContent='Toque na tela para abrir o pacote'; ov.appendChild(hint);
     const strip=document.createElement('div'); strip.className='pkstrip'; strip.style.setProperty('--c',cfg&&cfg.cor||'#d4202a'); strip.innerHTML='<div class="pkcr t" style="position:absolute;top:0;left:0;right:0;height:50%"></div>'; strip.style.transform='translateZ(1px)'; pk.firstChild.appendChild(strip);
     let x0=null, done=false;
     const tear=()=>{ if(done) return; done=true; hint.remove(); pk.firstChild.style.animation='none'; pk.firstChild.style.transform='none'; try{ opt.sfx&&opt.sfx('tear'); }catch(e){}
@@ -4079,7 +4126,8 @@ function packOpen(cfg, ids, opt){                        // abertura: o pacote c
       if(!cnt.parentNode) ov.appendChild(cnt); cnt.textContent=`${i+1} / ${ids.length}`;
       const c=document.createElement('div'); c.className='pkcard'; c.style.backgroundImage=`url("${opt.img?opt.img(ids[i]):''}")`; ov.appendChild(c);
       try{ opt.sfx&&opt.sfx('card'); }catch(e){}
-      const next=()=>{ c.removeEventListener('click',next); c.classList.add('gone'); setTimeout(()=>{ c.remove(); show(i+1); },320); };
+      const ch=document.createElement('div'); ch.className='pkhint pkch'; ch.textContent='Toque na carta para continuar'; ov.appendChild(ch);   // a carta fica até o jogador tocar nela
+      const next=()=>{ c.removeEventListener('click',next); ch.remove(); c.classList.add('gone'); setTimeout(()=>{ c.remove(); show(i+1); },320); };
       setTimeout(()=>c.addEventListener('click',next),350); };
     const summary=()=>{ cnt.remove(); if(ids.length<=1){ close(); return; }
       const sm=document.createElement('div'); sm.className='pksum'; ids.forEach(id=>{ const m=document.createElement('div'); m.style.backgroundImage=`url("${opt.img?opt.img(id):''}")`; sm.appendChild(m); }); ov.appendChild(sm);
@@ -4855,6 +4903,7 @@ function rps(msg){
     }));
   });
   s.appendChild(row); s.appendChild(res);
+  if(tutOn()) s.appendChild(el('div','tutrps','<b>Quem começa?</b> Antes de cada partida vocês jogam <b>pedra, papel ou tesoura</b>. Toque em ✊ pedra, ✋ papel ou ✌️ tesoura. Pedra ganha da tesoura, tesoura ganha do papel e papel ganha da pedra. Quem vencer começa a partida. Se der empate, joga de novo.'));   // tutorial
   setScreen(s);
 }
 
