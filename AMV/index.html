@@ -975,8 +975,8 @@ img.cry{object-fit:contain;vertical-align:middle}
 .boot{position:absolute;inset:0 -10px;z-index:1500;background:#000;overflow:hidden;box-shadow:0 0 0 20px #000;color:#fff;text-align:center;transition:opacity .5s;touch-action:none;user-select:none}
 .boot.bye{opacity:0;pointer-events:none}
 .boot>div{position:absolute;inset:0;transition:opacity .9s}
-.boot1{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px;padding:0 60px;animation:bootIn .7s ease-out}
-.boot1 img{width:560px}.boot1 p{margin:0;font-size:40px;font-weight:700}.boot1 p.br{font-size:32px;color:#ddd;display:flex;align-items:center;justify-content:center;gap:14px;font-weight:500}.boot1 p.br svg{width:52px;height:36px;flex:none}
+.boot1{background:#ff0803;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px;padding:0 60px;animation:bootIn .7s ease-out}
+.boot1 img{width:520px;filter:drop-shadow(0 8px 20px #0004)}.boot1 p{margin:0;font-size:40px;font-weight:700}.boot1 p.br{font-size:32px;color:#fff;display:flex;align-items:center;justify-content:center;gap:14px;font-weight:500}.boot1 p.br svg{width:52px;height:36px;flex:none}
 .boot2{opacity:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#2a0a3a,#000 75%)}
 .boot.two .boot1{opacity:0;pointer-events:none}.boot.two .boot2{opacity:1;pointer-events:auto}
 .bootbg{position:absolute;inset:0 10px;background:#000 center/100% auto no-repeat}
@@ -1369,7 +1369,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261207-190307';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261207-203105';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1491,109 +1491,7 @@ const A = {
     if(G.drop!==c.uid && pl.hand.includes(c)) await playFromHand(p,c,slotRect(p,slot));   // oponente / efeito: a carta voa até o campo
     detach(pl,c); pl.chars[(slot!=null&&!pl.chars[slot])?slot:freeIdx(pl.chars)]=c; log(`${p?'Oponente invoca':'Você invoca'} ${c.def.name}.`); render();
     await fanClub(p,c); if(p===0) stat('summon',1);
-    if(c.id===58 || c.id===59){   // Smiley - Wrecking Ball (destrói) / Taylor Shift - Shake It Off (volta para a mão): Personagem da coluna da frente
-      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
-      if(t && (STARS[t.id]||1)<=3){   // só Personagem de até 3 estrelas
-        const nm=c.id===58?'Wrecking Ball':'Shake It Off', what=c.id===58?'destruir':'devolver para a mão do oponente';
-        let ok=true; if(p===0||NET){ render(); ok=!!(await chooseFromList(`${nm}: ${what} ${t.def.name}? (feche para recusar)`,[t])); }
-        if(ok){ render(); await activateFx(p,c,true);
-          if(c.id===58){ log(`Wrecking Ball! ${t.def.name} é destruído.`); if(!survive(t)) await sendVoid(1-p,t); }
-          else { log(`Shake It Off! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); await fieldToHand(1-p,t); }
-          render(); }
-      }
-    }
-    if(c.def.fseek){   // Brokk, Ensatsu, Vivi...: busca o Campo do baralho ou do Vazio
-      const fs=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek);
-      if(fs){ render(); await activateFx(p,c,true); await toHand(p,fs); if(bx(c,p)>1){ const f2=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek); if(f2){ await toHand(p,f2); log(`Shishiba dobra: mais um ${f2.def.name}.`); } } if(pl.deck.length) shuffle(pl.deck); log(`${c.def.name}: ${p?'oponente busca':'você busca'} ${fs.def.name}.`); render(); }
-    }
-    if(c.id===143){   // Habitante do Vasio - Trunfo do além: 1 carta de PODER do seu Vazio para a mão
-      const pv=pl.void.filter(x=>x.def.kind!=='char');
-      if(pv.length){ let pick=null;
-        if(p===0||NET){ render(); pick=await chooseFromList('Trunfo do além: adicionar 1 carta de PODER do seu Vazio à mão? (feche para recusar)',pv); }
-        else pick=pv.find(x=>x.def.kind==='item')||pv[0];
-        if(pick){ render(); await activateFx(p,c,true); await toHand(p,pick); log(`Trunfo do além! ${p?'Oponente pega':'Você pega'} ${pick.def.name} do Vazio.`); render(); } }
-    }
-    if(c.id===145){   // Lady Chōhime - Ventos do Arrependimento: Personagem de até 4 estrelas da coluna da frente volta para a mão
-      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
-      if(t && (STARS[t.id]||1)<=4){ let ok=true;
-        if(p===0||NET){ render(); ok=!!(await chooseFromList(`Ventos do Arrependimento: devolver ${t.def.name} para a mão do oponente? (feche para recusar)`,[t])); }
-        if(ok && noTricks(t)){ render(); await activateFx(p,c,true); ok=false; }
-        if(ok){ render(); await activateFx(p,c,true); log(`Ventos do Arrependimento! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); await fieldToHand(1-p,t); render(); } }
-    }
-    if(c.id===150 && P(1-p).hand.length){   // Saci - Travessura: 1 carta da mão do oponente vai para o Vazio
-      const h=P(1-p).hand; render(); await activateFx(p,c,true); const t=h[Math.floor(RNGF()*h.length)]; await handToPile(1-p,t,'void');
-      log(`Travessura! ${p?'Uma carta da sua mão':'Uma carta da mão do oponente'} (${t.def.name}) vai para o Vazio.`); render();
-    }
-    if(c.id===4){   // Kuririn - Kienzan: pode destruir uma Ferramenta do oponente
-      const tools=chars(1-p).flatMap(x=>x.equips);
-      if(tools.length){
-        render(); await activateFx(p,c,true);
-        let t=tools[0];
-        if(p===0||NET){ render(); const r=await pickTarget(tools,{prompt:'Kienzan: escolha a Ferramenta a destruir.'}); t=r?r.target:null; }
-        if(t){ const g=t.equipTo; if(g) g.equips=g.equips.filter(k=>k!==t); t.equipTo=null; ownPl(t,P(1-p)).void.push(t); log(`Kienzan! ${t.def.name} é destruída.`); }
-      }
-    }
-    if(c.id===36){  // Tee Ma Mei - Gêmeos Ma Mei: pode invocar 1 "Ma Mei" com 1500 de ATQ ou menos do baralho
-      const mm=pl.deck.filter(x=>x.def.kind==='char' && isMaMei(x) && x.def.atk<=1500);
-      if(mm.length && freeIdx(pl.chars)>=0){
-        let pick=null; if(p===0||NET){ render(); pick=await chooseFromList('Gêmeos Ma Mei: invocar 1 "Ma Mei" com 1500 de ATQ ou menos do baralho? (feche para recusar)',mm); }
-        else pick=mm.sort((a,b)=>b.def.atk-a.def.atk)[0];
-        if(pick){ render(); await activateFx(p,c,true); await deckToField(p,pick,await chooseSlot(p,`Gêmeos Ma Mei: escolha onde ${pick.def.name} vai entrar.`)); shuffle(pl.deck); log(`Gêmeos Ma Mei! ${p?'Oponente invoca':'Você invoca'} ${pick.def.name} do baralho.`); render(); }
-      }
-    }
-    if(c.id===44){  // Boto Cor de Rosa: escolhe um Personagem da mão do oponente e adiciona à sua mão
-      const hc=P(1-p).hand.filter(x=>x.def.kind==='char');
-      if(hc.length){
-        let pick=null;
-        if(p===0||NET){ render(); hc.forEach(x=>seen.add(x.uid)); pick=await chooseFromList('Se não tiver mulher, vai a carta mesmo!: escolha um Personagem da mão do oponente (feche para recusar)',hc); }
-        else pick=hc.sort((a,b)=>b.def.atk-a.def.atk)[0];
-        if(pick){ render(); await activateFx(p,c,true); await handSteal(1-p,p,pick); log(`Boto Cor de Rosa! ${p?'O oponente pega':'Você pega'} ${pick.def.name} da ${p?'sua':'mão do oponente'}${p?' mão':''}.`); render(); }
-      }
-    }
-    if(c.id===45){  // Cacique - Papaxanas Unidos: pode invocar 1 "Tribo Papaxana" da mão
-      const tp=pl.hand.filter(x=>x.def.kind==='char' && isPapa(x));
-      if(tp.length && freeIdx(pl.chars)>=0){
-        let pick=null;
-        if(p===0||NET){ render(); pick=await chooseFromList('Papaxanas Unidos: invocar 1 "Tribo Papaxana" da mão? (feche para recusar)',tp); }
-        else pick=tp.sort((a,b)=>b.def.atk-a.def.atk)[0];
-        if(pick){ render(); await activateFx(p,c,true); log('Papaxanas Unidos!'); await A.summon(p,pick,await chooseSlot(p,`Papaxanas Unidos: escolha onde ${pick.def.name.split(' - ')[0]} vai entrar.`)); render(); }
-      }
-    }
-    if(c.id===51){  // Pajé - Dança da chuva: adiciona 1 "Toró" do baralho ou do vazio à mão
-      const tr=pl.deck.find(x=>x.id===47)||pl.void.find(x=>x.id===47);
-      if(tr){ render(); await activateFx(p,c,true); await toHand(p,tr); if(pl.deck.length) shuffle(pl.deck); log(`Dança da chuva! ${p?'Oponente busca':'Você busca'} Toró.`); render(); }
-    }
-    if(c.id===38){  // Antares - Virem Cinzas: destrói o Personagem da coluna da frente e depois os seus outros Personagens
-      const i=pl.chars.indexOf(c), t=P(1-p).chars[i];
-      if(t){
-        let ok;
-        if(p===0||NET){ render(); const r=await pickTarget([t],{prompt:`Virem Cinzas: tocar em ${t.def.name.split(' - ')[0]} para destruir (seus outros Personagens também serão destruídos). Toque fora para recusar.`}); ok=!!r; }
-        else { const mine=chars(p).filter(x=>x!==c); ok = atkOf(1-p,t) >= mine.reduce((s,x)=>s+atkOf(p,x),0); }
-        if(ok){ render(); await activateFx(p,c,true); log(`Virem Cinzas! ${t.def.name} é destruído.`); await sendVoid(1-p,t);
-          for(const m of chars(p).filter(x=>x!==c)){ await sendVoid(p,m); } log(`Antares destrói ${p?'os outros Personagens do oponente':'os seus outros Personagens'}.`); render(); }
-      }
-    }
-    if(c.id===40){  // Muhriqa - Venham, seus velhos: pode invocar 1 "Velha Guarda" da mão
-      const vg=pl.hand.filter(x=>x.def.kind==='char' && /Velha Guarda/.test(x.def.name));
-      if(vg.length && freeIdx(pl.chars)>=0){
-        let pick=null;
-        if(p===0||NET){ render(); pick=await chooseFromList('Venham, seus velhos: invocar 1 "Velha Guarda" da mão? (feche para recusar)',vg); }
-        else pick=vg.sort((a,b)=>b.def.atk-a.def.atk)[0];
-        if(pick){ render(); await activateFx(p,c,true); log('Venham, seus velhos!'); await A.summon(p,pick,await chooseSlot(p,`Venham, seus velhos: escolha onde ${pick.def.name.split(' - ')[0]} vai entrar.`)); render(); }
-      }
-    }
-    if(c.id===41){  // Napoleão - Façam o que eu mando!: pode buscar 1 carta "Napoleão" do baralho
-      const ns=pl.deck.filter(x=>/Napoleão/.test(x.def.name));
-      if(ns.length){
-        let pick=null;
-        if(p===0||NET){ render(); pick=await chooseFromList('Façam o que eu mando!: adicionar uma carta "Napoleão" do baralho à mão? (feche para recusar)',ns); }
-        else pick=ns[0];
-        if(pick){ render(); await activateFx(p,c,true); await toHand(p,pick); log(`Façam o que eu mando! ${p?'Oponente busca':'Você busca'} ${pick.def.name}.`); render();
-          if(bx(c,p)>1){ const n2=pl.deck.filter(x=>/Napoleão/.test(x.def.name)); if(n2.length){ let p2=null; if(p===0||NET){ render(); p2=await chooseFromList('Shishiba: buscar mais uma carta "Napoleão"? (feche para recusar)',n2); } else p2=n2[0]; if(p2){ await toHand(p,p2); log(`Shishiba dobra: ${p?'oponente busca':'você busca'} ${p2.def.name}.`); render(); } } }   // efeito dobrado
-          shuffle(pl.deck); }
-      }
-    }
-    await sabrinaFx(p,c);   // Sabrina - Marionete Humana
+    await onSummonFx(p,c);   // efeitos "quando invocada" (valem em qualquer invocação)
   },
   async fios(p, c, t){ const q=1-p, v=atkOf(q,t); toVoid(P(p),c); render(); if(itemBlocked(q,t)) return; log(`Fios invisíveis: ${p?'você perde':'o oponente perde'} ${v} de vida (ATQ de ${t.def.name}).`); await damage(q, v); },
   async troca(p, c, mine, theirs){
@@ -1730,7 +1628,7 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
     if(cw.id===72 && on(cw) && P(pw).chars.includes(cw) && (STARS[cl.id]||1)<=4 && freeIdx(P(pw).chars)>=0){   // Solomon - Erga-se: pode invocar o destruído no seu lado
       const ow=cl.own!=null?cl.own:pl_, ov=P(ow).void, k=ov.indexOf(cl);
       if(k>=0){ let ok=true; if(pw===0||NET){ render(); ok=!!(await asOwner(pw,()=>chooseFromList(`Erga-se: invocar ${cl.def.name} no seu lado do campo? (feche para recusar)`,[cl]))); }
-        if(ok){ await activateFx(pw,cw,true); ov.splice(k,1); const fi=freeIdx(P(pw).chars); P(pw).chars[fi]=cl; cl.attacked=false; cl.atk2=false; cl.direct=false; G.settle=cl.uid; log(`Erga-se! ${pw?'O oponente invoca':'Você invoca'} ${cl.def.name}.`); render(); } } }
+        if(ok){ await activateFx(pw,cw,true); ov.splice(k,1); const fi=freeIdx(P(pw).chars); P(pw).chars[fi]=cl; cl.attacked=false; cl.atk2=false; cl.direct=false; G.settle=cl.uid; log(`Erga-se! ${pw?'O oponente invoca':'Você invoca'} ${cl.def.name}.`); render(); await onSummonFx(pw,cl); if(G.over) return; } } }
     if(cw.id===49 && on(cw)){                                      // Guerreiro da Tribo Papaxana - Lança do espírito da água: destrói um Apoiador do oponente
       const sp=supports(pl_);
       if(sp.length){ let t=sp[0];
@@ -1887,12 +1785,118 @@ async function sabrinaFx(p, c){                  // Sabrina - Marionete Humana: 
       }
     }
 }
+async function onSummonFx(p, c){                  // efeitos "Quando invocada": rodam em toda invocação (da mão, do baralho, do Vazio ou por efeito de outra carta)
+  const pl=P(p); if(!c || !pl.chars.includes(c)) return;
+    if(c.id===58 || c.id===59){   // Smiley - Wrecking Ball (destrói) / Taylor Shift - Shake It Off (volta para a mão): Personagem da coluna da frente
+      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
+      if(t && (STARS[t.id]||1)<=3){   // só Personagem de até 3 estrelas
+        const nm=c.id===58?'Wrecking Ball':'Shake It Off', what=c.id===58?'destruir':'devolver para a mão do oponente';
+        let ok=true; if(p===0||NET){ render(); ok=!!(await chooseFromList(`${nm}: ${what} ${t.def.name}? (feche para recusar)`,[t])); }
+        if(ok){ render(); await activateFx(p,c,true);
+          if(c.id===58){ log(`Wrecking Ball! ${t.def.name} é destruído.`); if(!survive(t)) await sendVoid(1-p,t); }
+          else { log(`Shake It Off! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); await fieldToHand(1-p,t); }
+          render(); }
+      }
+    }
+    if(c.def.fseek){   // Brokk, Ensatsu, Vivi...: busca o Campo do baralho ou do Vazio
+      const fs=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek);
+      if(fs){ render(); await activateFx(p,c,true); await toHand(p,fs); if(bx(c,p)>1){ const f2=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek); if(f2){ await toHand(p,f2); log(`Shishiba dobra: mais um ${f2.def.name}.`); } } if(pl.deck.length) shuffle(pl.deck); log(`${c.def.name}: ${p?'oponente busca':'você busca'} ${fs.def.name}.`); render(); }
+    }
+    if(c.id===143){   // Habitante do Vasio - Trunfo do além: 1 carta de PODER do seu Vazio para a mão
+      const pv=pl.void.filter(x=>x.def.kind!=='char');
+      if(pv.length){ let pick=null;
+        if(p===0||NET){ render(); pick=await chooseFromList('Trunfo do além: adicionar 1 carta de PODER do seu Vazio à mão? (feche para recusar)',pv); }
+        else pick=pv.find(x=>x.def.kind==='item')||pv[0];
+        if(pick){ render(); await activateFx(p,c,true); await toHand(p,pick); log(`Trunfo do além! ${p?'Oponente pega':'Você pega'} ${pick.def.name} do Vazio.`); render(); } }
+    }
+    if(c.id===145){   // Lady Chōhime - Ventos do Arrependimento: Personagem de até 4 estrelas da coluna da frente volta para a mão
+      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
+      if(t && (STARS[t.id]||1)<=4){ let ok=true;
+        if(p===0||NET){ render(); ok=!!(await chooseFromList(`Ventos do Arrependimento: devolver ${t.def.name} para a mão do oponente? (feche para recusar)`,[t])); }
+        if(ok && noTricks(t)){ render(); await activateFx(p,c,true); ok=false; }
+        if(ok){ render(); await activateFx(p,c,true); log(`Ventos do Arrependimento! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); await fieldToHand(1-p,t); render(); } }
+    }
+    if(c.id===150 && P(1-p).hand.length){   // Saci - Travessura: 1 carta da mão do oponente vai para o Vazio
+      const h=P(1-p).hand; render(); await activateFx(p,c,true); const t=h[Math.floor(RNGF()*h.length)]; await handToPile(1-p,t,'void');
+      log(`Travessura! ${p?'Uma carta da sua mão':'Uma carta da mão do oponente'} (${t.def.name}) vai para o Vazio.`); render();
+    }
+    if(c.id===4){   // Kuririn - Kienzan: pode destruir uma Ferramenta do oponente
+      const tools=chars(1-p).flatMap(x=>x.equips);
+      if(tools.length){
+        render(); await activateFx(p,c,true);
+        let t=tools[0];
+        if(p===0||NET){ render(); const r=await pickTarget(tools,{prompt:'Kienzan: escolha a Ferramenta a destruir.'}); t=r?r.target:null; }
+        if(t){ const g=t.equipTo; if(g) g.equips=g.equips.filter(k=>k!==t); t.equipTo=null; ownPl(t,P(1-p)).void.push(t); log(`Kienzan! ${t.def.name} é destruída.`); }
+      }
+    }
+    if(c.id===36){  // Tee Ma Mei - Gêmeos Ma Mei: pode invocar 1 "Ma Mei" com 1500 de ATQ ou menos do baralho
+      const mm=pl.deck.filter(x=>x.def.kind==='char' && isMaMei(x) && x.def.atk<=1500);
+      if(mm.length && freeIdx(pl.chars)>=0){
+        let pick=null; if(p===0||NET){ render(); pick=await chooseFromList('Gêmeos Ma Mei: invocar 1 "Ma Mei" com 1500 de ATQ ou menos do baralho? (feche para recusar)',mm); }
+        else pick=mm.sort((a,b)=>b.def.atk-a.def.atk)[0];
+        if(pick){ render(); await activateFx(p,c,true); await deckToField(p,pick,await chooseSlot(p,`Gêmeos Ma Mei: escolha onde ${pick.def.name} vai entrar.`)); shuffle(pl.deck); log(`Gêmeos Ma Mei! ${p?'Oponente invoca':'Você invoca'} ${pick.def.name} do baralho.`); render(); }
+      }
+    }
+    if(c.id===44){  // Boto Cor de Rosa: escolhe um Personagem da mão do oponente e adiciona à sua mão
+      const hc=P(1-p).hand.filter(x=>x.def.kind==='char');
+      if(hc.length){
+        let pick=null;
+        if(p===0||NET){ render(); hc.forEach(x=>seen.add(x.uid)); pick=await chooseFromList('Se não tiver mulher, vai a carta mesmo!: escolha um Personagem da mão do oponente (feche para recusar)',hc); }
+        else pick=hc.sort((a,b)=>b.def.atk-a.def.atk)[0];
+        if(pick){ render(); await activateFx(p,c,true); await handSteal(1-p,p,pick); log(`Boto Cor de Rosa! ${p?'O oponente pega':'Você pega'} ${pick.def.name} da ${p?'sua':'mão do oponente'}${p?' mão':''}.`); render(); }
+      }
+    }
+    if(c.id===45){  // Cacique - Papaxanas Unidos: pode invocar 1 "Tribo Papaxana" da mão
+      const tp=pl.hand.filter(x=>x.def.kind==='char' && isPapa(x));
+      if(tp.length && freeIdx(pl.chars)>=0){
+        let pick=null;
+        if(p===0||NET){ render(); pick=await chooseFromList('Papaxanas Unidos: invocar 1 "Tribo Papaxana" da mão? (feche para recusar)',tp); }
+        else pick=tp.sort((a,b)=>b.def.atk-a.def.atk)[0];
+        if(pick){ render(); await activateFx(p,c,true); log('Papaxanas Unidos!'); await A.summon(p,pick,await chooseSlot(p,`Papaxanas Unidos: escolha onde ${pick.def.name.split(' - ')[0]} vai entrar.`)); render(); }
+      }
+    }
+    if(c.id===51){  // Pajé - Dança da chuva: adiciona 1 "Toró" do baralho ou do vazio à mão
+      const tr=pl.deck.find(x=>x.id===47)||pl.void.find(x=>x.id===47);
+      if(tr){ render(); await activateFx(p,c,true); await toHand(p,tr); if(pl.deck.length) shuffle(pl.deck); log(`Dança da chuva! ${p?'Oponente busca':'Você busca'} Toró.`); render(); }
+    }
+    if(c.id===38){  // Antares - Virem Cinzas: destrói o Personagem da coluna da frente e depois os seus outros Personagens
+      const i=pl.chars.indexOf(c), t=P(1-p).chars[i];
+      if(t){
+        let ok;
+        if(p===0||NET){ render(); const r=await pickTarget([t],{prompt:`Virem Cinzas: tocar em ${t.def.name.split(' - ')[0]} para destruir (seus outros Personagens também serão destruídos). Toque fora para recusar.`}); ok=!!r; }
+        else { const mine=chars(p).filter(x=>x!==c); ok = atkOf(1-p,t) >= mine.reduce((s,x)=>s+atkOf(p,x),0); }
+        if(ok){ render(); await activateFx(p,c,true); log(`Virem Cinzas! ${t.def.name} é destruído.`); await sendVoid(1-p,t);
+          for(const m of chars(p).filter(x=>x!==c)){ await sendVoid(p,m); } log(`Antares destrói ${p?'os outros Personagens do oponente':'os seus outros Personagens'}.`); render(); }
+      }
+    }
+    if(c.id===40){  // Muhriqa - Venham, seus velhos: pode invocar 1 "Velha Guarda" da mão
+      const vg=pl.hand.filter(x=>x.def.kind==='char' && /Velha Guarda/.test(x.def.name));
+      if(vg.length && freeIdx(pl.chars)>=0){
+        let pick=null;
+        if(p===0||NET){ render(); pick=await chooseFromList('Venham, seus velhos: invocar 1 "Velha Guarda" da mão? (feche para recusar)',vg); }
+        else pick=vg.sort((a,b)=>b.def.atk-a.def.atk)[0];
+        if(pick){ render(); await activateFx(p,c,true); log('Venham, seus velhos!'); await A.summon(p,pick,await chooseSlot(p,`Venham, seus velhos: escolha onde ${pick.def.name.split(' - ')[0]} vai entrar.`)); render(); }
+      }
+    }
+    if(c.id===41){  // Napoleão - Façam o que eu mando!: pode buscar 1 carta "Napoleão" do baralho
+      const ns=pl.deck.filter(x=>/Napoleão/.test(x.def.name));
+      if(ns.length){
+        let pick=null;
+        if(p===0||NET){ render(); pick=await chooseFromList('Façam o que eu mando!: adicionar uma carta "Napoleão" do baralho à mão? (feche para recusar)',ns); }
+        else pick=ns[0];
+        if(pick){ render(); await activateFx(p,c,true); await toHand(p,pick); log(`Façam o que eu mando! ${p?'Oponente busca':'Você busca'} ${pick.def.name}.`); render();
+          if(bx(c,p)>1){ const n2=pl.deck.filter(x=>/Napoleão/.test(x.def.name)); if(n2.length){ let p2=null; if(p===0||NET){ render(); p2=await chooseFromList('Shishiba: buscar mais uma carta "Napoleão"? (feche para recusar)',n2); } else p2=n2[0]; if(p2){ await toHand(p,p2); log(`Shishiba dobra: ${p?'oponente busca':'você busca'} ${p2.def.name}.`); render(); } } }   // efeito dobrado
+          shuffle(pl.deck); }
+      }
+    }
+    await sabrinaFx(p,c);   // Sabrina - Marionete Humana
+}
 async function voidToField(p, inst, i){          // sai do vazio e vai para o slot escolhido
   const pl=P(p); if(i==null||pl.chars[i]) i=freeIdx(pl.chars);
   detach(pl,inst); render();
   await slideCard(pileRect(p,'void'), slotRect(p,i), mini(inst), 560, 0, null, true);
   pl.chars[i]=inst; G.settle=inst.uid; render();
-  await sabrinaFx(p,inst);
+  await onSummonFx(p,inst);
 }
 async function deckToField(p, inst, i){          // sai do baralho do dono (virada), desvira no caminho e cai no slot
   const pl=P(p); if(i==null||pl.chars[i]) i=freeIdx(pl.chars);
@@ -1900,7 +1904,7 @@ async function deckToField(p, inst, i){          // sai do baralho do dono (vira
   if(!window.__NOFX) await slideCard(pileRect(p,'deck'), slotRect(p,i), mini(inst), 600, 0, backOf(p));
   pl.chars[i]=inst; G.settle=inst.uid; render();
   await fanClub(p,inst); if(p===0) stat('summon',1);
-  await sabrinaFx(p,inst);
+  await onSummonFx(p,inst);
 }
 async function fanClub(p,c){                       // Fã-Clube Blondie Pop: +500 de vida quando um Personagem "Blondie Pop" é invocado
   if(!isBP(c)) return; const n=P(p).powers.filter(x=>x&&x.id===64).length; if(!n) return;
@@ -2008,6 +2012,8 @@ for(const n in FX_CARD_ARG){ const orig=A[n];
     return (async()=>{ await activateFx(args[0], args[FX_CARD_ARG[n]]); return orig.apply(A,args); })();
   };
 }
+for(const k of Object.keys(A)){ if(['summon','field','support','tool'].includes(k) || k in FX_CARD_ARG) continue; const f=A[k];   // a máquina também mostra a carta subindo na tela ao usar Item ou efeito (antes ia direto para o Vazio)
+  A[k]=async function(p, c, ...r){ const s=k==='casa'?r[0]:c; if(p===1 && !NET && G && !G.over && s && s.uid!=null && s.def && !s.fxDone){ const onF=!P(1).hand.includes(s); await activateFx(1,s,onF); s.fxDone=true; try{ return await f.call(A,p,c,...r); } finally{ s.fxDone=false; } } return f.call(A,p,c,...r); }; }
 /* ---------- golpe estilo anime: antecipação, investida, quadro de impacto ---------- */
 const SVGNS='http://www.w3.org/2000/svg';
 function svgEl(tag, at){ const e=document.createElementNS(SVGNS,tag); for(const k in at) e.setAttribute(k,at[k]); return e; }
@@ -3005,7 +3011,7 @@ async function eventResult(rw, ev, won){              // vitória de evento: con
   if(!SB||!ACC.user){ bx.innerHTML='<span>Entre na sua conta para contar vitórias de evento.</span>'; return; }
   try{ const {data}=await SB.rpc('event_win',{p_event:ev.id});
     if(data&&data.ok){ ev.wins=data.wins; bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${data.wins}/${evMax(ev)}</b>`;
-      if(data.card && DEFS[data.card]){ if(COLL) COLL[data.card]=(COLL[data.card]|0)+1; const c=el('div','ln',`<span>Carta do evento: <b>${esc(DEFS[data.card].name)}</b></span>`); const m=el('div','pc'); m.style.cssText=`width:110px;aspect-ratio:5/7;background:url("${DEFS[data.card].mini}") center/100% 100%;border-radius:8px`; c.appendChild(m); rw.appendChild(c); sfx('heal'); setTimeout(()=>openPack('evento',ev,[data.card]),700); } }
+      if(data.card && DEFS[data.card]){ if(COLL) COLL[data.card]=(COLL[data.card]|0)+1; const c=el('div','ln','<span>🎁 Você ganhou o pacote do evento!</span>'); rw.appendChild(c); sfx('heal'); setTimeout(()=>openPack('evento',ev,[data.card]),700); } }   // a carta só aparece ao abrir o pacote
     else { if(data&&data.reason==='limite') ev.wins=evMax(ev); bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${data&&data.reason==='limite'?`${evMax(ev)}/${evMax(ev)}`:data&&data.reason==='fora_do_horario'?'Evento encerrado':'Não contou'}</b>`; }
   }catch(e){ bx.innerHTML='<span>Sem conexão: a vitória do evento não foi contada.</span>'; }
 }
@@ -3281,7 +3287,7 @@ async function privateHost(){
   if(!alive) return; stop();
   st.textContent='Amigo conectado! Começando...'; await netGo(mv);
 }
-function vsScreen(mv){ musicQuiet();
+function vsScreen(mv){ musicStart();
   return new Promise(res=>{
     const s=el('div','scr vs');
     const side=(nick,av,rk,cls)=>{ const b=el('div','vsp '+cls); b.appendChild(avatarEl(av,'vsav')); b.appendChild(el('div','vsn',esc(nick))); b.appendChild(el('div','vsr',rk)); return b; };
@@ -3316,8 +3322,7 @@ function rankBox(rw, r){
   box.appendChild(el('div','rk1',`${HONOR_ICO} Honra <b class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d}</b>${r.honor_bonus?` <small>(5 + ${r.honor_bonus} da sequência)</small>`:''}`));
   box.appendChild(el('div','rk2', r.rank_before!==r.rank_after?`${r.rank_before} → <b>${r.rank_after}</b>`:`<b>${r.rank_after}</b> · ${r.honor_after} de honra`));
   if(r.rank_streak>=2) box.appendChild(el('div','rk3',`🔥 ${r.rank_streak} vitórias seguidas na ranqueada`));
-  if(r.card && DEFS[r.card]){ const c=el('div','rkcard'); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[r.card].mini}")`; c.appendChild(im);
-    c.appendChild(el('div','',`🎁 Carta grátis (3 vitórias)!<br><b>${DEFS[r.card].name}</b>`)); box.appendChild(c);
+  if(r.card && DEFS[r.card]){ const c=el('div','rkcard'); c.appendChild(el('div','','🎁 Pacote grátis (3 vitórias)!')); box.appendChild(c);   // a carta só aparece ao abrir o pacote
     const ob=btn('Abrir pacote','',async()=>{ ob.remove(); await openPack('ranqueada',null,[r.card]); }); box.appendChild(ob); setTimeout(()=>{ if(ob.isConnected) ob.click(); },700); }
   rw.prepend(box);
 }
@@ -4207,7 +4212,7 @@ function packCfg(ctx, item){                            // visual do pacote: o d
 const openPack=(ctx,item,ids)=>packOpen(packCfg(ctx,item),ids.filter(id=>DEFS[id]),{img:id=>DEFS[id].img, sfx:k=>sfx(k==='tear'?'hit':'click')});
 const FREE_MAX=2, FREE_MS=12*3600e3;
 function freeState(){ const now=Date.now(), a0=ACC.profile&&ACC.profile.free_pack_at?new Date(ACC.profile.free_pack_at).getTime():0, anc=Math.max(a0||0, now-FREE_MAX*FREE_MS);   // acumula até 2, 1 a cada 12h; conta nova já tem 2
-  const n=Math.min(FREE_MAX, Math.floor((now-anc)/FREE_MS)); return {n, next:n<FREE_MAX?anc+(n+1)*FREE_MS:0}; }
+  const n=Math.min(FREE_MAX, Math.floor((now-anc)/FREE_MS)); return {n, next:n<FREE_MAX?anc+(n+1)*FREE_MS:0, frac:n<FREE_MAX?((now-anc)-n*FREE_MS)/FREE_MS:1}; }   // frac: quanto já andou das 12 horas do próximo pacote
 async function freePack(btnEl){                         // pacote grátis (1 carta)
   if(!SB||!ACC.user){ toast('Entre na sua conta para ganhar o pacote grátis.'); return; }
   const fs=freeState(); if(fs.n<1){ const m=Math.ceil((fs.next-Date.now())/60000); toast(`Próximo pacote grátis em ${Math.floor(m/60)}h ${m%60}min.`); return; }
@@ -4221,7 +4226,7 @@ function freeBtn(){ const b=document.querySelector('.scr.home .hfree'); if(!b) r
   if(!ACC.user){ b.innerHTML=`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>—</b><small>entre para ganhar</small><span>PACOTES GRÁTIS</span></div>`; b.onclick=()=>freePack(null); b.classList.remove('ready'); return; }
   const fs=freeState(), m=fs.next?Math.max(1,Math.ceil((fs.next-Date.now())/60000)):0;
   b.classList.toggle('ready',fs.n>0); b.onclick=()=>{ sfx('click'); freePack(b); };
-  b.innerHTML=`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>${fs.n}/${FREE_MAX}</b><small>${fs.n?'toque para abrir':'próximo em'}${fs.next?` ${fs.n?'· mais 1 em ':''}${Math.floor(m/60)}h ${m%60}m`:''}</small><i><em style="width:${fs.n/FREE_MAX*100}%"></em></i><span>PACOTES GRÁTIS</span></div>`; }
+  b.innerHTML=`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>${fs.n}/${FREE_MAX}</b><small>${fs.n?'toque para abrir':'próximo em'}${fs.next?` ${fs.n?'· mais 1 em ':''}${Math.floor(m/60)}h ${m%60}m`:''}</small><i><em style="width:${(fs.frac*100).toFixed(2)}%"></em></i><span>PACOTES GRÁTIS</span></div>`; }
 setInterval(freeBtn,30000);
 const PACK_SVG=`<svg viewBox="0 0 120 170"><defs><linearGradient id="pkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#9a1d00"/></linearGradient></defs><path d="M8 10 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 V160 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 Z" fill="url(#pkg)" stroke="#fff" stroke-width="3"/><rect x="8" y="22" width="104" height="10" fill="#0003"/><rect x="8" y="138" width="104" height="10" fill="#0003"/><image href="Logo/icone-192-v4.png" x="25" y="48" width="70" height="70"/></svg>`;   // pacotinho de cartas (contador da ranqueada)
 const EL_COR={agua:'#0796de',terra:'#410e00',fogo:'#ff0803',ar:'#f2efe9',grama:'#32bf0b',raio:'#fdcd00',metal:'#677d82',escuridao:'#28003b',divino:'#fb9e23'};   // cor de cada tipo
@@ -4943,7 +4948,7 @@ function startFlow(ev){
   const err=validDeck(loadDeck());
   if(err){ toast('Baralho inválido: '+err); deckScreen(); return; }
   if(!history.state || history.state.s!=='game') nav('game');
-  musicQuiet(); rps();
+  musicStart(); rps();   // a música da batalha já começa no pedra, papel ou tesoura
 }
 /* ---------- tela de VERSUS + pedra, papel e tesoura (contra a máquina e online) ---------- */
 function sfx2(kind, rate){                                         // sons da tela de versus, feitos na hora
@@ -5055,7 +5060,7 @@ function bootImage(src,q){                            // imagem marcada no Arsen
   const bg=document.querySelector('.bootbg'); if(bg && src){ bg.style.backgroundImage=`url("${src}")`; bootFit(bg,q); } }
 function bootScreen(){
   const br='<svg viewBox="0 0 26 18"><rect width="26" height="18" rx="2" fill="#009b3a"/><path d="M13 2L24 9 13 16 2 9z" fill="#fedf00"/><circle cx="13" cy="9" r="4.2" fill="#002776"/><path d="M9 8.2q4.5-1 8 1.6" stroke="#fff" stroke-width=".8" fill="none"/></svg>';
-  const o=el('div','boot',`<div class="boot2"><div class="bootbg"></div><img class="bootlogo" alt="AMV" src="${vq('Logo/AMV - Logotipo 2 - web.png')}"></div><div class="boot1"><img alt="cofesoapp" src="${vq('Logo/CofesoApp.png')}"><p>@cofesoapp em todas as redes sociais</p><p class="br"><span>Um jogo criado por um brasileiro, para brasileiros.</span>${br}</p></div>`);
+  const o=el('div','boot',`<div class="boot2"><div class="bootbg"></div><img class="bootlogo" alt="AMV" src="${vq('Logo/AMV - Logotipo 2 - web.png')}"></div><div class="boot1"><img alt="cofesoapp" src="${vq('Logo/CofesoApp-v2.png')}"><p>@cofesoapp em todas as redes sociais</p><p class="br"><span>Um jogo criado por um brasileiro, para brasileiros.</span>${br}</p></div>`);
   $('#stage').appendChild(o);
   try{ const c=localStorage.getItem(BOOT_KEY); if(c){ const bg=o.querySelector('.bootbg'); bg.style.backgroundImage=`url("${c}")`; bootFit(bg,JSON.parse(localStorage.getItem(BOOT_KEY+'_q')||'{}')); } }catch(e){}
   preload(vq('Logo/AMV - Logotipo 2 - web.png')); preload('Icones/Honra.png');
