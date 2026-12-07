@@ -881,7 +881,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .vsr .vh.top .vfade{background:linear-gradient(172.9deg,#0000 840px,#000e 1012px)}.vsr .vh.bot .vfade{background:linear-gradient(352.9deg,#0000 840px,#000e 1012px)}
 .vsr.faded .vfade{opacity:1}
 .vsr.in .vh{transform:none}
-.vsr .vart{position:absolute;inset:-4%;background:#222 center 30%/cover no-repeat;animation:vzoom 4s ease-in-out infinite alternate}
+.vsr .vart{position:absolute;inset:-4%;background:#222 50% 30%/102% auto no-repeat;animation:vzoom 4s ease-in-out infinite alternate}
 @keyframes vzoom{from{transform:scale(1)}to{transform:scale(1.1)}}   /* respira: 4 s aproximando, 4 s afastando */
 .vsr .vhand.vgone{opacity:0!important;transition:opacity .2s}
 .vsr .vh.top .vart:after,.vsr .vh.bot .vart:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 35%,#000b)}
@@ -1369,7 +1369,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261207-184855';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261207-185301';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -4974,7 +4974,7 @@ function vsInfo(av, name, sub){ const d=DEFS[av]; return {av:d?av:null, name:nam
 async function vsRps(me, op, getOpp, opt){                       // devolve 0 (você começa), 1 (oponente começa) ou null (saiu/caiu)
   opt=opt||{};
   const s=el('div','scr vsr mflow'), wait=ms=>new Promise(r=>setTimeout(r,ms)), alive=()=>s.isConnected;
-  const half=(who,inf)=>{ const h=el('div','vh '+who); const a=el('div','vart'); if(inf.av) a.style.backgroundImage=`url("${vq('Avatares/'+inf.av+'.jpg')}")`; h.append(a, el('div','vfade'));
+  const half=(who,inf)=>{ const h=el('div','vh '+who); const a=el('div','vart'); if(inf.av) a.style.backgroundImage=`url("${vq('Avatares/'+inf.av+'.jpg')}")`; { const f=inf.av&&ARS&&ARS.versus&&ARS.versus[inf.av]&&ARS.versus[inf.av][who]; if(f){ a.style.backgroundSize=(+f.size||102)+'% auto'; a.style.backgroundPosition=`${+f.x||0}% ${+f.y||0}%`; } }   // enquadramento definido no Arsenal (aba Versus) h.append(a, el('div','vfade'));
     const pt=el('div','vpart'); for(let i=0;i<14;i++){ const k=el('i'); k.style.cssText=`left:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(2.2+Math.random()*2).toFixed(2)}s;background:${inf.col};box-shadow:0 0 12px ${inf.col}`; pt.appendChild(k); } h.appendChild(pt);
     const nm=el('div','vnm',`<b>${esc(inf.name)}</b><small>${esc(inf.sub)}</small>`); h.appendChild(nm);
     const pk=el('div','vpick'); h.appendChild(pk); return {h,nm,pk}; };
