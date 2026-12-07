@@ -881,8 +881,9 @@ img.cry{object-fit:contain;vertical-align:middle}
 .vsr .vh.top .vfade{background:linear-gradient(172.9deg,#0000 840px,#000e 1012px)}.vsr .vh.bot .vfade{background:linear-gradient(352.9deg,#0000 840px,#000e 1012px)}
 .vsr.faded .vfade{opacity:1}
 .vsr.in .vh{transform:none}
-.vsr .vart{position:absolute;inset:-4%;background:#222 center 30%/cover no-repeat;animation:vzoom 14s linear forwards}
-@keyframes vzoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+.vsr .vart{position:absolute;inset:-4%;background:#222 center 30%/cover no-repeat;animation:vzoom 4s ease-in-out infinite alternate}
+@keyframes vzoom{from{transform:scale(1)}to{transform:scale(1.1)}}   /* respira: 4 s aproximando, 4 s afastando */
+.vsr .vhand.vgone{opacity:0!important;transition:opacity .2s}
 .vsr .vh.top .vart:after,.vsr .vh.bot .vart:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 35%,#000b)}
 .vsr .vh.bot .vart:after{background:linear-gradient(270deg,#0000 35%,#000b)}
 .vsr .vpart i{position:absolute;bottom:-20px;width:10px;height:10px;border-radius:50%;opacity:0;animation:vup 3s linear infinite}
@@ -933,7 +934,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .vsr .vhand.lose-wrap{animation:vwrap .55s forwards}
 .vsr .vhand.op.lose-wrap{transform:translateY(330px)}.vsr .vhand.me.lose-wrap{transform:translateY(-330px)}
 @keyframes vwrap{0%{}40%{scale:.7;filter:brightness(.6)}100%{scale:.15;opacity:0;rotate:200deg}}
-.vsr .vh.win{filter:brightness(1.15) saturate(1.2)}.vsr .vh.win .vart{animation:vzoom 14s linear forwards,vwinz .6s ease-out}@keyframes vwinz{50%{filter:brightness(1.6)}}
+.vsr .vh.win{filter:brightness(1.15) saturate(1.2)}.vsr .vh.win .vart{animation:vzoom 4s ease-in-out infinite alternate,vwinz .6s ease-out}@keyframes vwinz{50%{filter:brightness(1.6)}}
 .vsr .vh.lose{filter:brightness(.42) saturate(.5);animation:vlose .4s}@keyframes vlose{25%{translate:-14px 0}50%{translate:12px 0}75%{translate:-6px 0}}
 .vsr .vres{position:absolute;z-index:8;left:80px;right:80px;top:50%;transform:translateY(-50%) scale(0) rotate(-3deg);text-align:center;font-size:92px;font-weight:900;color:#fff;line-height:1.1;padding:40px 30px;border-radius:40px;border:8px solid #ffffffd9;text-shadow:0 5px 0 #0006;overflow:hidden;background-size:260% 100%,auto;background-repeat:no-repeat}
 .vsr .vres.win{--bgi:linear-gradient(180deg,#5dff8f 0%,#1fb158 48%,#12893f 100%);box-shadow:0 14px 0 #0a5a27,0 0 70px #36d26a99,inset 0 4px 0 #ffffff70}
@@ -1368,7 +1369,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261207-183745';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261207-184855';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -4987,7 +4988,7 @@ async function vsRps(me, op, getOpp, opt){                       // devolve 0 (v
   const flash=cls=>{ const f=el('div',cls); s.appendChild(f); setTimeout(()=>f.remove(),400); };
   // 1) entrada: painéis deslizam, raio acende, VS cai
   await wait(60); s.classList.add('in','vsin'); sfx2('whoosh'); await wait(440); if(!alive()) return null;   // as artes descem e sobem e batem no meio no mesmo instante em que o VS cai
-  sfx2('boom'); vib(60); shake(30); flash('vflash'); impactFx(540,960,0,1,fx); impactFx(540,960,0,-1,fx); s.classList.add('landed');
+  sfx2('boom'); vib(60); shake(30); flash('vflash'); s.classList.add('inv','faded'); setTimeout(()=>s.classList.remove('inv'),110); impactFx(540,960,0,1,fx); impactFx(540,960,0,-1,fx); s.classList.add('landed');
   await wait(320); s.classList.add('names'); sfx2('whoosh'); await wait(900); if(!alive()) return null;
   let round=0;
   while(alive()){ round++;
@@ -5017,14 +5018,14 @@ async function vsRps(me, op, getOpp, opt){                       // devolve 0 (v
     await wait(260); if(!alive()) return null;
     if(mine===theirs){                                                                 // empate: batem e voltam
       hop.classList.add('vbk'); hme.classList.add('vbk'); sfx2('tie');
-      res.innerHTML='<span>Empate! De novo</span>'; res.className='vres tie on'; await wait(1300); if(!alive()) return null; res.className='vres'; continue; }
+      res.innerHTML='<span>Empate! De novo</span>'; res.className='vres tie on'; [hop,hme].forEach(h=>h.classList.add('vgone')); await wait(1300); if(!alive()) return null; res.className='vres'; continue; }
     const win=(mine-theirs+3)%3===1, wv=win?mine:theirs, lh=win?hop:hme, wh=win?hme:hop;
     // 5) destruição temática de quem perdeu
     const how=wv===0?'crush':wv===2?'cut':'wrap'; lh.classList.add('lose-'+how); wh.classList.add('vwn'); sfx2(how);
     if(how==='cut'){ const a=el('div','vhalf l',RPS_IC[1]), b=el('div','vhalf r',RPS_IC[1]); lh.textContent=''; lh.append(a,b); }
     await wait(520); if(!alive()) return null;
     (win?B:T).h.classList.add('win'); (win?T:B).h.classList.add('lose');
-    res.innerHTML=`<span>${win?'É você que começa!':'É o seu oponente que começa!'}</span>`; res.className='vres on '+(win?'win':'lose'); sfx2(win?'win':'lose'); vib(win?[40,40,80]:120);
+    res.innerHTML=`<span>${win?'É você que começa!':'É o seu oponente que começa!'}</span>`; res.className='vres on '+(win?'win':'lose'); [hop,hme].forEach(h=>h.classList.add('vgone')); sfx2(win?'win':'lose'); vib(win?[40,40,80]:120);
     await wait(1700); if(!alive()) return null;
     s.classList.add('out'); await wait(600);   // sai com fade para a partida
     return win?0:1;
