@@ -1353,13 +1353,15 @@ async function askAnswer(m){                         // eu respondo a pergunta d
   if(m.f==='tgt'){ const o=m.a[1]||{}; return pickTarget_ui(m.a[0].map(fi).filter(Boolean), {...o, att:o.att!=null?fi(o.att):null}); }
   if(m.f==='slot') return pickSlot_ui(m.a[0]);
   return null; }
-async function netChoice(fn,args){
-  if(REPLAYING) return decC(REPLAY && REPLAY.length ? REPLAY.shift() : null);
-  if(NET && NET_OWNER===1 && G && G.turn===0){ const q=askEnc(fn,args);
-    if(q){ netSend({t:'ask', ...q}); toast('Aguardando a escolha do oponente...');
-      let m; do{ m=await nextNet(); if(!m||!G||G.over) return null; } while(m.t!=='ans');
-      const v=decC(m.v); if(REC) REC.push(encC(v)); return v; } }
-  const v=await fn(...args); if(REC) REC.push(encC(v)); return v;
+let LIVE=false, LIVE_TX=false;                       // jogada online ao vivo: LIVE = reproduzindo a do oponente; LIVE_TX = mandando a minha
+async function netTake(t){ while(NET && G && !G.over){ if(NET.inbox.length) return NET.inbox[0].t===t?NET.inbox.shift():null; await new Promise(r=>{ NET.wait=r; setTimeout(r,1000); }); } return null; }
+async function netChoice(fn,args){                   // escolhas na partida online: cada um responde as suas, na hora certa da jogada
+  if(REPLAYING && !LIVE) return decC(REPLAY && REPLAY.length ? REPLAY.shift() : null);
+  if(NET && G && LIVE){                                 // reproduzindo a jogada do oponente no mesmo ritmo dele
+    if(NET_OWNER===0 && askEnc(fn,args)){ G.busy=false; render(); const v=await fn(...args); if(G) G.busy=true; netSend({t:'ans', v:encC(v)}); return v; }   // escolha minha: aparece só quando a jogada chega neste ponto aqui também
+    const m=await netTake('ch'); return m?decC(m.v):null; }
+  if(NET && G && LIVE_TX && NET_OWNER===1 && askEnc(fn,args)){ toast('Aguardando a escolha do oponente...'); const m=await netTake('ans'); return m?decC(m.v):null; }
+  const v=await fn(...args); if(NET && LIVE_TX) netSend({t:'ch', v:encC(v)}); return v;
 }
 function netSend(m){ if(!NET||!NET.tx) return; m.q=++NET.out; NET.sent[m.q]=m; try{ NET.tx(m); }catch(e){} }   // guarda até o oponente confirmar: se cair, reenvia
 function netRecv(m){
@@ -1384,10 +1386,10 @@ async function remoteTurn(){                         // turno do oponente: repro
     const m=await nextNet(); if(!m||!G||G.over) return;
     try{
       if(m.t==='act'){ const r=findInst(m.uid); const a=r && actionsFor(1,r.inst,m.where).find(x=>x.label===m.label);
-        if(a){ REPLAY=(m.ch||[]).slice(); REPLAYING=true; try{ await a.run(); } finally{ REPLAYING=false; REPLAY=null; } } }
-      else if(m.t==='drop'){ const r=findInst(m.uid); if(r){ const inst=r.inst, pl=P(1); REPLAY=(m.ch||[]).slice(); REPLAYING=true;
+        if(a){ REPLAY=(m.ch||[]).slice(); REPLAYING=true; LIVE=!!m.live; try{ await a.run(); } finally{ REPLAYING=false; LIVE=false; REPLAY=null; } } }
+      else if(m.t==='drop'){ const r=findInst(m.uid); if(r){ const inst=r.inst, pl=P(1); REPLAY=(m.ch||[]).slice(); REPLAYING=true; LIVE=!!m.live;
         try{ if(m.k==='char'){ pl.summoned=true; await A.summon(1,inst,m.slot); } else if(m.k==='support') await A.support(1,inst,m.slot); else if(m.k==='field') await A.field(1,inst);
-             else if(m.k==='tool'){ const g=pl.chars[m.slot]; if(g) await A.tool(1,inst,g); } } finally{ REPLAYING=false; REPLAY=null; } } }
+             else if(m.k==='tool'){ const g=pl.chars[m.slot]; if(g) await A.tool(1,inst,g); } } finally{ REPLAYING=false; LIVE=false; REPLAY=null; } } }
       else if(m.t==='ask'){ G.busy=false; render(); const v=await askAnswer(m); G.busy=true; netSend({t:'ans', v:encC(v)}); }   // o oponente pediu uma escolha minha (efeito de carta minha durante a jogada dele)
       else if(m.t==='atk'){ await goAttack(1); }
       else if(m.t==='end'){ render(); checkWin(); if(G && !G.over) await finalPhase(1); return; }
@@ -1459,7 +1461,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261208-000337';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261208-001753';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -2723,9 +2725,10 @@ function voidModal(p){
 }
 async function runAction(a){
   closeModal(); closeSheet(); G.busy=true; render();
-  const net=NET && G.turn===0; if(net) REC=[];
+  const net=NET && G.turn===0 && (a.net || a.uid!=null);
+  if(net){ if(a.net) netSend({...a.net, live:1}); else netSend({t:'act', uid:a.uid, where:a.where, label:a.label, live:1}); LIVE_TX=true; }   // a jogada vai antes: o oponente acompanha e responde as escolhas dele na hora certa
   try{ await a.run(); } finally {
-    if(net){ const ch=REC||[]; REC=null; if(a.net) netSend({...a.net, ch}); else if(a.uid!=null) netSend({t:'act', uid:a.uid, where:a.where, label:a.label, ch}); }
+    if(net) LIVE_TX=false;
     if(G && !G.over && G.turn===0) G.busy=false; render(); checkWin(); }
 }
 function rulesModal(){
