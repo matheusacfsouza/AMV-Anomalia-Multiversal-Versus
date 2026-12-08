@@ -1122,9 +1122,6 @@ img.cry{object-fit:contain;vertical-align:middle}
 .tmr.tfoe b{background:radial-gradient(circle at 35% 30%,#ff6b7d,#d4001f 60%,#7c0013)!important}
 .tmr.low{animation:tpulse .55s ease-in-out infinite alternate}.tmr.low b{color:#fff!important;animation:none!important}
 @keyframes tpulse{from{transform:scale(1);box-shadow:0 4px 14px #000}to{transform:scale(1.14);box-shadow:0 0 34px #ff0803}}
-.recb{position:absolute;left:949px;top:640px;width:80px;height:80px;border-radius:50%;z-index:6;display:none;align-items:center;justify-content:center;flex-direction:column;background:#0b1024d9;border:4px solid #ffffffaa;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0008;font:900 16px/1 inherit;padding:0}
-.recb.on{display:flex}.recb i{width:28px;height:28px;border-radius:50%;background:#ff0803;box-shadow:0 0 10px #ff0803;margin-bottom:4px}
-.recb.rec{border-color:#ff0803;background:#3a0006e6}.recb.rec i{border-radius:6px;width:24px;height:24px;animation:tlow .6s infinite alternate}
 </style>
 </head>
 <body>
@@ -1500,7 +1497,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261208-182403';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261208-183513';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1833,7 +1830,7 @@ async function lifeFx_raw(who, delta, apply){
   f.style.left='540px'; f.style.top='960px'; st.appendChild(f);
   await sleep(620);                                      // surge e fica um instante parado
   const lb=document.getElementById('life'+who);
-  const t=lb?stageRect(lb):{x:who?150:570,y:30,w:360,h:54};
+  const t=lb?stageRect(lb):{x:who?570:150,y:30,w:360,h:54};
   f.classList.add('go');
   f.style.left=(t.x+t.w/2)+'px'; f.style.top=(t.y+t.h/2)+'px';
   await sleep(420);                                      // desliza rápido até a barra
@@ -2273,27 +2270,6 @@ const FIG_OK=f=>typeof f==='string' && /^Artes\/Figurinhas\/[^\/"<>]+$/.test(f);
 const figList=()=>(ARS&&Array.isArray(ARS.figurinhas)?ARS.figurinhas:[]).filter(x=>x&&FIG_OK(x.file));
 const FIGB=document.createElement('button'); FIGB.className='figb'; FIGB.innerHTML='💬'; setTimeout(()=>GL().appendChild(FIGB),0);
 FIGB.onclick=e=>{ e.stopPropagation(); figPanel(); };
-const RECB=document.createElement('button'); RECB.className='recb'; RECB.innerHTML='<i></i><span>REC</span>'; setTimeout(()=>GL().appendChild(RECB),0);   // gravar a partida para postar nas redes
-let GRV=null;
-RECB.onclick=e=>{ e.stopPropagation(); GRV?grvStop():grvStart(); };
-async function grvStart(){
-  const md=navigator.mediaDevices;
-  if(!md||!md.getDisplayMedia||!window.MediaRecorder){ const box=el('div','mbox'); box.appendChild(el('div','big','Gravar a partida'));   // celular: o navegador não deixa gravar a própria tela
-    box.appendChild(el('div','sub','Neste aparelho o navegador não grava a tela sozinho. Use o gravador do próprio celular:<br><br><b>Android:</b> puxe a barra de notificações e toque em <b>Gravar tela</b>.<br><b>iPhone:</b> abra a Central de Controle e toque no botão de <b>gravação</b> (●).<br><br>Depois é só postar o vídeo e marcar <b>@cofesoapp</b>!'));
-    box.appendChild(btn('Entendi','',closeModal)); showModal(box); return; }
-  let st; try{ st=await md.getDisplayMedia({video:{frameRate:30,displaySurface:'browser'},audio:true,preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude'}); }catch(err){ return; }
-  const tr=st.getVideoTracks()[0];
-  try{ if(window.CropTarget&&tr.cropTo){ const ct=await CropTarget.fromElement(document.getElementById('stage')); await tr.cropTo(ct); } }catch(err){}   // só a tela do jogo, em pé
-  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
-  const rc=new MediaRecorder(st,mime?{mimeType:mime,videoBitsPerSecond:6e6}:{}), ch=[];
-  rc.ondataavailable=ev=>{ if(ev.data&&ev.data.size) ch.push(ev.data); };
-  rc.onstop=async()=>{ st.getTracks().forEach(t=>t.stop()); const ty=rc.mimeType||mime||'video/webm', ext=/mp4/.test(ty)?'mp4':'webm', f=new File([new Blob(ch,{type:ty})],`AMV - partida ${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.${ext}`,{type:ty});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f],title:'Minha partida no AMV',text:'Joguei AMV! amv.cofesoapp.com.br @cofesoapp'}); return; }catch(err){} }
-    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); toast('Vídeo salvo! Poste e marque @cofesoapp.'); };
-  tr.addEventListener('ended',()=>{ if(GRV) grvStop(); });
-  rc.start(1000); GRV={rc,t0:Date.now()}; RECB.classList.add('rec'); toast('Gravando a partida. Toque de novo para parar.'); }
-function grvStop(){ if(!GRV) return; const g=GRV; GRV=null; RECB.classList.remove('rec'); RECB.querySelector('span').textContent='REC'; try{ g.rc.state!=='inactive'&&g.rc.stop(); }catch(e){} }
-setInterval(()=>{ RECB.classList.toggle('on',!!(G&&!G.over)||!!GRV); if(GRV){ const e=Math.floor((Date.now()-GRV.t0)/1000); RECB.querySelector('span').textContent=`${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}`; } },500);
 function figSync(){ const on=!!(G&&!G.over&&figList().length); FIGB.classList.toggle('on',on); FIGB.classList.toggle('used',on&&G.figUsed===G.turnNo); }
 function figPanel(){ if(!G||G.over) return; if(G.figUsed===G.turnNo){ toast('Você já mandou uma figurinha neste turno.'); return; }
   const box=el('div','mbox'); box.appendChild(el('div','big','Figurinhas')); const g=el('div','figgrid');
@@ -2908,12 +2884,12 @@ function render(){
 
   // HUD: vida, avatares, turno
   for(const p of [1,0]){
-    const pl=P(p); const z=el('div','zone life'+(p?'':' r')); z.id='life'+p;   // barra estilo luta: avatar na ponta, barra ao lado e o nome embaixo
-    z.style.cssText=`left:${p?150:570}px;top:30px;width:360px;height:54px`;
+    const pl=P(p); const z=el('div','zone life'+(p?' r':'')); z.id='life'+p;   // barra estilo luta: avatar na ponta, barra ao lado e o nome embaixo
+    z.style.cssText=`left:${p?570:150}px;top:30px;width:360px;height:54px`;
     z.innerHTML=`<i></i><span></span>`; paintLife(z,p);
     frag.appendChild(z);
-    const nm=el('div','lname'+(p?'':' r')); nm.style.cssText=`left:${p?156:564}px;top:90px;width:360px`; nm.textContent=p?(NET&&NET.opp?NET.opp.nickname:'Oponente'):((ACC.profile&&ACC.profile.nickname)||'Você'); frag.appendChild(nm);
-    const za=zone(frag,p?14:942,14,124,124,p?'avatar oponente':'Seu avatar',true); za.classList.add('av');
+    const nm=el('div','lname'+(p?' r':'')); nm.style.cssText=`left:${p?564:156}px;top:90px;width:360px`; nm.textContent=p?(NET&&NET.opp?NET.opp.nickname:'Oponente'):((ACC.profile&&ACC.profile.nickname)||'Você'); frag.appendChild(nm);
+    const za=zone(frag,p?942:14,14,124,124,p?'avatar oponente':'Seu avatar',true); za.classList.add('av');
     if(p===0 && ACC.user && ACC.profile && DEFS[ACC.profile.avatar]){ za.textContent=''; za.classList.add('me'); za.appendChild(avatarEl(ACC.profile.avatar,'bav')); }
     const bAv=(EVT_BOT&&DEFS[EVT_BOT.avatar])?EVT_BOT.avatar:BOT_AVATAR; if(p===1 && !NET && DEFS[bAv]){ za.textContent=''; za.classList.add('me'); za.appendChild(avatarEl(bAv,'bav')); }
     if(p===1 && NET && NET.opp && DEFS[NET.opp.avatar]){ za.textContent=''; za.classList.add('me'); za.appendChild(avatarEl(NET.opp.avatar,'bav')); }
