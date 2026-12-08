@@ -1497,7 +1497,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261208-183513';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261208-183923';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1626,7 +1626,8 @@ const A = {
     const q=1-p, i=P(p).chars.indexOf(mine), j=P(q).chars.indexOf(theirs); toVoid(P(p),c); render();
     await moveCtl([[mine,[p,i],[q,j]],[theirs,[q,j],[p,i]]]);
     if(itemBlocked(q,theirs)){ render(); return; }
-    P(p).chars[i]=theirs; P(q).chars[j]=mine; mine.ctrlBy=null; theirs.ctrlBy=null;
+    P(p).chars[i]=null; P(q).chars[j]=mine; render(); const si=await chooseSlot(p,`Escolha onde ${theirs.def.name.split(' - ')[0]} vai ficar no seu campo.`,i);   // quem recebe escolhe o espaço
+    if(si!==i) await moveCtl([[theirs,[p,i],[p,si]]]); P(p).chars[si]=theirs; mine.ctrlBy=null; theirs.ctrlBy=null;
     theirs.attacked=false; theirs.direct=false; mine.attacked=false; mine.direct=false; theirs.atk2=false; mine.atk2=false;   // quem muda de lado pode atacar (exceto no turno 1)
     log(`Troca de Marionetes: ${mine.def.name} e ${theirs.def.name} trocam de controle.`); render();
   },
@@ -1641,7 +1642,8 @@ const A = {
   async herp(p, c, r){ const pl=P(p); toVoid(pl,c); render(); await toHand(p,r); shuffle(pl.deck); log(`Sapo, Perereca e Rã: ${p?'oponente busca':'você busca'} ${p?'uma carta':r.def.name}.`); },
   async material(p, c, mic){ const pl=P(p); c.used=true; await activateFx(p,c,true); await toHand(p,mic); shuffle(pl.deck); log(`Material Girl! ${p?'Oponente busca':'Você busca'} Mic Blondie Pop.`); },
   async judas(p, c, x){ const q=1-p, pl=P(p), i=pl.chars.indexOf(x); c.used=true; await activateFx(p,c,true); await sendVoid(p,x);
-    const t=P(q).chars[FR(i)]; if(!t) return; if(noTricks(t)){ render(); return; } detach(P(q),t); pl.chars[i]=t; t.tempCtl={own:q,col:FR(i)}; t.attacked=false; t.direct=false; t.atk2=false; G.settle=t.uid;
+    const t=P(q).chars[FR(i)]; if(!t) return; if(noTricks(t)){ render(); return; }
+    const si=await chooseSlot(p,`Escolha onde ${t.def.name.split(' - ')[0]} vai ficar no seu campo.`,i); await moveCtl([[t,[q,FR(i)],[p,si]]]); detach(P(q),t); pl.chars[si]=t; t.tempCtl={own:q,col:FR(i)}; t.attacked=false; t.direct=false; t.atk2=false; G.settle=t.uid;
     log(`Judas! ${p?'O oponente toma':'Você toma'} o controle de ${t.def.name} até o fim do turno.`); render(); },
   async cyndi(p, c, b){ c.used=true; await activateFx(p,c,true); log('Girls Just Want To Have Fun!'); await A.summon(p,b,await chooseSlot(p,`Escolha onde ${b.def.name.split(' - ')[0]} vai entrar.`)); b.attacked=true; b.atk2=true; render(); },
   async coreo(p, c, x, to){ const pl=P(p); toVoid(pl,c); render(); const from=pl.chars.indexOf(x), o=pl.chars[to]; pl.chars[to]=x; pl.chars[from]=o||null; G.settle=x.uid; log(`Coreografia: ${x.def.name.split(' - ')[0]} muda de coluna.`); render(); },
@@ -1906,8 +1908,9 @@ async function sabrinaFx(p, c){                  // Sabrina - Marionete Humana: 
         if(ok && noTricks(t)){ render(); await activateFx(p,c,true); ok=false; }
         if(ok){
           render(); await activateFx(p,c,true);
-          await moveCtl([[t,[1-p,FR(i)],[p,fi]]]);
-          P(1-p).chars[FR(i)]=null; pl.chars[fi]=t; t.ctrlBy=c.uid; t.attacked=false; t.direct=false; t.atk2=false;
+          const si=await chooseSlot(p,`Escolha onde ${t.def.name.split(' - ')[0]} vai ficar no seu campo.`,fi);   // quem toma o controle escolhe o espaço
+          await moveCtl([[t,[1-p,FR(i)],[p,si]]]);
+          P(1-p).chars[FR(i)]=null; pl.chars[si]=t; t.ctrlBy=c.uid; t.attacked=false; t.direct=false; t.atk2=false;
           log(`Marionete Humana! ${p?'Oponente toma':'Você toma'} o controle de ${t.def.name}.`); render();
         }
       }
@@ -2064,11 +2067,11 @@ async function playFromHand(p, inst, to){         // a carta voa da mão até o 
   await slideCard(from, to, mini(inst), 560, 0, backOf(p), p===0, true);
   G.settle=inst.uid;                                // cai no lugar sem a animação de "aparecer"
 }
-async function chooseSlot(p, prompt){             // invocação por efeito: escolher em qual espaço vai
+async function chooseSlot(p, prompt, def){        // invocação por efeito ou controle tomado: escolher em qual espaço vai (def: escolha da máquina)
   const pl=P(p), free=pl.chars.map((c,i)=>c?null:i).filter(i=>i!=null);
   if(free.length<=1) return free[0];
   if(p===0||NET){ render(); const r=await asOwner(p,()=>pickSlot(prompt||'Escolha o espaço onde o Personagem vai entrar.')); if(r&&r.slot!=null&&!pl.chars[r.slot]) return r.slot; }
-  return free[0];
+  return free.includes(def)?def:free[0];
 }
 async function voidToDeck(p, inst){              // (para efeitos futuros) sai do vazio e volta ao baralho
   const pl=P(p); detach(pl,inst); render();
