@@ -1099,6 +1099,8 @@ img.cry{object-fit:contain;vertical-align:middle}
 .mmrad .mmme{animation:mmhb 1.4s ease-in-out infinite}
 @keyframes mmhb{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.08)}}
 .mmbl .av{border-width:3px!important}
+.hrkp{display:flex;align-items:center;justify-content:center}.hrkp .amvpk{flex:none}
+.pkov .pkhint.pkch{position:absolute;left:0;right:0}
 </style>
 </head>
 <body>
@@ -1471,7 +1473,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261208-012533';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261208-015114';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -4268,8 +4270,8 @@ function titleScreen(){
   requestAnimationFrame(()=>{ const c=trk.children[2]; if(c) car.scrollLeft=c.offsetLeft-(car.clientWidth-c.offsetWidth)/2; fx(); });
   const row=el('div','hrow');                                                    // Pack do dia (esquerda) e evento do dia (direita), meio a meio, com a arte dos banners
   const rkw=ACC.profile?(ACC.profile.rank_wins|0)%3:0;                         // ranqueada: a cada 3 vitórias, 1 carta
-  const pk=el('button','hrk',`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>${ACC.profile?rkw+'/3':'—'}</b><small>${ACC.profile?'vitórias para a carta':'entre para jogar'}</small><i><em style="width:${Math.round(rkw/3*100)}%"></em></i><span>RANQUEADA</span></div>`);
-  pk.onclick=()=>{ sfx('click'); rankScreen(); };
+  const pk=el('button','hrk',`<div class="hrkp" data-pk="ranqueada"></div><div class="hrki"><b>${ACC.profile?rkw+'/3':'—'}</b><small>${ACC.profile?'vitórias para a carta':'entre para jogar'}</small><i><em style="width:${Math.round(rkw/3*100)}%"></em></i><span>RANQUEADA</span></div>`);
+  pk.onclick=()=>{ sfx('click'); rankScreen(); }; pkFill(pk);
   const hc=el('div','hcol'); hc.append(el('button','hrk hfree'),pk); row.appendChild(hc); setTimeout(freeBtn,0);   // pacotes grátis em cima da ranqueada
   const ev=el('button','hev','<span class="hk pve">Evento</span><b>Carregando...</b><small></small>'); ev.onclick=()=>{ sfx('click'); const e=ev._e; if(e) eventOpen(e); else goTab('modes'); }; row.appendChild(ev);
   s.appendChild(row);
@@ -4368,8 +4370,14 @@ function live(d,interactive,fr){ if(!interactive||!fr) return;   // sem animaç�
   host.addEventListener('wheel',e=>{ if(fr.on()){ e.preventDefault(); fr.wheel(e); } },{passive:false}); }
 function make(o){ init(); const d=makePack({...o,img:null}); d.src=o.img||'';   // o.img: endereço da estampa; desenha quando as imagens chegam
   d.set=async p=>{ Object.assign(o,p||{}); const [l,c,i]=await Promise.all([ld(o.logo),ld(o.cof),o.img?ld(o.img):null]); LOGO=l; COF=c; d.paint({...o,img:i}); d.img=i; };
-  d.set(); return d; }
-return {make, live, area:pkArea};
+  d.ready=d.set(); return d; }
+const TH={};
+function thumb(o,w){ const d=document.createElement('div'); d.className='amvpk lite'; d.style.setProperty('--w',w);   // miniatura: desenha uma vez e reaproveita
+  d.innerHTML=`<div class="rot"><div class="fc"><canvas class="f" width="520" height="820"></canvas><div class="sh"></div><div class="cr t"></div><div class="cr b"></div><div class="edge"></div><div class="shn"></div></div></div>`;
+  const k=JSON.stringify(o), cv=d.querySelector('canvas');
+  (TH[k]||(TH[k]=(async()=>{ const m=make({...o}); await m.ready; return m.querySelector('canvas.f'); })())).then(src=>cv.getContext('2d').drawImage(src,0,0));
+  return d; }
+return {make, live, area:pkArea, thumb};
 })();
 function packEl(cfg,opt){                                // pacote padrão (só muda a estampa e os textos, definidos no Arsenal)
   cfg=cfg||{}; opt=opt||{}; const pre=opt.pre||'', q=cfg.q||{};
@@ -4382,6 +4390,7 @@ function packOpen(cfg, ids, opt){                        // abertura: o pacote c
     const pk=packEl(cfg,{refl:true}); ov.appendChild(pk);
     const hint=document.createElement('div'); hint.className='pkhint'; hint.textContent='Toque na tela para abrir o pacote'; ov.appendChild(hint);
     const strip=document.createElement('canvas'); strip.className='pkstrip2'; pk.appendChild(strip);   // a tira de cima que sai quando rasga
+    const hy=hint.getBoundingClientRect().top;   // as dicas ficam sempre na mesma linha
     let x0=null, done=!!opt.noPack; if(done){ pk.remove(); hint.remove(); }   // compra da loja: sem pacote, as cartas aparecem direto
     const tear=()=>{ if(done) return; done=true; hint.remove(); pk.firstChild.style.animation='none'; pk.firstChild.style.transform='none'; try{ opt.sfx&&opt.sfx('tear'); }catch(e){}
       const fcv=pk.querySelector('canvas.f'); if(fcv){ strip.width=fcv.width; strip.height=Math.round(fcv.height*.09); strip.getContext('2d').drawImage(fcv,0,0,fcv.width,strip.height,0,0,fcv.width,strip.height); }
@@ -4395,7 +4404,7 @@ function packOpen(cfg, ids, opt){                        // abertura: o pacote c
       if(!cnt.parentNode) ov.appendChild(cnt); cnt.textContent=`${i+1} / ${ids.length}`;
       const c=document.createElement('div'); c.className='pkcard'; c.style.backgroundImage=`url("${opt.img?opt.img(ids[i]):''}")`; ov.appendChild(c);
       try{ opt.sfx&&opt.sfx('card'); }catch(e){}
-      const ch=document.createElement('div'); ch.className='pkhint pkch'; ch.textContent='Toque na carta para continuar'; ov.appendChild(ch);   // a carta fica até o jogador tocar nela
+      const ch=document.createElement('div'); ch.className='pkhint pkch'; ch.textContent='Toque na carta para continuar'; ch.style.top=hy+'px'; ch.style.bottom='auto'; ov.appendChild(ch);   // a carta fica até o jogador tocar nela
       const next=()=>{ c.removeEventListener('click',next); ch.remove(); c.classList.add('gone'); setTimeout(()=>{ c.remove(); show(i+1); },320); };
       setTimeout(()=>c.addEventListener('click',next),350); };
     const summary=()=>{ cnt.remove(); if(ids.length<=1){ close(); return; }
@@ -4405,6 +4414,8 @@ function packOpen(cfg, ids, opt){                        // abertura: o pacote c
     if(opt.noPack) show(0);
   }); }
 
+function pkFill(root){ root.querySelectorAll('.hrkp[data-pk]').forEach(h=>{ const c=packCfg(h.dataset.pk), q=c.q||{};   // arte do pacote (Arsenal) no lugar do ícone
+  h.replaceChildren(PKM.thumb({img:c.img?encodeURI(c.img):'', logo:PK_LOGO, cof:COF_LOGO, sub:c.sub, title:c.titulo, x:q.x??50, y:q.y??35, zoom:q.zoom||1}, h.dataset.w||'108px')); }); }
 function packCfg(ctx, item){                            // visual do pacote: o do item (pack da loja / evento) ou o padrão do Arsenal para aquele lugar
   const P0=(ARS&&ARS.pacotes)||{}, base=P0[ctx]||{}, own=(item&&((P0.itens||{})[item.id]||item.pacote))||{};   // visual próprio do pack/evento (por id) ou o padrão
   const tit={evento:item&&item.nome, ranqueada:'Ranqueada', gratis:'Pacote grátis', presente:'Presente'}[ctx]||'';
@@ -4423,10 +4434,10 @@ async function freePack(btnEl){                         // pacote grátis (1 car
   if(ACC.profile) ACC.profile.free_pack_at=r.free_pack_at; if(COLL) COLL[r.card]=(COLL[r.card]|0)+1; freeBtn();
   await openPack('gratis',null,[r.card]); }
 function freeBtn(){ const b=document.querySelector('.scr.home .hfree'); if(!b) return;
-  if(!ACC.user){ b.innerHTML=`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>—</b><small>entre para ganhar</small><span>PACOTES GRÁTIS</span></div>`; b.onclick=()=>freePack(null); b.classList.remove('ready'); return; }
+  if(!ACC.user){ b.innerHTML=`<div class="hrkp" data-pk="gratis"></div><div class="hrki"><b>—</b><small>entre para ganhar</small><span>PACOTES GRÁTIS</span></div>`; pkFill(b); b.onclick=()=>freePack(null); b.classList.remove('ready'); return; }
   const fs=freeState(), m=fs.next?Math.max(1,Math.ceil((fs.next-Date.now())/60000)):0;
   b.classList.toggle('ready',fs.n>0); b.onclick=()=>{ sfx('click'); freePack(b); };
-  b.innerHTML=`<div class="hrkp">${PACK_SVG}</div><div class="hrki"><b>${fs.n}/${FREE_MAX}</b><small>${fs.n?'toque para abrir':'próximo em'}${fs.next?` ${fs.n?'· mais 1 em ':''}${Math.floor(m/60)}h ${m%60}m`:''}</small><i><em style="width:${(fs.frac*100).toFixed(2)}%"></em></i><span>PACOTES GRÁTIS</span></div>`; }
+  b.innerHTML=`<div class="hrkp" data-pk="gratis"></div><div class="hrki"><b>${fs.n}/${FREE_MAX}</b><small>${fs.n?'toque para abrir':'próximo em'}${fs.next?` ${fs.n?'· mais 1 em ':''}${Math.floor(m/60)}h ${m%60}m`:''}</small><i><em style="width:${(fs.frac*100).toFixed(2)}%"></em></i><span>PACOTES GRÁTIS</span></div>`; pkFill(b); }
 setInterval(freeBtn,30000);
 const PACK_SVG=`<svg viewBox="0 0 120 170"><defs><linearGradient id="pkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#9a1d00"/></linearGradient></defs><path d="M8 10 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 l8 -6 l8 6 V160 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 l-8 6 l-8 -6 Z" fill="url(#pkg)" stroke="#fff" stroke-width="3"/><rect x="8" y="22" width="104" height="10" fill="#0003"/><rect x="8" y="138" width="104" height="10" fill="#0003"/><image href="Logo/icone-192-v4.png" x="25" y="48" width="70" height="70"/></svg>`;   // pacotinho de cartas (contador da ranqueada)
 const EL_COR={agua:'#0796de',terra:'#410e00',fogo:'#ff0803',ar:'#f2efe9',grama:'#32bf0b',raio:'#fdcd00',metal:'#677d82',escuridao:'#28003b',divino:'#fb9e23'};   // cor de cada tipo
@@ -4859,7 +4870,7 @@ function buyCard(d, c, full, bundle){
     const {data,error}=await SB.rpc('buy_card',{p_card:d.id,p_cur:cur,p_full:!!full});
     if(error||!data||!data.ok){ toast({saldo:'Saldo insuficiente.',fora_da_loja:'Essa carta não está mais na vitrine.'}[data&&data.reason]||'Não foi possível comprar agora.'); return; }
     if(!COLL) COLL={}; COLL[d.id]=data.qty; if(data.avatar && COS && !COS.avatars.includes(d.id)) COS.avatars.push(d.id); ACC.profile.gold=data.total_gold; ACC.profile.crystals=data.total_crystals;
-    closeModal(); vib([30,40,60]); toast(data.avatar?`${d.name} e o avatar são seus!`:`${d.name} foi para a sua coleção!`); accChip(); shopOwned(d.id); spendFx(cur, price, ()=>sfx('heal')); };
+    closeModal(); vib([30,40,60]); accChip(); shopOwned(d.id); spendFx(cur, price, ()=>sfx('heal')); await packOpen({},[d.id],{noPack:true, img:id=>DEFS[id].img, sfx:k=>sfx('click')}); toast(data.avatar?`${d.name} e o avatar são seus!`:`${d.name} foi para a sua coleção!`); };   // a carta aparece grande, como nos packs
   if(full){ row.appendChild(btn(golds(PRICE.normal[st]),'sbuy sec',go('gold'))); row.appendChild(btn(crys(PRICE.crynormal[st]),'sbuy',go('cry'))); }
   else { row.appendChild(btn(golds(c.gold),'sbuy sec',go('gold'))); if(bundle&&c.cry>0) row.appendChild(btn(crys(c.cry),'sbuy',go('cry'))); }   // promoção: só ouro (o 5 estrelas pode ter cristais)
   box.appendChild(row); showModal(box); $('#modal').onclick=e=>{ if(e.target.id==='modal'){ $('#modal').onclick=null; closeModal(); } };
@@ -5073,10 +5084,10 @@ function rankScreen(){                                 // tela da ranqueada: tri
   s.appendChild(el('div','rkbl',`<span>${lo}</span><span>${nxt?`faltam ${hi-h} para ${nxt.n}`:'divisão máxima'}</span><span>${nxt?hi:''}</span>`));
   const w3=(pr.rank_wins|0)%3, st=pr.rank_streak|0, nb=(st+1)>=6?5:(st+1)>=2?st:0;
   const info=el('div','rkinfo');
-  info.appendChild(el('div','rkpk',`<div class="hrkp">${PACK_SVG}</div><div><b>${w3}/3</b><small>vitórias para ganhar 1 carta</small><i><em style="width:${Math.round(w3/3*100)}%"></em></i></div>`));
+  info.appendChild(el('div','rkpk',`<div class="hrkp" data-pk="ranqueada" data-w="82px"></div><div><b>${w3}/3</b><small>vitórias para ganhar 1 carta</small><i><em style="width:${Math.round(w3/3*100)}%"></em></i></div>`));
   const last=el('div','rkhist','<small>Últimas partidas</small><div class="rkres">...</div>'); info.appendChild(last);
   last.appendChild(el('div','rkst',`<small>Sequência de vitórias</small><b>${st}</b><span>${nb?`próxima vitória: +${nb} de honra extra`:'vença 2 seguidas para ganhar honra extra'}</span>`));
-  s.appendChild(info);
+  s.appendChild(info); pkFill(info);
   s.appendChild(btn('Batalhar','breathe rkgo',()=>rankedFlow('ranked')));
   setScreen(s);
   setTimeout(()=>{ const c=trk.children[ci]; if(c) trk.scrollLeft=c.offsetLeft-trk.offsetLeft-(trk.clientWidth-c.offsetWidth)/2; },60);
