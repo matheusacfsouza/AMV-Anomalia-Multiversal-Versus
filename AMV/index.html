@@ -1369,7 +1369,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261207-203105';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261207-215721';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -4861,8 +4861,9 @@ function rankScreen(){                                 // tela da ranqueada: tri
   const s=el('div','scr rksc');
   const top=el('div','rktop'); const bk=el('button','rkback','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12l8 8"/></svg>'); bk.onclick=()=>{ sfx('click'); try{ history.replaceState({s:'modes'},''); }catch(e){} modesScreen(); }; top.appendChild(bk);
   top.appendChild(el('div','rkhon',`${HONOR_ICO}<span>${h}</span>`)); s.appendChild(top);
-  const trk=el('div','rktrk'); const art=d=>{ const r=(ARS&&ARS.ranques||{})[d.n]; return r&&r.file?`url("${vq(r.file.replace('Banners/Ranques/','Banners/Fundos/'))}")`:''; };
-  RANK_DIVS.forEach((d,i)=>{ const c=el('div','rkcol'+(i===ci?' cur':i<ci?' past':' fut')); const a=art(d); if(a) c.style.backgroundImage=`linear-gradient(180deg,#0003,#000b),${a}`;
+  const trk=el('div','rktrk'); const rq=d=>(ARS&&ARS.ranques||{})[d.n]||{}, art=d=>{ const r=rq(d); return r.file?`url("${vq(r.file.replace('Banners/Ranques/','Banners/Fundos/'))}")`:''; };
+  RANK_DIVS.forEach((d,i)=>{ const c=el('div','rkcol'+(i===ci?' cur':i<ci?' past':' fut')); const a=art(d); if(a){ const q={size:100,x:50,y:50,...(rq(d)[i===ci?'w':'f']||{})};   // enquadramento do Arsenal: coluna atual (larga) ou fina
+      c.style.backgroundImage=`linear-gradient(180deg,#0003,#000b),${a}`; c.style.backgroundSize=`100% 100%,auto ${+q.size||100}%`; c.style.backgroundPosition=`0 0,${+q.x}% ${+q.y}%`; }
     c.innerHTML=i===ci?`<b>${d.n}</b>`:`<span>${i<ci?'✓':'🔒'}</span><b>${d.n}</b><small>${d.min}</small>`; trk.appendChild(c); });
   s.appendChild(trk);
   const lo=RANK_DIVS[ci].min, hi=nxt?nxt.min:lo, pct=nxt?Math.max(0,Math.min(100,(h-lo)/(hi-lo)*100)):100;
