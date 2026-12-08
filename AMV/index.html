@@ -1089,6 +1089,9 @@ img.cry{object-fit:contain;vertical-align:middle}
 .pkov .pkstrip2.fly{opacity:1;animation:pkfly .9s cubic-bezier(.3,.1,.6,1) forwards}
 .pkov .amvpk.out{animation:pkout .6s ease-in forwards}
 .pkov .pkhint{position:relative;z-index:6;text-shadow:0 2px 8px #000}.pkov .amvpk .rf{opacity:.14}
+.amvpk .shn{position:absolute;inset:0;overflow:hidden;pointer-events:none}.amvpk .shn::before{content:'';position:absolute;top:0;bottom:0;left:-60%;right:-60%;background:linear-gradient(110deg,#fff0 42%,#ffffff2a 50%,#fff0 58%);animation:pkshn 3.6s ease-in-out infinite}
+@keyframes pkshn{0%{transform:translateX(-35%)}60%,100%{transform:translateX(35%)}}
+.amvpk.lite .rot{transform:none}
 </style>
 </head>
 <body>
@@ -1461,7 +1464,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261208-004329';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261208-005640';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -4340,33 +4343,18 @@ function backFlat(W,H,img,o){ const c=document.createElement('canvas'); c.width=
   if(LOGO){ const lw=W*.34, lh=lw*LOGO.height/LOGO.width; g.globalAlpha=.95; g.drawImage(LOGO,W*.25-lw/2,H*.48-lh/2,lw,lh); g.globalAlpha=1; }   // AMV à esquerda da costura
   if(COF){ const lh=W*.26, lw=lh*COF.width/COF.height; g.globalAlpha=.95; g.drawImage(COF,W*.75-lw/2,H*.48-lh/2,lw,lh); g.globalAlpha=1; }   // cofesoapp à direita
   return c; }
-function makePack(opt){ const d=document.createElement('div'); d.className='amvpk'+(opt.refl?' refl':''); if(opt.w) d.style.setProperty('--w',opt.w);
-  const ROT=`<div class="rot"><div class="fc"><canvas class="f"></canvas><div class="wr t"></div><div class="wr b"></div><div class="sh"></div><div class="env"></div><div class="crk"></div><div class="met"></div><div class="holo"></div><div class="gl"></div><div class="sp"></div><div class="rim"></div><div class="cr t"></div><div class="cr b"></div><div class="cut"></div><div class="cut r"></div><div class="edge"></div></div><div class="bk"><canvas class="b"></canvas><div class="fin"></div><div class="sh"></div><div class="env"></div><div class="crk"></div><div class="met"></div><div class="gl"></div><div class="sp"></div><div class="rim"></div><div class="cr t"></div><div class="cr b"></div><div class="edge"></div></div></div>`; d.innerHTML=ROT+`<div class="rf">${ROT}</div><div class="gs"></div>`;   // reflexo: cópia virada que gira junto
-  d.paint=o=>{ opt={...opt,...o}; const W=520,H=820, k=(opt.curva??60)/100;
-    for(const [cls,fn] of [['f',printFlat],['b',backFlat]]){ const m=moldar(fn(W,H,opt.img,opt),W,H,k); d.querySelectorAll('canvas.'+cls).forEach(cv=>{ cv.width=W; cv.height=H; cv.getContext('2d').drawImage(m,0,0); }); }
-    d.querySelectorAll('.holo').forEach(h=>h.style.opacity=(opt.holo??28)/100); d.classList.toggle('refl',!!opt.refl); };
-  d.tilt=(rx,ry,mx,my)=>{ const st=d.style; st.setProperty('--rx',rx+'deg'); st.setProperty('--ry',ry+'deg'); st.setProperty('--mx',mx+'%'); st.setProperty('--my',my+'%');
-    const a=((ry%360)+540)%360-180; st.setProperty('--ex',(50+a*2.2)+'%'); st.setProperty('--rl',Math.max(0,Math.min(.7,-a/30)).toFixed(2)); st.setProperty('--rr',Math.max(0,Math.min(.7,a/30)).toFixed(2)); };
+function makePack(opt){ const d=document.createElement('div'); d.className='amvpk lite'; if(opt.w) d.style.setProperty('--w',opt.w);   // versão leve: imagem parada, sem 3D
+  d.innerHTML=`<div class="rot"><div class="fc"><canvas class="f"></canvas><div class="sh"></div><div class="cr t"></div><div class="cr b"></div><div class="cut"></div><div class="cut r"></div><div class="edge"></div><div class="shn"></div></div></div>`;
+  d.paint=o=>{ opt={...opt,...o}; const W=520,H=820, k=(opt.curva??60)/100, cv=d.querySelector('canvas.f'); cv.width=W; cv.height=H; cv.getContext('2d').drawImage(moldar(printFlat(W,H,opt.img,opt),W,H,k),0,0); };
+  d.tilt=()=>{};
   d.paint({}); return d; }
 /* balanço parado + reação ao dedo/mouse + arrastar para girar */
-function live(d,interactive,fr){ let t0=performance.now(), hov=null, drag=null, spin=0;
-  const loop=now=>{ if(!d.isConnected){ if(now-t0<3000) requestAnimationFrame(loop); return; } const t=(now-t0)/1000;   // espera entrar na tela; saiu, para
-    let rx=Math.sin(t*.9)*3, ry=Math.sin(t*.6)*9+spin, mx=50+Math.sin(t*.6)*30, my=40+Math.sin(t*.9)*15;
-    if(hov&&!drag){ ry=(hov.x-.5)*30+spin; rx=-(hov.y-.5)*18; mx=hov.x*100; my=hov.y*100; }
-    d.tilt(rx,ry,mx,my); requestAnimationFrame(loop); };
-  requestAnimationFrame(loop); if(!interactive) return;
+function live(d,interactive,fr){ if(!interactive||!fr) return;   // sem animação contínua: só o arraste e o zoom da estampa (Arsenal)
   const host=interactive.nodeType?interactive:d.parentNode;
-  host.addEventListener('pointermove',e=>{ const r=d.getBoundingClientRect(); hov={x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};
-    if(drag){ spin=drag.s+(e.clientX-drag.x)*.7; } });
-  host.addEventListener('pointerleave',()=>{ hov=null; });
-  host.addEventListener('pointerdown',e=>{ if(fr&&fr.on()){ fr.down(e); host.setPointerCapture(e.pointerId); return; } drag={x:e.clientX,s:spin}; host.setPointerCapture(e.pointerId); });
-  host.addEventListener('pointermove',e=>{ if(fr&&fr.on()) fr.move(e); });
-  host.addEventListener('pointerup',()=>{ if(fr) fr.up(); });
-  host.addEventListener('wheel',e=>{ if(fr&&fr.on()){ e.preventDefault(); fr.wheel(e); } },{passive:false});
-  const up=()=>{ if(!drag) return; drag=null; const tgt=Math.round(spin/180)*180, from=spin, ts=performance.now(); const an=n=>{ const p=Math.min(1,(n-ts)/450); spin=from+(tgt-from)*(1-Math.pow(1-p,3)); if(p<1) requestAnimationFrame(an); else spin=tgt%360; }; requestAnimationFrame(an); };
-  host.addEventListener('pointerup',up); host.addEventListener('pointercancel',up); }
-
-
+  host.addEventListener('pointerdown',e=>{ if(fr.on()){ fr.down(e); host.setPointerCapture(e.pointerId); } });
+  host.addEventListener('pointermove',e=>{ if(fr.on()) fr.move(e); });
+  host.addEventListener('pointerup',()=>fr.up()); host.addEventListener('pointercancel',()=>fr.up());
+  host.addEventListener('wheel',e=>{ if(fr.on()){ e.preventDefault(); fr.wheel(e); } },{passive:false}); }
 function make(o){ init(); const d=makePack({...o,img:null}); d.src=o.img||'';   // o.img: endereço da estampa; desenha quando as imagens chegam
   d.set=async p=>{ Object.assign(o,p||{}); const [l,c,i]=await Promise.all([ld(o.logo),ld(o.cof),o.img?ld(o.img):null]); LOGO=l; COF=c; d.paint({...o,img:i}); d.img=i; };
   d.set(); return d; }
