@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /arsenal.json
+Disallow: /version.json
+
+Sitemap: https://amv.cofesoapp.com.br/sitemap.xml

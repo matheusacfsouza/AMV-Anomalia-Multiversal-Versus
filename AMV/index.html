@@ -4,18 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>AMV</title>
-<meta name="description" content="Anomalia Multiversal Versus: jogo de cartas.">
+<title>AMV - Anomalia Multiversal Versus | Jogo de cartas online grátis</title>
+<meta name="description" content="Jogo de cartas online grátis em português. Monte seu baralho, invoque personagens de 8 elementos e jogue contra a máquina, amigos e na ranqueada. Sem baixar nada.">
+<link rel="canonical" href="https://amv.cofesoapp.com.br/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="AMV">
-<meta property="og:title" content="AMV">
-<meta property="og:description" content="Anomalia Multiversal Versus: jogo de cartas.">
+<meta property="og:site_name" content="AMV - Anomalia Multiversal Versus">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="AMV - Anomalia Multiversal Versus | Jogo de cartas online grátis">
+<meta property="og:description" content="Monte seu baralho e enfrente a máquina, amigos e jogadores de todo o Brasil. Grátis, direto no navegador.">
 <meta property="og:url" content="https://amv.cofesoapp.com.br/">
 <meta property="og:image" content="https://amv.cofesoapp.com.br/Logo/preview.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="AMV">
+<meta name="twitter:title" content="AMV - Anomalia Multiversal Versus | Jogo de cartas online grátis">
+<meta name="twitter:description" content="Monte seu baralho e enfrente a máquina, amigos e jogadores de todo o Brasil. Grátis, direto no navegador.">
 <meta name="twitter:image" content="https://amv.cofesoapp.com.br/Logo/preview.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"AMV - Anomalia Multiversal Versus","alternateName":["AMV","Anomalia Multiversal Versus"],"url":"https://amv.cofesoapp.com.br/","image":"https://amv.cofesoapp.com.br/Logo/preview.jpg","inLanguage":"pt-BR","genre":["Jogo de cartas","Card game","Estratégia"],"gamePlatform":["Navegador","Android","iPhone","PC"],"applicationCategory":"GameApplication","operatingSystem":"Web","playMode":["SinglePlayer","MultiPlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"BRL"},"publisher":{"@type":"Organization","name":"cofesoapp","url":"https://cofesoapp.com.br/"},"description":"Jogo de cartas online e grátis em português: monte seu baralho com personagens de 8 elementos e enfrente a máquina, amigos e jogadores de todo o Brasil na ranqueada."}</script>
 <link rel="icon" type="image/png" sizes="192x192" href="Logo/icone-192-v4.png">
 <link rel="icon" type="image/png" sizes="64x64" href="Logo/icone-aba-v4.png">
 <link rel="apple-touch-icon" sizes="180x180" href="Logo/icone-apple-v4.png">
@@ -1081,7 +1085,6 @@ img.cry{object-fit:contain;vertical-align:middle}
 .amvpk .gs{position:absolute;left:8%;right:8%;bottom:-5%;height:7%;background:radial-gradient(closest-side,#000c,#0000);filter:blur(4px);transform:translateX(calc((var(--ry) / 1deg) * -0.6px))}
 .amvpk .rf{position:absolute;left:0;right:0;top:100%;height:100%;margin-top:10px;transform:scaleY(-1);perspective:1600px;opacity:.22;pointer-events:none;-webkit-mask:linear-gradient(to top,#000 0%,#0000 32%);mask:linear-gradient(to top,#000 0%,#0000 32%);display:none}.amvpk.refl .rf{display:block}
 .amvpk.idle .rot{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
-</head><body>
 
 .pkov .amvpk{--w:min(56vw,36vh);animation:pkin .7s cubic-bezier(.2,1.4,.4,1) both}
 .pkov .amvpk.torn>.rot .fc{clip-path:polygon(0 9.5%,100% 8.5%,100% 100%,0 100%)}.pkov .amvpk.torn .cr.t{display:none}
@@ -1106,6 +1109,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 </style>
 </head>
 <body>
+<noscript><div style="padding:24px;color:#fff;font:16px/1.6 system-ui,sans-serif;max-width:640px;margin:0 auto"><h1>AMV - Anomalia Multiversal Versus</h1><p>Jogo de cartas online grátis em português. Monte seu baralho, invoque personagens de 8 elementos e jogue contra a máquina, amigos e na ranqueada. Para jogar, ative o JavaScript do navegador.</p><p><a href="/sobre.html" style="color:#ffd84d">Sobre o jogo e como jogar</a> · <a href="/cartas.html" style="color:#ffd84d">Todas as cartas</a> · <a href="https://cofesoapp.com.br/" style="color:#ffd84d">cofesoapp</a></p></div></noscript>
 <div id="stage">
   <div id="gl"><div id="board"></div></div>
   <div id="screen"></div>
@@ -1477,7 +1481,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261208-143754';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261208-144116';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
