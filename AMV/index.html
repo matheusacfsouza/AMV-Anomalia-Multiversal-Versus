@@ -1101,6 +1101,8 @@ img.cry{object-fit:contain;vertical-align:middle}
 .mmbl .av{border-width:3px!important}
 .hrkp{display:flex;align-items:center;justify-content:center}.hrkp .amvpk{flex:none}
 .pkov .pkhint.pkch{position:absolute;left:0;right:0}
+.hcol{justify-content:stretch!important}.hrow .hcol .hrk,.hrow .hcol .hrk.hfree{flex:1 1 0;height:auto!important;min-height:0;align-self:stretch!important;padding:14px 24px!important;gap:22px}   /* os dois quadros com a mesma altura e alinhados ao quadro do evento */
+.hrow .hcol .hrkp{width:116px!important;height:184px!important;margin:0!important;flex:none}
 </style>
 </head>
 <body>
@@ -1278,7 +1280,7 @@ const on=c=>!!c&&!c.neg;
 const shib=x=>chars(x).some(c=>c.id===153&&on(c));                                 // Shishiba Nibai - Melhor Amigo da Besta: efeitos das BESTAS do dono valem o dobro
 const bx=(c,x)=>{ if(!(c&&c.def.arq&&c.def.arq.includes('Besta'))) return 1; const k=ctrlOf(c); x=k!=null?k:x; return x!=null&&shib(x)?2:1; };   // vale para as Bestas do lado de quem controla o Shishiba
 const colOf=c=>{ const x=ctrlOf(c); return x==null?-1:P(x).chars.indexOf(c); };
-const ma18Lock=(p,c)=>{ const i=P(p).chars.indexOf(c), f=i>=0?P(1-p).chars[i]:null; return !!(f&&f.id===146&&on(f)); };   // MA-18 - Proibido para maiores: quem está na coluna da frente não ataca
+const ma18Lock=(p,c)=>{ const i=P(p).chars.indexOf(c), f=i>=0?P(1-p).chars[FR(i)]:null; return !!(f&&f.id===146&&on(f)); };   // MA-18 - Proibido para maiores: quem está na coluna da frente não ataca
 const noTricks=t=>{ if(!t||t.id!==71||!on(t)||t.nt) return false; t.nt=true; log('Sem Truques! Ou Ken não é afetado por este efeito.'); toast('Sem Truques: sem efeito'); return true; };   // Ou Ken: 1x por turno ignora efeito de Personagem do oponente que o escolhe                                                // Hipnose Vocal: habilidades canceladas até o fim do turno
 const micN=p=>chars(p).reduce((t,c)=>t+c.equips.filter(k=>k.id===66).length,0);   // Mic Blondie Pop: só os Mics do seu lado do campo
 const bpOnField=p=>chars(p).some(isBP);                                            // Debbie Bee - Call Me: um PERSONAGEM "Blondie Pop" seu em campo
@@ -1291,7 +1293,7 @@ function clashVals(p, att, q, tgt){                              // ATQ de batal
   if(att.id===5&&on(att)) a+=300;                                        // Tenshinhan - Kikoho
   if(tgt.id===7) d=Math.max(0,d-300);                           // Yamcha - Autodestruição
   if(tgt.id===38&&on(tgt)) a=Math.max(0,a-500);                          // Antares - Magma vivo: quem ataca perde 500 na fase de dano
-  const front = P(p).chars.indexOf(att)>=0 && P(p).chars.indexOf(att)===P(q).chars.indexOf(tgt);   // Duplo Sentido: só contra a coluna da frente
+  const front = P(p).chars.indexOf(att)>=0 && FR(P(p).chars.indexOf(att))===P(q).chars.indexOf(tgt);   // Duplo Sentido: só contra a coluna da frente
   let ds = !on(att) ? 0 : DS_MASTER.has(att.id) ? Math.floor(d/2) : (front ? (DS[att.id]||0) : 0);   // Mestre do Duplo Sentido vale contra qualquer alvo; o Duplo Sentido comum só contra a coluna da frente
   if(ds && tgt.id===71 && on(tgt) && (!tgt.nt || G.okUid===tgt.uid)) ds=0;      // Ou Ken - Sem Truques: o Duplo Sentido não o afeta se ainda tiver o uso do turno
   return [a+ds, Math.max(0,d-ds)];
@@ -1320,8 +1322,10 @@ const KIND = {char:'Personagem',field:'Campo',support:'Apoiador',item:'Item',too
 
 /* posições (extraídas do esboço 1080x1920) */
 const CHAR_W=215, CHAR_H=301, PW=182, PH=255, SW=112, SH=157, FIELD_W=125, FIELD_H=174, FIELD=[23,873];
+const FR=i=>i<0?-1:2-i;   // coluna da frente: com a mesa espelhada, a coluna i fica de frente para a 2-i do outro lado
 const POS = {
-  1:{ chars:[[182,616],[432,616],[682,616]], powers:[[238,341],[448,341],[659,341]], deck:[34,418], void:[34,618] },
+  1:{ chars:[[682,616],[432,616],[182,616]], powers:[[659,341],[448,341],[238,341]],   // mesa de verdade: o lado do oponente é espelhado (a esquerda dele fica na sua direita)
+      deck:[34,418], void:[34,618] },
   0:{ chars:[[182,1012],[432,1012],[682,1012]], powers:[[238,1333],[449,1333],[660,1333]], deck:[933,1354], void:[933,1155] }
 };
 
@@ -1473,7 +1477,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261208-015114';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261208-143754';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1507,7 +1511,7 @@ function newPlayer(counts){
   return {life:MAX_LIFE, deck:shuffle(ids.map(mk)), hand:[], chars:[null,null,null], powers:[null,null,null], field:null, void:[], turns:0, esf:false};
 }
 function atkOf(p, inst){
-  const col=P(p).chars.indexOf(inst), fr=col>=0?P(1-p).chars[col]:null;
+  const col=P(p).chars.indexOf(inst), fr=col>=0?P(1-p).chars[FR(col)]:null;
   const intim = 400 * P(1-p).chars.filter(c=>c&&c.id===21&&on(c)).length             // Zé do Trovão - Intimidador: -400 em todos os Personagens do oponente
               + (fr&&fr.def.intim&&on(fr) ? 300*bx(fr,1-p) : 0)                                     // Intimidar (Bræður, Arctos, Baribal...): -300 só no Personagem da coluna da frente
               + 200 * P(1-p).chars.filter(c=>c&&c.id===48&&on(c)).reduce((t,c)=>t+(c.cnt|0),0)
@@ -1540,7 +1544,7 @@ function atkOf(p, inst){
 function canAttack(p){ return !(p===G.first && P(p).turns===1); }   // quem começa não ataca no 1º turno
 const canAtk=(p,c)=>(canAttack(p) || !!(c&&c.def.first)) && !ma18Lock(p,c);           // "pode atacar no primeiro turno"
 const pokerFace=c=>{ if(!c||c.id!==56||!on(c)) return false; const x=ctrlOf(c); return x!=null && P(x).hand.filter(k=>k.def.kind==='char'&&isBP(k)).length>=3; };   // Lady Dada - Poker Face: 3 ou mais "Blondie Pop" na mão
-const pereFront=c=>{ if(!c||c.id!==52||!on(c)) return false; const x=ctrlOf(c); if(x==null) return false; const i=P(x).chars.indexOf(c); return !!P(1-x).chars[i]; };   // Perereca Saltadora - Salto em Distância
+const pereFront=c=>{ if(!c||c.id!==52||!on(c)) return false; const x=ctrlOf(c); if(x==null) return false; const i=P(x).chars.indexOf(c); return !!P(1-x).chars[FR(i)]; };   // Perereca Saltadora - Salto em Distância
 const canDirect=c=>!!(c&&(c.direct||c.def.direct||pereFront(c)||pokerFace(c)));               // "pode atacar diretamente"
 
 function detach(pl, inst){
@@ -1617,7 +1621,7 @@ const A = {
   async herp(p, c, r){ const pl=P(p); toVoid(pl,c); render(); await toHand(p,r); shuffle(pl.deck); log(`Sapo, Perereca e Rã: ${p?'oponente busca':'você busca'} ${p?'uma carta':r.def.name}.`); },
   async material(p, c, mic){ const pl=P(p); c.used=true; await activateFx(p,c,true); await toHand(p,mic); shuffle(pl.deck); log(`Material Girl! ${p?'Oponente busca':'Você busca'} Mic Blondie Pop.`); },
   async judas(p, c, x){ const q=1-p, pl=P(p), i=pl.chars.indexOf(x); c.used=true; await activateFx(p,c,true); await sendVoid(p,x);
-    const t=P(q).chars[i]; if(!t) return; if(noTricks(t)){ render(); return; } detach(P(q),t); pl.chars[i]=t; t.tempCtl={own:q,col:i}; t.attacked=false; t.direct=false; t.atk2=false; G.settle=t.uid;
+    const t=P(q).chars[FR(i)]; if(!t) return; if(noTricks(t)){ render(); return; } detach(P(q),t); pl.chars[i]=t; t.tempCtl={own:q,col:FR(i)}; t.attacked=false; t.direct=false; t.atk2=false; G.settle=t.uid;
     log(`Judas! ${p?'O oponente toma':'Você toma'} o controle de ${t.def.name} até o fim do turno.`); render(); },
   async cyndi(p, c, b){ c.used=true; await activateFx(p,c,true); log('Girls Just Want To Have Fun!'); await A.summon(p,b,await chooseSlot(p,`Escolha onde ${b.def.name.split(' - ')[0]} vai entrar.`)); b.attacked=true; b.atk2=true; render(); },
   async coreo(p, c, x, to){ const pl=P(p); toVoid(pl,c); render(); const from=pl.chars.indexOf(x), o=pl.chars[to]; pl.chars[to]=x; pl.chars[from]=o||null; G.settle=x.uid; log(`Coreografia: ${x.def.name.split(' - ')[0]} muda de coluna.`); render(); },
@@ -1688,7 +1692,7 @@ async function doAttack(p, att, tgt){
     else { const [a0,d0]=clashVals(p,att,q,tgt); ok=a0>=d0; }
     if(ok){ await activateFx(q,tgt,true); log('The Sweet Escape! Gwen volta para a mão e o ataque é negado.'); await fieldToHand(q,tgt); G.atkUid=null; render(); return; }
   }
-  if(tgt && tgt.id===71 && on(tgt) && !tgt.nt && on(att) && (DS_MASTER.has(att.id) || (DS[att.id] && P(p).chars.indexOf(att)===P(q).chars.indexOf(tgt)))){   // Ou Ken gasta o Sem Truques contra o Duplo Sentido
+  if(tgt && tgt.id===71 && on(tgt) && !tgt.nt && on(att) && (DS_MASTER.has(att.id) || (DS[att.id] && FR(P(p).chars.indexOf(att))===P(q).chars.indexOf(tgt)))){   // Ou Ken gasta o Sem Truques contra o Duplo Sentido
     tgt.nt=true; G.okUid=tgt.uid; log('Sem Truques! Ou Ken não é afetado pelo Duplo Sentido.'); toast('Sem Truques: sem efeito'); }
   G.preAtk = tgt ? {[att.uid]:atkOf(p,att),[tgt.uid]:atkOf(q,tgt)} : {};   // ATQ de cada um antes da batalha (Bisonn - Impacto Brutal)
   const [a,d] = tgt ? clashVals(p,att,q,tgt) : [atkOf(p,att),0];   // Kikoho, Autodestruição e Duplo Sentido
@@ -1875,15 +1879,15 @@ async function toHand(p, inst){                  // busca: sai do baralho ou do 
 async function sabrinaFx(p, c){                  // Sabrina - Marionete Humana: pode tomar o controle do personagem da coluna da frente
   if(c.id!==23 || !on(c)) return;   // vale em qualquer invocação: normal, adicional ou por efeito de outra carta
   const pl=P(p); {
-      const i=pl.chars.indexOf(c), t=P(1-p).chars[i], fi=freeIdx(pl.chars);
+      const i=pl.chars.indexOf(c), t=P(1-p).chars[FR(i)], fi=freeIdx(pl.chars);
       if(t && fi>=0 && (STARS[t.id]||1)<=4){   // só Personagens de até 4 estrelas
         let ok=true;
         if(p===0||NET){ render(); const r=await pickTarget([t],{prompt:`Marionete Humana: tocar em ${t.def.name.split(' - ')[0]} para tomar o controle (toque fora para recusar).`}); ok=!!r; }
         if(ok && noTricks(t)){ render(); await activateFx(p,c,true); ok=false; }
         if(ok){
           render(); await activateFx(p,c,true);
-          await moveCtl([[t,[1-p,i],[p,fi]]]);
-          P(1-p).chars[i]=null; pl.chars[fi]=t; t.ctrlBy=c.uid; t.attacked=false; t.direct=false; t.atk2=false;
+          await moveCtl([[t,[1-p,FR(i)],[p,fi]]]);
+          P(1-p).chars[FR(i)]=null; pl.chars[fi]=t; t.ctrlBy=c.uid; t.attacked=false; t.direct=false; t.atk2=false;
           log(`Marionete Humana! ${p?'Oponente toma':'Você toma'} o controle de ${t.def.name}.`); render();
         }
       }
@@ -1893,7 +1897,7 @@ const onSummonFx=(p,c)=>asOwner(p,()=>onSummonFx_raw(p,c));   // as escolhas do 
 async function onSummonFx_raw(p, c){                  // efeitos "Quando invocada": rodam em toda invocação (da mão, do baralho, do Vazio ou por efeito de outra carta)
   const pl=P(p); if(!c || !pl.chars.includes(c)) return;
     if(c.id===58 || c.id===59){   // Smiley - Wrecking Ball (destrói) / Taylor Shift - Shake It Off (volta para a mão): Personagem da coluna da frente
-      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
+      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[FR(i)]:null;
       if(t && (STARS[t.id]||1)<=3){   // só Personagem de até 3 estrelas
         const nm=c.id===58?'Wrecking Ball':'Shake It Off', what=c.id===58?'destruir':'devolver para a mão do oponente';
         let ok=true; if(p===0||NET){ render(); ok=!!(await chooseFromList(`${nm}: ${what} ${t.def.name}? (feche para recusar)`,[t])); }
@@ -1915,7 +1919,7 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
         if(pick){ render(); await activateFx(p,c,true); await toHand(p,pick); log(`Trunfo do além! ${p?'Oponente pega':'Você pega'} ${pick.def.name} do Vazio.`); render(); } }
     }
     if(c.id===145){   // Lady Chōhime - Ventos do Arrependimento: Personagem de até 4 estrelas da coluna da frente volta para a mão
-      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[i]:null;
+      const i=pl.chars.indexOf(c), t=i>=0?P(1-p).chars[FR(i)]:null;
       if(t && (STARS[t.id]||1)<=4){ let ok=true;
         if(p===0||NET){ render(); ok=!!(await chooseFromList(`Ventos do Arrependimento: devolver ${t.def.name} para a mão do oponente? (feche para recusar)`,[t])); }
         if(ok && noTricks(t)){ render(); await activateFx(p,c,true); ok=false; }
@@ -1965,7 +1969,7 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
       if(tr){ render(); await activateFx(p,c,true); await toHand(p,tr); if(pl.deck.length) shuffle(pl.deck); log(`Dança da chuva! ${p?'Oponente busca':'Você busca'} Toró.`); render(); }
     }
     if(c.id===38){  // Antares - Virem Cinzas: destrói o Personagem da coluna da frente e depois os seus outros Personagens
-      const i=pl.chars.indexOf(c), t=P(1-p).chars[i];
+      const i=pl.chars.indexOf(c), t=P(1-p).chars[FR(i)];
       if(t){
         let ok;
         if(p===0||NET){ render(); const r=await pickTarget([t],{prompt:`Virem Cinzas: tocar em ${t.def.name.split(' - ')[0]} para destruir (seus outros Personagens também serão destruídos). Toque fora para recusar.`}); ok=!!r; }
@@ -3477,7 +3481,7 @@ async function botTurn(){
   const canBeat=t=>chars(p).some(a=>!a.attacked&&canAtk(p,a)&&wins(a,t));                 // algum Personagem meu já vence esse alvo em batalha?
   const keepCards=()=>pl.hand.length<7;                                                    // com a mão cheia, não vale guardar
   const slotScore=(c,i)=>{                                                                 // quanto vale colocar c na coluna i (olhando a coluna da frente)
-    const t=P(q).chars[i]; let v=projAtk(c);
+    const t=P(q).chars[FR(i)]; let v=projAtk(c);
     if(!t) return v + (c.def.intim||DS[c.id]||c.id===23||c.id===58||c.id===59 ? -150 : 0);   // efeitos de coluna sem alvo: desperdício
     const ta=atkOf(q,t), ton=on(t);
     if(ton && t.def.intim) v-=300;                                                         // o Intimidar dele me tira 300
