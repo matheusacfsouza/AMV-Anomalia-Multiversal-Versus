@@ -10,3 +10,6 @@
 /cenarios.json
   Cache-Control: no-store
   Access-Control-Allow-Origin: *
+/gc-3986f605.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-cache
