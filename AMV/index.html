@@ -1510,7 +1510,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261209-215746';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261209-222427';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1667,6 +1667,9 @@ const A = {
     const t=h[Math.floor(RNGF()*h.length)]; await handToPile(q,t,'void'); log(`Maldição da chama! ${p?'Uma carta da sua mão':'Uma carta da mão do oponente'} (${t.def.name}) vai para o vazio.`); },
   async ze(p, ze, cj){ const pl=P(p); ze.used=true; await activateFx(p,ze,true); await toHand(p,cj); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} "Me dá meu cajado" e busca o Cajado do Zé.`); },
   async propina(p, c){ const pl=P(p), v=500*chars(p).filter(isFC).length; toVoid(pl,c); render(); log(`Propina! ${p?'O oponente ganha':'Você ganha'} ${v} de vida.`); await lifeFx(p, v, ()=>{ pl.life+=v; }); },
+  async advogado(p, c, h, r){ const pl=P(p); c.used=true; await handToPile(p,h,'void'); render();   // Advogado da Família (r: escolha já feita, usada pela máquina)
+    const v=pl.void.filter(isFC); if(!v.length) return; if(!r||!v.includes(r)) r=(p===0||NET)?(await chooseFromList('Advogado da Família: escolha 1 carta "Facção Criminosa" do seu Vazio',v)||v[0]):v[0];
+    await toHand(p,r); log(`Advogado da Família: ${p?'oponente pega':'você pega'} ${r.def.name} do Vazio.`); },
   async rachadinha(p, c){ const t=P(p).void.find(x=>x.id===166); c.used=true; if(!t) return; await toHand(p,t); log(`Rachadinha! ${p?'Oponente pega':'Você pega'} Propina do Vazio.`); },
   async semente(p, c){ const pl=P(p); const v=500*chars(p).filter(isGZ).length; toVoid(pl,c); render(); log(`${p?'Oponente cura':'Você cura'} ${v} de vida.`); await lifeFx(p, v, ()=>{ pl.life+=v; }); },
   async zap(p, c, t){ toVoid(P(p),c); render(); await sendVoid(1-p,t); log(`${c.def.name} destrói ${t.def.name}!`); },
@@ -2549,10 +2552,7 @@ function actionsFor(p, inst, where){
     if(inst.id===158){ const fv=pl.void.filter(isFC);   // Advogado da Família: 1 carta da mão para o Vazio, 1 "Facção Criminosa" do Vazio para a mão
       add('Efeito: Advogado da Família', inst.used?'Já usado neste turno.':(!pl.hand.length?'Você precisa ter 1 carta na mão.':(fv.length||pl.hand.some(isFC)?null:'Não há carta "Facção Criminosa" no seu Vazio.')), async()=>{
         const h=await chooseFromList('Advogado da Família: escolha 1 carta da sua mão para enviar ao Vazio',pl.hand); if(!h) return;
-        inst.used=true; await handToPile(p,h,'void'); render();
-        const v=pl.void.filter(isFC); if(!v.length) return;
-        const r=await chooseFromList('Advogado da Família: escolha 1 carta "Facção Criminosa" do seu Vazio',v)||v[0];
-        await toHand(p,r); log(`Advogado da Família: ${p?'oponente pega':'você pega'} ${r.def.name} do Vazio.`);
+        await A.advogado(p,inst,h);
       }); }
     if(inst.id===55) add('Efeito: Material Girl', inst.used?'Já usado neste turno.':(pl.deck.some(x=>x.id===66)?null:'Não há "Mic Blondie Pop" no baralho.'), async()=>await A.material(p,inst,pl.deck.find(x=>x.id===66)));
     if(inst.id===56){ const ok=chars(p).filter(x=>x!==inst&&isBP(x)&&P(q).chars[pl.chars.indexOf(x)]);
@@ -3713,6 +3713,13 @@ async function botTurn(){
     if(x.id===150 && !x.used && on(x) && P(q).deck.length){ await A.saci(p,x); if(!await pause(800)) return; }
     if(x.id===141 && !x.used && on(x)){ const o=chars(p).filter(k=>k!==x&&!k.equips.length).sort((a,b)=>atkOf(p,a)-atkOf(p,b))[0]; const v=o?Math.floor(atkOf(p,o)/2):0;
       if(o && (v>=P(q).life || (atkOf(p,o)<=1000 && v>=400))){ await A.executor(p,x,o); if(G.over||!await pause(800)) return; } } }
+  // 7b1b) Facção Criminosa (158-168)
+  for(const id of [159,158]){ c=hand(id); if(c && freeP() && !supports(p).some(x=>x.id===id) && [...pl.hand,...chars(p),...pl.void].some(isFC)){ await A.support(p,c); if(!await pause(700)) return; } }
+  for(const sp of supports(p).filter(x=>x.id===158&&!x.used&&on(x))){ const v=pl.void.filter(isFC).sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1)), h=pl.hand.filter(x=>!isFC(x)).sort((a,b)=>(STARS[a.id]||1)-(STARS[b.id]||1))[0];
+    if(v.length && h && (STARS[v[0].id]||1)>(STARS[h.id]||1)){ await A.advogado(p,sp,h,v[0]); if(!await pause(800)) return; } }
+  for(const tl of pl.hand.filter(x=>x.id===165)){ const g=chars(p).filter(x=>toolOk(tl,x)&&canEquip(tl,x)).sort((a,b)=>atkOf(p,b)-atkOf(p,a))[0]; if(g){ await A.tool(p,tl,g); if(!await pause(800)) return; } }
+  for(const x of chars(p)) if(x.id===161 && !x.used && on(x) && pl.void.some(k=>k.id===166)){ await A.rachadinha(p,x); if(!await pause(800)) return; }
+  c=hand(166); if(c && chars(p).filter(isFC).length>=2 || (c && chars(p).some(isFC) && pl.life<3000)){ await A.propina(p,c); if(!await pause(800)) return; }
   // 7b2) cartas 5 estrelas novas
   for(const x of chars(p)){ if(G.over) return;
     if(x.id===72 && !x.used && on(x)){ const n=chars(p).filter(k=>k.own!=null&&k.own!==p).length; if(n){ await A.dmgFx(p,x,500*n,'Lamento dos Falecidos!'); if(G.over||!await pause(800)) return; } }
