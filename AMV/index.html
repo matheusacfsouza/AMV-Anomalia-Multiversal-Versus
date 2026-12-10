@@ -646,7 +646,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .stav .av{width:150px;height:150px;border-radius:50%;border:5px solid #fff}.stinfo{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
 .stinfo b{font-size:40px}.stinfo small{font-size:28px;color:#cfd6e0}.ststrip{display:flex;gap:8px;margin-top:6px}
 .stm2{width:72px;height:101px;border-radius:6px;background:center/100% 100%;box-shadow:0 3px 8px #000a}
-.avgrid{display:grid;grid-template-columns:repeat(4,170px);gap:22px}
+.avgrid{display:grid;grid-template-columns:repeat(4,170px);gap:22px;max-height:790px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px;flex-shrink:0}   /* lista de avatares rola para cima e para baixo */
 .avgrid .av{width:170px;height:170px;cursor:pointer;border-color:#555}
 .avgrid .av.sel{border-color:#ffd84d;box-shadow:0 0 24px #ffd84d}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:18px;width:820px;background:#fff;color:#222;border-radius:20px;font-size:38px;font-weight:700;padding:20px;cursor:pointer;border:0;font-family:inherit}
@@ -1511,7 +1511,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261209-234823';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261209-235752';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
