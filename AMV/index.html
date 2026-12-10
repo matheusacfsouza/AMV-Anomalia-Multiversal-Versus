@@ -1295,10 +1295,11 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   165:{id:165,name:'Ferramenta Com Numeração Raspada',kind:'tool',img:'Cartas/Ferramenta - Ferramenta Com Numeração Raspada.jpg'},
   166:{id:166,name:'Propina',kind:'item',img:'Cartas/Item - Propina.jpg'},
   167:{id:167,name:'Laranja - Facção Criminosa',kind:'char',atk:1600,arq:['Estrategista'],el:'grama',img:'Cartas/Laranja - Facção Criminosa.jpg'},
-  168:{id:168,name:'Miliciano - Facção Criminosa',kind:'char',atk:1700,arq:['Atirador'],el:'metal',img:'Cartas/Miliciano - Facção Criminosa.jpg'}
+  168:{id:168,name:'Miliciano - Facção Criminosa',kind:'char',atk:1700,arq:['Atirador'],el:'metal',img:'Cartas/Miliciano - Facção Criminosa.jpg'},
+  169:{id:169,name:'Viúva Umbra',kind:'char',atk:1300,arq:['Inseto','Espiritual'],el:'escuridao',img:'Cartas/Viúva Umbra.jpg'}
 };   // 135+: fseek = ao ser invocado busca o Campo indicado do baralho ou do Vazio   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
 /* estrelas: 1 a 3 = até 3 cópias, 4 = 1 cópia, 5 = só 1 carta de 5 estrelas no baralho inteiro */
-const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4};   // estrelas = as da carta (não dependem do número de habilidades)
+const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2};   // estrelas = as da carta (não dependem do número de habilidades)
 const maxCopies=id=>{ const st=STARS[id]||1; return st>=4?2:3; };
 const STAR_CAP={5:2,4:8};   // máximo de cartas no baralho por estrela
 const starTotal=(c,st)=>Object.keys(c).reduce((t,k)=>t+((STARS[k]||1)===st?(c[k]|0):0),0);
@@ -1510,7 +1511,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261209-222427';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261209-234823';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1782,6 +1783,11 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
     if(cl.id===6) await chaosFx(pl_,cl,pw,cw);          // Chaos foi destruído em batalha
   }
   for(const [pw,cw,pl_,cl] of sides){ if(G.over) return;
+    if(cl.id===169 && on(cl)){   // Viúva Umbra - Acidente Aracnídico: 400 de dano e pode destruir quem a destruiu (3 estrelas ou menos)
+      await activateFx(pl_,cl,false); credit(pl_,cl,400); log(`Acidente Aracnídico! ${pl_?'Você recebe':'O oponente recebe'} 400 de dano.`); await damage(pw,400); if(G.over) return;
+      if(P(pw).chars.includes(cw) && (STARS[cw.id]||1)<=3){ let ok=true;
+        if(pl_===0||NET){ render(); ok=!!(await asOwner(pl_,()=>chooseFromList(`Acidente Aracnídico: destruir ${cw.def.name.split(' - ')[0]}? (feche para recusar)`,[cw]))); }
+        if(ok && !survive(cw)){ log(`Acidente Aracnídico! ${cw.def.name} é destruído.`); await sendVoid(pw,cw); render(); } } }
     if(cl.id===160 && cl.cbem){ cl.cbem=false;   // Autoproclamado Cidadão de Bem - Esse me Representa!
       const ow=cl.own!=null?cl.own:pl_, fc=P(ow).deck.filter(isFC);
       if(P(ow).void.includes(cl) && fc.length){ let pick=null;
