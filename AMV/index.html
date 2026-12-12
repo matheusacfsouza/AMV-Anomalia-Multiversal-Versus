@@ -1296,10 +1296,24 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   166:{id:166,name:'Propina',kind:'item',img:'Cartas/Item - Propina.jpg'},
   167:{id:167,name:'Laranja - Facção Criminosa',kind:'char',atk:1600,arq:['Estrategista'],el:'grama',img:'Cartas/Laranja - Facção Criminosa.jpg'},
   168:{id:168,name:'Miliciano - Facção Criminosa',kind:'char',atk:1700,arq:['Atirador'],el:'metal',img:'Cartas/Miliciano - Facção Criminosa.jpg'},
-  169:{id:169,name:'Viúva Umbra',kind:'char',atk:1300,arq:['Inseto','Espiritual'],el:'escuridao',img:'Cartas/Viúva Umbra.jpg'}
+  169:{id:169,name:'Viúva Umbra',kind:'char',atk:1300,arq:['Inseto','Espiritual'],el:'escuridao',img:'Cartas/Viúva Umbra.jpg'},
+  170:{id:170,name:'Odin - Flagelos Vermelhos',kind:'char',atk:1900,arq:['Lutador','Espadachim'],el:'metal',img:'Cartas/Odin - Flagelos Vermelhos.jpg'},
+  171:{id:171,name:'Tyr - Flagelos Vermelhos',kind:'char',atk:1800,arq:['Espadachim'],el:'metal',img:'Cartas/Tyr - Flagelos Vermelhos.jpg'},
+  172:{id:172,name:'Ve - Flagelos Vermelhos',kind:'char',atk:1000,arq:['Invocador'],el:'ar',direct:true,img:'Cartas/Ve - Flagelos Vermelhos.jpg'},
+  173:{id:173,name:'Visco - Flagelos Vermelhos',kind:'char',atk:1500,arq:['Estrategista','Planta'],el:'grama',img:'Cartas/Visco - Flagelos Vermelhos.jpg'},
+  174:{id:174,name:'Heimdall - Flagelos Vermelhos',kind:'support',img:'Cartas/Apoiador - Heimdall - Flagelos Vermelhos.jpg'},
+  175:{id:175,name:'Vili - Flagelos Vermelhos',kind:'support',img:'Cartas/Apoiador - Vili - Flagelos Vermelhos.jpg'},
+  176:{id:176,name:'Baldr - Flagelos Vermelhos',kind:'char',atk:2400,arq:['Lutador','Espadachim'],el:'raio',img:'Cartas/Baldr - Flagelos Vermelhos.jpg'},
+  177:{id:177,name:'Espada de Baldr',kind:'tool',img:'Cartas/Ferramenta - Espada de Baldr.jpg'},
+  178:{id:178,name:'Gungnir',kind:'tool',img:'Cartas/Ferramenta - Gungnir.jpg'},
+  179:{id:179,name:'Freyr - Flagelos Vermelhos',kind:'char',atk:1600,arq:['Invocador'],el:'agua',img:'Cartas/Freyr - Flagelos Vermelhos.jpg'},
+  180:{id:180,name:'Hodr - Flagelos Vermelhos',kind:'char',atk:2600,arq:['Atirador'],el:'metal',img:'Cartas/Hodr - Flagelos Vermelhos.jpg'},
+  181:{id:181,name:'Convocação Real',kind:'item',img:'Cartas/Item - Convocação Real.jpg'},
+  182:{id:182,name:'Legado de Baldr',kind:'item',img:'Cartas/Item - Legado de Baldr.jpg'},
+  183:{id:183,name:'Loki - Flagelos Vermelhos',kind:'char',atk:1700,arq:['Estrategista'],el:'escuridao',img:'Cartas/Loki - Flagelos Vermelhos.jpg'}
 };   // 135+: fseek = ao ser invocado busca o Campo indicado do baralho ou do Vazio   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
 /* estrelas: 1 a 3 = até 3 cópias, 4 = 1 cópia, 5 = só 1 carta de 5 estrelas no baralho inteiro */
-const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2};   // estrelas = as da carta (não dependem do número de habilidades)
+const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2,170:4,171:4,172:1,173:2,174:3,175:2,176:5,177:4,178:4,179:3,180:5,181:3,182:2,183:4};   // estrelas = as da carta (não dependem do número de habilidades)
 const maxCopies=id=>{ const st=STARS[id]||1; return st>=4?2:3; };
 const STAR_CAP={5:2,4:8};   // máximo de cartas no baralho por estrela
 const starTotal=(c,st)=>Object.keys(c).reduce((t,k)=>t+((STARS[k]||1)===st?(c[k]|0):0),0);
@@ -1342,11 +1356,12 @@ const itemTargets=(q,list)=>list.filter(t=>!waterShield(q,t));
 for(const i in DEFS) DEFS[i].gz=/Guerreiros Z/.test(DEFS[i].name);
 const isGZ=c=>!!(c&&c.def.gz);
 const isDSL=c=>/Da Shui Long/.test(c.def.name);
-const isFC=c=>!!c&&/Facção Criminosa/.test(c.def.name);   // "Facção Criminosa": pelo nome da carta
+const isFC=c=>!!c&&/Facção Criminosa/.test(c.def.name);
+const isFV=c=>!!c&&/Flagelos Vermelhos/.test(c.def.name);   // "Flagelos Vermelhos": pelo nome da carta   // "Facção Criminosa": pelo nome da carta
 const placedAt=(c,col)=>{ const x=ctrlOf(c); return x!=null && !!c.pcol && c.pcol[0]===x && c.pcol[1]===col && P(x).chars.indexOf(c)===col; };   // colocada nessa coluna e ainda nela (0 = esquerda, 2 = direita, do ponto de vista de quem jogou)
 const oppPowers=q=>[...P(q).powers.filter(Boolean), ...(P(q).field?[P(q).field]:[]), ...chars(q).flatMap(c=>c.equips)];
 const TOOL_FOR={17:1,22:21};   // 165 (Numeração Raspada): só Personagem "Facção Criminosa"                                   // Ferramenta -> Personagem que pode equipá-la
-const toolOk=(t,c)=>!!c && ((DEFS[t.id]||{}).elTool ? c.def.el===DEFS[t.id].elTool : t.id===66 ? isBP(c) : t.id===165 ? isFC(c) : c.id===TOOL_FOR[t.id]);   // Ferramentas de tipo: só Personagem daquele tipo   // Mic Blondie Pop: qualquer Personagem "Blondie Pop"
+const toolOk=(t,c)=>!!c && ((DEFS[t.id]||{}).elTool ? c.def.el===DEFS[t.id].elTool : t.id===66 ? isBP(c) : t.id===165 ? isFC(c) : t.id===177 ? [170,176].includes(c.id) : t.id===178 ? c.id===170 : c.id===TOOL_FOR[t.id]);   // Ferramentas de tipo: só Personagem daquele tipo   // Mic Blondie Pop: qualquer Personagem "Blondie Pop"
 const canEquip=(t,c)=>toolOk(t,c) && c.equips.length<2;
 const ELEM = {terra:{n:'Terra',c:'#410e00'},grama:{n:'Grama',c:'#32bf0b'},agua:{n:'Água',c:'#0796de'},fogo:{n:'Fogo',c:'#ff0803'},ar:{n:'Ar',c:'#f2efe9'},raio:{n:'Raio',c:'#fdcd00'},metal:{n:'Metal',c:'#677d82'},escuridao:{n:'Escuridão',c:'#28003b'},divino:{n:'Divino',c:'#fb9e23'}};
 for(const i in DEFS) if(DEFS[i].kind==='char' && !DEFS[i].el) DEFS[i].el = (i==3?'grama':'terra');
@@ -1511,7 +1526,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261212-140503';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261212-183149';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1549,7 +1564,8 @@ function atkOf(p, inst){
   const intim = 400 * P(1-p).chars.filter(c=>c&&c.id===21&&on(c)).length             // Zé do Trovão - Intimidador: -400 em todos os Personagens do oponente
               + (fr&&fr.def.intim&&on(fr) ? 300*bx(fr,1-p) : 0)                                     // Intimidar (Bræður, Arctos, Baribal...): -300 só no Personagem da coluna da frente
               + 200 * P(1-p).chars.filter(c=>c&&c.id===48&&on(c)).reduce((t,c)=>t+(c.cnt|0),0)
-              + 200 * P(1-p).chars.filter(c=>c&&c.id===70&&on(c)).length * P(1-p).void.filter(c=>c.def.kind==='char'&&c.def.el==='grama').length;   // Hyggdrasil - Raízes Profundas: -200 por GRAMA no vazio do dono da Hyggdrasil   // Cururu - Afundem no Pântano: -200 por turno em campo (contador)
+              + 200 * P(1-p).chars.filter(c=>c&&c.id===70&&on(c)).length * P(1-p).void.filter(c=>c.def.kind==='char'&&c.def.el==='grama').length
+              + (col>=0 ? 300 * supports(1-p).filter(c=>c.id===175&&on(c)).length * [...chars(0),...chars(1)].filter(isFV).length : 0);   // Vili: -300 por Personagem "Flagelos Vermelhos" em campo   // Hyggdrasil - Raízes Profundas: -200 por GRAMA no vazio do dono da Hyggdrasil   // Cururu - Afundem no Pântano: -200 por turno em campo (contador)
   if(inst.tmp!=null) return Math.max(0, inst.tmp - intim);                       // Autoescola: ATQ final até o fim do turno
   let a;
   {
@@ -1563,7 +1579,9 @@ function atkOf(p, inst){
   if(isBP(inst) && P(p).chars.includes(inst)) a += 300 * micN(p);              // Mic Blondie Pop: +300 por Mic do seu lado
   if(inst.id===48&&on(inst)) a += 200 * ownPl(inst,P(p)).void.filter(isHerp).length;   // Cururu - Vingança dos Herpetos
   const fo=fieldOn(); if(fo && fo.def.boost && inst.def.el===fo.def.boost) a += 300;     // Campos de tipo (Toró, Blackout, Cumulonimbus...): +300 no tipo
-  a += 400 * inst.equips.filter(k=>k.id!==66&&k.id!==165&&!k.def.elTool).length;
+  a += 400 * inst.equips.filter(k=>k.id!==66&&k.id!==165&&k.id!==177&&k.id!==178&&!k.def.elTool).length;
+  a += 500 * inst.equips.filter(k=>k.id===177).length - 1000 * inst.equips.filter(k=>k.id===178).length;   // Espada de Baldr +500 · Gungnir -1000
+  if(inst.id===180 && on(inst) && ownPl(inst,P(p)).void.some(c=>c.id===176)) a += 500;   // Hodr - Armadilha Perfeita
   if(isFC(inst) && P(p).chars.includes(inst)) a += 500 * chars(p).reduce((t,x)=>t+x.equips.filter(k=>k.id===165).length,0);   // Ferramenta Com Numeração Raspada: +500 em todos os "Facção Criminosa" do seu lado
   a += inst.perm||0;   // Cidadão Trabalhador: bônus permanente
   for(const k of inst.equips) if(k.def.elTool) a += 200 * chars(p).filter(x=>x.def.el===k.def.elTool).length;   // Ferramentas de tipo: +200 por Personagem do tipo no seu campo                                                 // Kaioken: +400 cada (pode ter vários)
@@ -1581,7 +1599,7 @@ function canAttack(p){ return !(p===G.first && P(p).turns===1); }   // quem come
 const canAtk=(p,c)=>(canAttack(p) || !!(c&&c.def.first)) && !ma18Lock(p,c);           // "pode atacar no primeiro turno"
 const pokerFace=c=>{ if(!c||c.id!==56||!on(c)) return false; const x=ctrlOf(c); return x!=null && P(x).hand.filter(k=>k.def.kind==='char'&&isBP(k)).length>=3; };   // Lady Dada - Poker Face: 3 ou mais "Blondie Pop" na mão
 const pereFront=c=>{ if(!c||c.id!==52||!on(c)) return false; const x=ctrlOf(c); if(x==null) return false; const i=P(x).chars.indexOf(c); return !!P(1-x).chars[FR(i)]; };   // Perereca Saltadora - Salto em Distância
-const canDirect=c=>!!(c&&(c.direct||c.def.direct||pereFront(c)||pokerFace(c)));               // "pode atacar diretamente"
+const canDirect=c=>!!(c&&(c.direct||c.def.direct||pereFront(c)||pokerFace(c)||(c.equips||[]).some(k=>k.id===178)));   // Ve e Gungnir: atacam direto               // "pode atacar diretamente"
 
 function detach(pl, inst){
   let i;
@@ -1600,7 +1618,7 @@ function toVoid(pl, inst){
   if(hyg.length){ hyg.forEach(h=>{ h.cnt=(h.cnt|0)+1; pl.life+=500; }); log(`Nasce Mais Uma Cabeça! Hyggdrasil ganha um marcador e ${pl===P(0)?'você ganha':'o oponente ganha'} ${500*hyg.length} de vida.`); toast('Hyggdrasil: +500 de vida'); }   // Hyggdrasil: GRAMA seu destruído
   if(inst.equips.length){ inst.equips.forEach(k=>{ k.equipTo=null; detach(pl,k); ownPl(k,pl).void.push(k); }); inst.equips=[]; }
   if(inst.equipTo){ const g=inst.equipTo; g.equips=g.equips.filter(k=>k!==inst); inst.equipTo=null; }
-  inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null;   // contador recomeça ao trocar de zona
+  inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null; inst.used2=false;   // contador recomeça ao trocar de zona
   ownPl(inst,pl).void.push(inst);
   releaseCtl(inst);
 }
@@ -1667,6 +1685,10 @@ const A = {
   async muhriqa(p, c){ const q=1-p, h=P(q).hand; c.used=true; if(!h.length) return; await activateFx(p,c,true);
     const t=h[Math.floor(RNGF()*h.length)]; await handToPile(q,t,'void'); log(`Maldição da chama! ${p?'Uma carta da sua mão':'Uma carta da mão do oponente'} (${t.def.name}) vai para o vazio.`); },
   async ze(p, ze, cj){ const pl=P(p); ze.used=true; await activateFx(p,ze,true); await toHand(p,cj); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} "Me dá meu cajado" e busca o Cajado do Zé.`); },
+  async convoca(p, c, r){ const pl=P(p); toVoid(pl,c); render(); if(!r||!pl.void.includes(r)) r=pl.void.find(isFV); if(!r) return; await toHand(p,r); log(`Convocação Real! ${p?'Oponente pega':'Você pega'} ${r.def.name} do Vazio.`); },
+  async legado(p, c){ const pl=P(p); toVoid(pl,c); render(); const e=pl.void.find(x=>x.id===177); if(!e||!pl.void.some(x=>x.id===176)) return; await toHand(p,e); log(`Legado de Baldr! ${p?'Oponente pega':'Você pega'} Espada de Baldr do Vazio.`); },
+  async baldr1(p, c, r){ c.used=true; const pl=P(p), d=pl.deck.filter(isFV); if(!d.length) return; if(!r||!d.includes(r)) r=d[0]; await toHand(p,r); shuffle(pl.deck); log(`Capitão dos Flagelos! ${p?'Oponente busca':'Você busca'} ${p?'uma carta':r.def.name}.`); },
+  async baldr2(p, c){ c.used2=true; const pl=P(p), e=pl.deck.find(x=>x.id===177); if(!e) return; await toHand(p,e); shuffle(pl.deck); log(`Pronto para a Batalha! ${p?'Oponente busca':'Você busca'} Espada de Baldr.`); },
   async propina(p, c){ const pl=P(p), v=500*chars(p).filter(isFC).length; toVoid(pl,c); render(); log(`Propina! ${p?'O oponente ganha':'Você ganha'} ${v} de vida.`); await lifeFx(p, v, ()=>{ pl.life+=v; }); },
   async advogado(p, c, h, r){ const pl=P(p); c.used=true; await handToPile(p,h,'void'); render();   // Advogado da Família (r: escolha já feita, usada pela máquina)
     const v=pl.void.filter(isFC); if(!v.length) return; if(!r||!v.includes(r)) r=(p===0||NET)?(await chooseFromList('Advogado da Família: escolha 1 carta "Facção Criminosa" do seu Vazio',v)||v[0]):v[0];
@@ -1728,8 +1750,18 @@ async function roubaFaz(pw, cw, v){   // Candidato Ideal - Rouba mas Faz: ganha 
 async function doAttack(p, att, tgt){
   G.okUid=null;
   const q=1-p;
-  if((att.id===57||att.id===154) && on(att) && !att.atk2){ att.atk2=true; att.attacked=false; } else att.attacked=true;   // Britney - Oops! I Did It Again: 2 ataques
+  if((att.id===57||att.id===154||att.id===170) && on(att) && !att.atk2){ att.atk2=true; att.attacked=false; } else att.attacked=true;   // Britney - Oops! I Did It Again: 2 ataques
   G.atkUid = att.uid;
+  if(tgt && att.equips.some(k=>k.id===177) && !noTricks(tgt)){ tgt.neg=true; log(`Espada de Baldr! ${tgt.def.name} perde as habilidades até o fim do turno.`); toast('Espada de Baldr'); render(); }   // cancela as habilidades do alvo
+  if(tgt && tgt.id===183 && on(tgt) && tgt.lk!==G.turnNo){   // Loki - Era apenas uma Ilusão: 1x por turno nega o ataque contra ele
+    tgt.lk=G.turnNo; await activateFx(q,tgt,true); log('Era apenas uma Ilusão! O ataque contra Loki é negado.'); toast('Ataque negado!'); G.atkUid=null; render(); return; }
+  if(tgt && tgt.id===179 && on(tgt) && tgt.fy!==G.turnNo && freeIdx(P(q).chars)>=0){   // Freyr - Skíðblaðnir: 1x por turno muda de coluna, nega o ataque e ganha 1000 de vida
+    let ok; if(q===0||NET){ render(); ok=!!(await asOwner(q,()=>chooseFromList('Skíðblaðnir: mudar Freyr de coluna, negar o ataque e ganhar 1000 de vida? (feche para recusar)',[tgt]))); }
+    else { const [a0,d0]=clashVals(p,att,q,tgt); ok=a0>=d0; }
+    if(ok){ tgt.fy=G.turnNo; await activateFx(q,tgt,true); const from=P(q).chars.indexOf(tgt); render();
+      const to=await asOwner(q,()=>chooseSlot(q,'Skíðblaðnir: escolha a nova coluna de Freyr.',freeIdx(P(q).chars)));
+      if(to!=null && to!==from){ await moveCtl([[tgt,[q,from],[q,to]]]); P(q).chars[from]=null; P(q).chars[to]=tgt; }
+      log('Skíðblaðnir! Freyr muda de coluna e o ataque é negado.'); toast('Ataque negado!'); await lifeFx(q,1000,()=>{ P(q).life+=1000; }); G.atkUid=null; render(); return; } }
   if(tgt && tgt.id===57 && on(tgt) && !tgt.hm){   // Britney - Hit Me Baby One More Time: nega o 1º ataque do turno contra ela
     tgt.hm=true; log('Hit Me Baby One More Time! O ataque contra Britney Sparks é negado.'); toast('Ataque negado!'); await activateFx(q,tgt,true); G.atkUid=null; render(); return; }
   if(tgt && tgt.id===63 && on(tgt)){                // Gwen Starfunny - The Sweet Escape: pode voltar para a mão e negar o ataque
@@ -1753,7 +1785,11 @@ async function doAttack(p, att, tgt){
   if(tgt && d!==atkOf(q,tgt)) await tweenChip(tgt.uid, atkOf(q,tgt), d);
   await clash(att, tgt, p);
   if(tgt && tgt.id===53 && on(tgt)){ log(`Pele dura! ${p?'O oponente recebe':'Você recebe'} 300 de dano.`); toast('Pele dura: 300 de dano'); await damage(p,300); if(G.over) return; }   // Rã Imundo
-  if(!tgt){ credit(p,att,a); await damage(q, a); G.atkUid=null; render(); return; }
+  if(!tgt){ credit(p,att,a); await damage(q, a);
+    if(!G.over && att.id===172 && on(att)){ const sp=P(p).deck.filter(c=>c.def.kind==='support'&&isFV(c));   // Ve - Tiro de Aviso
+      if(sp.length){ let pick=sp[0]; if(p===0||NET){ render(); pick=await asOwner(p,()=>chooseFromList('Tiro de Aviso: escolha 1 Apoiador "Flagelos Vermelhos" do baralho',sp))||sp[0]; }
+        await toHand(p,pick); shuffle(P(p).deck); log(`Tiro de Aviso! ${p?'Oponente busca':'Você busca'} ${p?'um Apoiador':pick.def.name}.`); } }
+    G.atkUid=null; render(); return; }
   if(a>d){
     const sv=survive(tgt); if(!sv) await battleGone(q,tgt,att,p); render();
     credit(p,att,a-d); await damage(q, a-d);
@@ -1794,6 +1830,13 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
         if(ow===0||NET){ render(); pick=await asOwner(ow,()=>chooseFromList('Esse me Representa!: adicionar 1 carta "Facção Criminosa" do baralho à mão? (feche para recusar)',fc)); }
         else pick=fc.sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0];
         if(pick){ await toHand(ow,pick); shuffle(P(ow).deck); log(`Esse me Representa! ${ow?'Oponente busca':'Você busca'} ${ow?'uma carta':pick.def.name}.`); } } }
+    if(cw.id===171 && on(cw)){   // Tyr - Tributo de Guerra: dano igual à metade do ATQ do destruído
+      const v=Math.floor(((G.preAtk||{})[cl.uid]|0)/2); if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,v); log(`Tributo de Guerra! ${pw?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(pl_,v); if(G.over) return; } }
+    if(cw.id===180 && on(cw) && supports(pl_).length){   // Hodr - Algoz dos Apoiadores: destrói 1 Apoiador do oponente
+      const sp=supports(pl_); let t=sp[0]; if(pw===0||NET){ render(); t=await asOwner(pw,()=>chooseFromList('Algoz dos Apoiadores: escolha 1 Apoiador do oponente para destruir',sp))||sp[0]; }
+      else t=[...sp].sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0];
+      if(!noTricks(t)){ await activateFx(pw,cw,P(pw).chars.includes(cw)); log(`Algoz dos Apoiadores! ${t.def.name} é destruído.`); await sendVoid(pl_,t); render(); } }
+    if(cl.id===176) await baldrGone(cl.own!=null?cl.own:pl_, cl);
     if(cw.id===69 && on(cw)){                                      // Bisonn - Impacto Brutal: dano igual ao ATQ do destruído
       const v=((G.preAtk||{})[cl.uid]|0)*bx(cw,pw); if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,v); log(`Impacto Brutal! ${pw?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(pl_,v); if(G.over) return; } }
     // Thoronhir - A Volta Dos Que Não Foram: já tratado em battleGone (a carta vai direto para o topo do baralho, sem passar pelo vazio)
@@ -1982,6 +2025,21 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
       const ow=pick.own!=null?pick.own:1-p; render(); await activateFx(p,c,true); await handSteal(1-p,p,pick); pick.own=ow;
       log(`Passa Tudo! ${p?'O oponente pega':'Você pega'} ${p?'uma carta da sua mão':pick.def.name+' da mão do oponente'}.`); render();
     }
+    if(c.id===173){   // Visco - Traição: envia Baldr do seu campo ao Vazio; se fizer, invoca Hodr ou Loki da mão ou do baralho
+      const bd=chars(p).find(x=>x.id===176), op=[...pl.hand,...pl.deck].filter(x=>x.id===180||x.id===183);
+      if(bd){ let ok; if(p===0||NET){ render(); ok=!!(await chooseFromList('Traição: enviar Baldr do seu campo ao Vazio? (feche para recusar)',[bd])); } else ok=op.length>0;
+        if(ok){ render(); await activateFx(p,c,true); G.cost=true; await sendVoid(p,bd); G.cost=false; log('Traição! Baldr vai para o Vazio.');
+          const op2=[...pl.hand,...pl.deck].filter(x=>x.id===180||x.id===183);
+          if(op2.length && freeIdx(pl.chars)>=0){ let pick; const uniq=[op2.find(x=>x.id===180),op2.find(x=>x.id===183)].filter(Boolean);
+            if(p===0||NET){ render(); pick=await chooseFromList('Traição: invocar Hodr ou Loki (da mão ou do baralho)? (feche para recusar)',uniq); } else pick=uniq[0];
+            if(pick){ const sl=await chooseSlot(p,`Escolha onde ${pick.def.name.split(' - ')[0]} vai entrar.`,freeIdx(pl.chars));
+              if(pl.deck.includes(pick)){ await deckToField(p,pick,sl); shuffle(pl.deck); } else await A.summon(p,pick,sl); log(`Traição! ${p?'O oponente invoca':'Você invoca'} ${pick.def.name}.`); render(); } } } }
+    }
+    if(c.id===183){   // Loki - Adaga Divina: pode destruir o Personagem de até 4 estrelas na coluna da frente
+      const t=P(1-p).chars[FR(pl.chars.indexOf(c))];
+      if(t && (STARS[t.id]||1)<=4){ let ok; if(p===0||NET){ render(); ok=!!(await chooseFromList(`Adaga Divina: destruir ${t.def.name.split(' - ')[0]}? (feche para recusar)`,[t])); } else ok=true;
+        if(ok){ render(); await activateFx(p,c,true); if(!noTricks(t) && !survive(t)){ log(`Adaga Divina! ${t.def.name} é destruído.`); await sendVoid(1-p,t); } render(); } }
+    }
     if(c.id===168){   // Miliciano - Desvio de Ferramentas
       const t=pl.deck.find(x=>x.id===165);
       if(t){ render(); await activateFx(p,c,true); await toHand(p,t); shuffle(pl.deck); log(`Desvio de Ferramentas! ${p?'Oponente busca':'Você busca'} Ferramenta Com Numeração Raspada.`); render(); }
@@ -2125,7 +2183,7 @@ async function fieldToHand(owner, inst){          // Cacique: Personagem do camp
   if(inst.equips.length){ inst.equips.forEach(k=>{ k.equipTo=null; ownPl(k,pl).void.push(k); }); inst.equips=[]; }
   releaseCtl(inst); detach(pl,inst); render();
   if(!window.__NOFX && i>=0) await slideCard(slotRect(owner,i), handSlot(bo, back.hand.length+1), mini(inst), 600, 0, null, true);
-  inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null;
+  inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null; inst.used2=false;
   back.hand.push(inst); if(bo===0) seen.add(inst.uid); render();
 }
 async function playFromHand(p, inst, to){         // a carta voa da mão até o lugar onde vai ser jogada (oponente / efeitos)
@@ -2162,7 +2220,13 @@ async function vanish_raw(uid, owner){ const e=document.querySelector(`[data-uid
   const a=stageRect(e); e.style.visibility='hidden';
   await slideCard(a, pileRect(owner,'void'), img, 560, 0, null, true);   // mesmo caminho da volta do vazio, ao contrário
 }
-async function sendVoid(owner, inst){ if(!inst) return; await vanish(inst.uid, owner); toVoid(P(owner),inst); render(); }
+async function sendVoid(owner, inst){ if(!inst) return; const bd=inst.id===176 && !G.cost && P(owner).chars.includes(inst) && on(inst); await vanish(inst.uid, owner); toVoid(P(owner),inst); render(); if(bd) await baldrGone(inst.own!=null?inst.own:owner, inst); }
+async function baldrGone(p, c){   // Baldr - Adeus meu Amigo: destruído e enviado ao Vazio, pode invocar Odin da mão (Odin ganha 500 de ATQ)
+  const pl=P(p); if(G.over || !pl.void.includes(c) || freeIdx(pl.chars)<0) return; const od=pl.hand.filter(x=>x.id===170); if(!od.length) return;
+  let ok=true; if(p===0||NET){ render(); ok=!!(await asOwner(p,()=>chooseFromList('Adeus meu Amigo: invocar Odin da sua mão? (feche para recusar)',od.slice(0,1)))); }
+  if(!ok) return; const o=od[0]; log('Adeus meu Amigo! Odin entra em campo.'); toast('Adeus meu Amigo');
+  const sl=await asOwner(p,()=>chooseSlot(p,'Escolha onde Odin vai entrar.',freeIdx(pl.chars))); await A.summon(p,o,sl);
+  if(pl.chars.includes(o)){ o.perm=(o.perm||0)+500; log('Sede de Vingança! Odin ganha 500 de ATQ.'); render(); } }
 /* ---------- ativação de efeito (Item, Apoiador, Campo, Ferramenta): a carta cresce, brilha e explode em luz ---------- */
 async function activateFx_raw(p, card, back, src){
   if(window.__NOFX || !card || card.fxDone) return;
@@ -2401,7 +2465,7 @@ function actionsFor(p, inst, where){
     if(d.kind==='field'){ const cur=P(0).field||P(1).field; add('Ativar no campo', (cur&&cur.id===inst.id)?'Essa carta de Campo já está em jogo.':null, async()=>await A.field(p,inst)); }
     if(d.kind==='support') add('Colocar em campo', slotsP?null:'Os 3 slots de Poder estão ocupados.', async()=>await A.support(p,inst));
     if(d.kind==='tool'){
-      const who=d.elTool?`um Personagem do tipo ${ELEM[d.elTool].n.toUpperCase()}`:inst.id===66?'um Personagem "Blondie Pop"':inst.id===165?'um Personagem "Facção Criminosa"':`"${DEFS[TOOL_FOR[inst.id]].name}"`, gs=chars(p).filter(c=>toolOk(inst,c));
+      const who=d.elTool?`um Personagem do tipo ${ELEM[d.elTool].n.toUpperCase()}`:inst.id===66?'um Personagem "Blondie Pop"':inst.id===165?'um Personagem "Facção Criminosa"':inst.id===177?'Baldr ou Odin':inst.id===178?'Odin':`"${DEFS[TOOL_FOR[inst.id]].name}"`, gs=chars(p).filter(c=>toolOk(inst,c));
       const gf=gs.filter(g=>canEquip(inst,g));       // no máximo 2 Ferramentas por Personagem
       add('Equipar', !gs.length?`Precisa de ${who} em campo.`:(gf.length?null:'Cada Personagem pode ter no máximo 2 Ferramentas.'), async()=>{
         let g=gf[0];
@@ -2419,6 +2483,8 @@ function actionsFor(p, inst, where){
     if(d.kind==='item'){
       const noChar = !chars(p).some(isGZ) ? 'Precisa de um Personagem "Guerreiros Z" em campo.' : null;
       if(inst.id===11) add('Usar', noChar, async()=>await A.semente(p,inst));
+      if(inst.id===181) add('Usar', pl.void.some(isFV)?null:'Não há carta "Flagelos Vermelhos" no seu Vazio.', async()=>{ const v=pl.void.filter(isFV); const r=await chooseFromList('Convocação Real: escolha 1 carta "Flagelos Vermelhos" do seu Vazio',v)||v[0]; await A.convoca(p,inst,r); });
+      if(inst.id===182) add('Usar', pl.void.some(x=>x.id===176)&&pl.void.some(x=>x.id===177)?null:'Precisa de Baldr e Espada de Baldr no seu Vazio.', async()=>await A.legado(p,inst));
       if(inst.id===166) add('Usar', chars(p).some(isFC)?null:'Você não tem Personagem "Facção Criminosa" em campo.', async()=>await A.propina(p,inst));
       if(inst.id===137){ const tl=chars(q).flatMap(x=>x.equips);   // Desarmamento Forçado
         add('Usar', tl.length?null:'O oponente não tem Ferramenta em campo.', async()=>{ let t=tl[0]; if(tl.length>1){ const r=await pickTarget(tl,{prompt:'Desarmamento Forçado: escolha a Ferramenta do oponente.'}); if(!r) return; t=r.target; } await A.desarme(p,inst,t); }); }
@@ -2557,6 +2623,8 @@ function actionsFor(p, inst, where){
           });
       }
     }
+    if(inst.id===176){ add('Efeito: Capitão dos Flagelos', inst.used?'Já usado neste turno.':(pl.deck.some(isFV)?null:'Não há carta "Flagelos Vermelhos" no seu baralho.'), async()=>{ const d=pl.deck.filter(isFV); const r=await chooseFromList('Capitão dos Flagelos: escolha 1 carta "Flagelos Vermelhos" do baralho',d); if(!r) return; await A.baldr1(p,inst,r); });
+      add('Efeito: Pronto para a Batalha', inst.used2?'Já usado neste turno.':(pl.deck.some(x=>x.id===177)?null:'Não há Espada de Baldr no seu baralho.'), async()=>await A.baldr2(p,inst)); }
     if(inst.id===161) add('Efeito: Rachadinha', inst.used?'Já usado neste turno.':(pl.void.some(x=>x.id===166)?null:'Não há "Propina" no seu Vazio.'), async()=>await A.rachadinha(p,inst));
     if(inst.id===158){ const fv=pl.void.filter(isFC);   // Advogado da Família: 1 carta da mão para o Vazio, 1 "Facção Criminosa" do Vazio para a mão
       add('Efeito: Advogado da Família', inst.used?'Já usado neste turno.':(!pl.hand.length?'Você precisa ter 1 carta na mão.':(fv.length||pl.hand.some(isFC)?null:'Não há carta "Facção Criminosa" no seu Vazio.')), async()=>{
@@ -3122,14 +3190,21 @@ async function startTurn(p){
   G.turn=p; G.phase='prep'; G.turnNo++; const pl=P(p); pl.turns++; timerStart();
   pl.esf=false; pl.summoned=false;
   [...P(0).chars,...P(1).chars].filter(Boolean).forEach(c=>{c.tmp=null; c.imm=false;});   // efeitos 'até o fim do turno' terminam
-  [...pl.chars,...pl.powers].filter(Boolean).forEach(c=>{c.attacked=false;c.direct=false;c.used=false;c.atk2=false;});
+  [...pl.chars,...pl.powers].filter(Boolean).forEach(c=>{c.attacked=false;c.direct=false;c.used=false;c.used2=false;c.atk2=false;});
   [...P(0).chars,...P(1).chars].filter(Boolean).forEach(c=>{c.hm=false; c.nt=false;});   // Britney e Ou Ken (Sem Truques): 1x por turno   // Britney: 1x por turno (de qualquer jogador)
   [P(0).field,P(1).field].filter(Boolean).forEach(c=>{c.used=false; c.bq=null;});   // efeito do campo: 1x por turno, vale para quem estiver jogando
   G.busy=true; render();
   await banner(p===0?'SEU TURNO':'TURNO DO OPONENTE');
   if(G.over) return;
+  if(supports(p).some(c=>c.id===174&&on(c)) && chars(p).some(isFV) && pl.deck.length>1){   // Heimdall - Sentidos Aguçados: olha as 3 do topo, pega 1, o resto volta ao baralho
+    const top=pl.deck.slice(0,3); let pick=top[0]; log('Sentidos Aguçados! Olha as 3 cartas do topo do baralho.'); toast('Sentidos Aguçados');
+    if(p===0||NET){ render(); if(p===0) top.forEach(x=>seen.add(x.uid)); pick=await asOwner(p,()=>chooseFromList('Sentidos Aguçados: escolha 1 carta para a sua mão (as outras voltam para o baralho)',top))||top[0]; }
+    else pick=[...top].sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0];
+    await toHand(p,pick); shuffle(pl.deck); log(p===0?`Você pega ${pick.def.name}.`:'Oponente pega uma carta.');
+  } else {
   if(!(await draw(p))) return;
   log(p===0?'Você comprou uma carta.':'Oponente comprou uma carta.');
+  }
   const md=chars(p).find(c=>c.id===55&&on(c));                                    // Mara Donna - Like a Prayer: compra 1 adicional
   if(md && chars(p).filter(c=>c!==md&&isBP(c)).length>=2 && pl.deck.length){ log('Like a Prayer! Compra 1 carta adicional.'); toast('Like a Prayer: +1 carta'); if(!(await draw(p))) return; }
   const cx=supports(p).filter(c=>c.id===159&&on(c)).length;   // Caixa 2: com "Facção Criminosa" em campo, compra 2 na fase inicial (1 do seu baralho e 1 do baralho do oponente)
@@ -3729,6 +3804,13 @@ async function botTurn(){
   for(const tl of pl.hand.filter(x=>x.id===165)){ const g=chars(p).filter(x=>toolOk(tl,x)&&canEquip(tl,x)).sort((a,b)=>atkOf(p,b)-atkOf(p,a))[0]; if(g){ await A.tool(p,tl,g); if(!await pause(800)) return; } }
   for(const x of chars(p)) if(x.id===161 && !x.used && on(x) && pl.void.some(k=>k.id===166)){ await A.rachadinha(p,x); if(!await pause(800)) return; }
   c=hand(166); if(c && chars(p).filter(isFC).length>=2 || (c && chars(p).some(isFC) && pl.life<3000)){ await A.propina(p,c); if(!await pause(800)) return; }
+  // 7b1c) Flagelos Vermelhos (170-183)
+  for(const x of chars(p)) if(x.id===176 && on(x)){ if(!x.used && pl.deck.some(isFV)){ const d=pl.deck.filter(isFV).sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1)); await A.baldr1(p,x,d[0]); if(!await pause(700)) return; }
+    if(!x.used2 && pl.deck.some(k=>k.id===177) && !pl.hand.some(k=>k.id===177)){ await A.baldr2(p,x); if(!await pause(700)) return; } }
+  for(const id of [174,175]){ c=hand(id); if(c && freeP() && !supports(p).some(x=>x.id===id) && [...pl.hand,...chars(p)].some(isFV)){ await A.support(p,c); if(!await pause(700)) return; } }
+  for(const tid of [177,178]) for(const tl of pl.hand.filter(x=>x.id===tid)){ const g=chars(p).filter(x=>toolOk(tl,x)&&canEquip(tl,x))[0]; if(g && !(tid===178 && g.equips.length)){ await A.tool(p,tl,g); if(!await pause(800)) return; } }
+  c=hand(182); if(c && pl.void.some(x=>x.id===176) && pl.void.some(x=>x.id===177)){ await A.legado(p,c); if(!await pause(800)) return; }
+  c=hand(181); if(c && pl.void.some(isFV)){ const v=pl.void.filter(isFV).sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1)); await A.convoca(p,c,v[0]); if(!await pause(800)) return; }
   // 7b2) cartas 5 estrelas novas
   for(const x of chars(p)){ if(G.over) return;
     if(x.id===72 && !x.used && on(x)){ const n=chars(p).filter(k=>k.own!=null&&k.own!==p).length; if(n){ await A.dmgFx(p,x,500*n,'Lamento dos Falecidos!'); if(G.over||!await pause(800)) return; } }
