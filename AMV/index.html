@@ -1511,7 +1511,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261209-235752';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261212-140145';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -4908,7 +4908,7 @@ function bannerView(ban, d, c){
   const t=shopTile(d, '', buy); t.classList.add('bcard'); t.onclick=null;
   t.style.left=cd.x+'%'; t.style.top=cd.y+'%'; t.style.height=cd.h+'%'; ban.appendChild(t);
 }
-const SV={q:'', fav:null, stars:new Set(), cat:new Set(), el:new Set(), arq:new Set(), sort:'cat'};   // Todas as cartas: Personagens, Poderes, Campo, Apoiador, Ferramenta, Item
+const SV={q:'', fav:null, atk:null, stars:new Set(), cat:new Set(), el:new Set(), arq:new Set(), sort:'cat'};   // Todas as cartas: Personagens, Poderes, Campo, Apoiador, Ferramenta, Item
 function shopAll(mn){
   const hd=el('div','sallhd'); hd.appendChild(el('div','shoptm','<b>Todas as cartas</b><br><small>Qualquer carta do jogo, a preço cheio.</small>'));
   const n=filterCount(SV); const fb=btn(`🔍 Filtro${n?` <b>(${n})</b>`:''}`,'sec sfil',()=>filterSheet(SV,()=>shopScreen())); hd.appendChild(fb); mn.appendChild(hd);
@@ -5007,13 +5007,13 @@ function saveFavs(f){
   if(SB && ACC.user && ACC.profile){ ACC.profile.favs=f.slice(0,3); SB.from('profiles').update({favs:ACC.profile.favs}).eq('id',ACC.user.id).then(()=>{},()=>{}); }
 }
 const favs=()=>{ if(ACC.user && ACC.profile && Array.isArray(ACC.profile.favs)) return ACC.profile.favs.filter(id=>DEFS[id]).slice(0,3); try{ const f=JSON.parse(localStorage.getItem('amv_favs')||'[]'); return Array.isArray(f)?f.filter(id=>DEFS[id]).slice(0,3):[]; }catch(e){ return []; } };
-const DV={q:'', fav:null, stars:new Set(), cat:new Set(), el:new Set(), arq:new Set(), sort:'padrao'};
+const DV={q:'', fav:null, atk:null, stars:new Set(), cat:new Set(), el:new Set(), arq:new Set(), sort:'padrao'};
 const SORTS=[{k:'padrao',n:'Padrão'},{k:'nome',n:'Nome (A-Z)'},{k:'rar_d',n:'Raridade ↓'},{k:'rar_a',n:'Raridade ↑'},{k:'atk_d',n:'ATQ alto → baixo'},{k:'atk_a',n:'ATQ baixo → alto'}];
 const CATS=[['char','Personagem'],['poder','Poder'],['field','Campo'],['support','Apoiador'],['tool','Ferramenta'],['item','Item']];
 const ALLARQ=()=>[...new Set(Object.values(DEFS).flatMap(d=>d.arq||[]))];
 const UNI={stars:()=>[1,2,3,4,5], cat:()=>CATS.map(c=>c[0]), el:()=>Object.keys(ELEM), arq:ALLARQ};
 const act=(v,k)=> v[k].size>0 && !UNI[k]().every(x=>v[k].has(x));   // "Tudo" marcado = sem restrição
-const filterCount=v=>(v.q?1:0)+(v.fav?1:0)+['stars','cat','el','arq'].reduce((t,k)=>t+(act(v,k)?v[k].size:0),0);
+const filterCount=v=>(v.q?1:0)+(v.fav?1:0)+(v.atk?1:0)+['stars','cat','el','arq'].reduce((t,k)=>t+(act(v,k)?v[k].size:0),0);
 function deckView(v){
   const q=v.q.trim().toLowerCase(), F=favs(), st=d=>STARS[d.id]||1, nm=(a,b)=>a.name.localeCompare(b.name,'pt');
   let L=Object.values(DEFS).filter(d=>{
@@ -5021,6 +5021,7 @@ function deckView(v){
     if(v.fav==='fav' && !F.includes(d.id)) return false;
     if(v.fav==='nfav' && F.includes(d.id)) return false;
     if(act(v,'stars') && !v.stars.has(st(d))) return false;
+    if(v.atk && !(d.kind==='char' && (d.atk||0)<=v.atk)) return false;   // até X de ataque: só Personagens
     if(act(v,'cat') && !(v.cat.has(d.kind) || (d.kind!=='char' && v.cat.has('poder')))) return false;
     if(act(v,'el') && !v.el.has(d.el)) return false;
     if(act(v,'arq') && !(d.arq||[]).some(a=>v.arq.has(a))) return false;
@@ -5037,15 +5038,16 @@ function sheetShell(title){
   ov.onclick=e=>{ if(e.target===ov) ov.remove(); }; $('#stage').appendChild(ov); return {ov,sh};
 }
 function filterSheet(v, done){
-  const w={q:v.q, fav:v.fav, stars:new Set(v.stars), cat:new Set(v.cat), el:new Set(v.el), arq:new Set(v.arq)};
+  const w={q:v.q, fav:v.fav, atk:v.atk, stars:new Set(v.stars), cat:new Set(v.cat), el:new Set(v.el), arq:new Set(v.arq)};
   const {ov,sh}=sheetShell();
   const sr=el('div','search','<span style="font-size:40px">🔍</span>'); const inp=document.createElement('input'); inp.placeholder='Pesquisar pelo nome'; inp.value=w.q; inp.oninput=()=>{ w.q=inp.value; }; sr.appendChild(inp); sh.appendChild(sr);
   const body=el('div','body'); sh.appendChild(body);
   const sec=(title,items,set,single,cols)=>{
     const h=el('h4','',title); body.appendChild(h); const bx=el('div','box'); body.appendChild(bx);
     if(cols){ bx.style.gridAutoFlow='column'; bx.style.gridTemplateRows=`repeat(${Math.ceil(items.length/2)},auto)`; }   // preenche coluna 1 e depois coluna 2
-    const pills=items.map(([k,label])=>{ const pl=el('div','pill',label); const on=()=>single?w.fav===k:set.has(k);
-      pl.classList.toggle('on',on()); pl.onclick=()=>{ if(single) w.fav=(w.fav===k?null:k); else (set.has(k)?set.delete(k):set.add(k)); pills.forEach(x=>x.sync()); };
+    const sk=single===true?'fav':single;   // escolha única: favoritas ou ataque
+    const pills=items.map(([k,label])=>{ const pl=el('div','pill',label); const on=()=>single?w[sk]===k:set.has(k);
+      pl.classList.toggle('on',on()); pl.onclick=()=>{ if(single) w[sk]=(w[sk]===k?null:k); else (set.has(k)?set.delete(k):set.add(k)); pills.forEach(x=>x.sync()); };
       pl.sync=()=>pl.classList.toggle('on',on()); bx.appendChild(pl); return pl; });
     if(!single){ const all=el('div','pill all','Tudo'); const keys=items.map(i=>i[0]);
       const syncAll=()=>all.classList.toggle('on', keys.every(k=>set.has(k)));
@@ -5055,13 +5057,14 @@ function filterSheet(v, done){
   sec('Favoritas',[['fav','Favoritas'],['nfav','Não favoritas']],null,true);
   sec('Raridade',[1,2,3,4,5].map(n=>[n,`<img src="Icones/16.png" alt="">×${n}`]),w.stars);
   sec('Categoria',CATS,w.cat);
+  sec('Ataque',[500,1000,1500,2000,2500].map(n=>[n,`Até ${n}`]),null,'atk');
   sec('Tipo',['agua','terra','fogo','ar','divino','raio','grama','metal','escuridao'].map(k=>[k,`<img src="Icones/${EL_ICO[k]}.png" alt="">${ELEM[k].n}`]),w.el,false,true);
   const arqs=[...new Set(Object.values(DEFS).flatMap(d=>d.arq||[]))].sort((a,b)=>a.localeCompare(b,'pt'));
   sec('Arquétipo',arqs.map(a=>[a,a]),w.arq,false,true);
   const foot=el('div','foot');
   const x=el('div','x','✕'); x.onclick=()=>ov.remove();
   const ok=el('div','ok','OK'); ok.onclick=()=>{ Object.assign(v,w); ov.remove(); done(); };
-  const clr=el('div','clr','Limpar'); clr.onclick=()=>{ Object.assign(v,{q:'',fav:null,stars:new Set(),cat:new Set(),el:new Set(),arq:new Set()}); ov.remove(); done(); };
+  const clr=el('div','clr','Limpar'); clr.onclick=()=>{ Object.assign(v,{q:'',fav:null,atk:null,stars:new Set(),cat:new Set(),el:new Set(),arq:new Set()}); ov.remove(); done(); };
   foot.appendChild(x); foot.appendChild(ok); foot.appendChild(clr); sh.appendChild(foot);
 }
 function sortSheet(v, done){
