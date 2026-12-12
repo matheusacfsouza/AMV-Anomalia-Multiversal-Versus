@@ -1511,7 +1511,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261212-140145';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261212-140503';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -2334,7 +2334,7 @@ setInterval(()=>{
 const TURN_MS=90000;
 const TMR=document.createElement('div'); TMR.className='tmr'; TMR.innerHTML='<b>90</b>';
 setTimeout(()=>GL().appendChild(TMR),0);
-function timerStart(){ if(G){ G.tEnd=Date.now()+TURN_MS; G.tOut=false; } }
+function timerStart(){ if(G){ G.tEnd=Date.now()+TURN_MS; G.tOut=false; G.acted=false; } }   // acted: o jogador fez alguma coisa neste turno
 /* figurinhas: o jogador lança uma arte na tela para falar com o oponente (1 por turno); a lista vem do Arsenal */
 const FIG_OK=f=>typeof f==='string' && /^Artes\/Figurinhas\/[^\/"<>]+$/.test(f);
 const figList=()=>(ARS&&Array.isArray(ARS.figurinhas)?ARS.figurinhas:[]).filter(x=>x&&FIG_OK(x.file));
@@ -2360,6 +2360,9 @@ setInterval(()=>{
 },200);
 async function timeUp(){                           // acabou o tempo: o turno termina sozinho
   G.tOut=true; const g=G;
+  if(!G.acted && !G.tut && !G.tutRun){   // não fez nada no turno inteiro: perde como se tivesse desistido (sem prêmio)
+    if(H.on) endHand(); if(G.pick) endPick(null); if(G.modalRes){ const f=G.modalRes; G.modalRes=null; closeModal(); } else closeModal();
+    toast('Você não jogou no seu tempo e perdeu a partida.'); netSend({t:'ff'}); endGame(1, 'afk'); return; }
   if(H.on) endHand();
   if(G.pick) endPick(null);
   if(G.modalRes){ const f=G.modalRes; G.modalRes=null; closeModal(); f(); } else closeModal();   // cancela escolhas abertas
@@ -2838,7 +2841,7 @@ function voidModal(p){
   showModal(box);
 }
 async function runAction(a){
-  closeModal(); closeSheet(); G.busy=true; render();
+  closeModal(); closeSheet(); if(G.turn===0) G.acted=true; G.busy=true; render();
   const net=NET && G.turn===0 && (a.net || a.uid!=null);
   if(net){ if(a.net) netSend({...a.net, live:1}); else netSend({t:'act', uid:a.uid, where:a.where, label:a.label, live:1}); LIVE_TX=true; }   // a jogada vai antes: o oponente acompanha e responde as escolhas dele na hora certa
   try{ await a.run(); } finally {
@@ -3161,7 +3164,7 @@ async function finalPhase(p){
   await startTurn(1-p);
 }
 async function endTurnHuman(){            // botão da direita: preparação -> ataque -> fim
-  if(!canAct()) return;
+  if(!canAct()) return; G.acted=true;
   closeModal();
   G.busy=true; render();
   if(G.phase==='prep' && P(0).chars.some(c=>c&&canAtk(0,c))){
@@ -3182,7 +3185,7 @@ function endGame(winner, gaveUp){
   setTimeout(async()=>{
     const box=el('div','mbox endbox');
     box.appendChild(el('div','big',`<span style="font-size:130px;font-weight:900;color:${won?'#2ee66b':'#e60012'}">${won?'VITÓRIA!':'DERROTA'}</span>`));
-    if(gaveUp) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">Você desistiu da partida.</span>`));
+    if(gaveUp) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">${gaveUp==='afk'?'Você não jogou no seu tempo e perdeu a partida.':'Você desistiu da partida.'}</span>`));
     if(oppLeft) box.appendChild(el('div','oleft',`<span style="font-size:40px;color:#bbb">${esc(oppName)} ${oppLeft==='desistiu'?'desistiu':'saiu da partida'}.</span>`));
     if(meLeft) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">Sua conexão caiu por mais de 30 segundos.</span>`));
     const mv=mvpOf(); if(mv && DEFS[mv.id]){ const c=el('div','rmvp'); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[mv.id].mini}")`; im.onclick=()=>bigCardView(DEFS[mv.id]); c.appendChild(im);
