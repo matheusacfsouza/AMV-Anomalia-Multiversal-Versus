@@ -1170,7 +1170,7 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   40:{id:40,name:'Muhriqa - Velha Guarda',kind:'char',atk:1500,arq:['Elemental','Mestre'],el:'fogo',img:'Cartas/Muhriqa - Velha Guarda.jpg'},
   41:{id:41,name:'Napoleão',kind:'char',atk:1300,arq:['Besta','Líder'],el:'fogo',img:'Cartas/Napoleão.jpg'},
   42:{id:42,name:'Tronco Queimado',kind:'char',atk:1800,arq:['Planta'],el:'fogo',img:'Cartas/Tronco Queimado.jpg'},
-  43:{id:43,name:'Bræður',kind:'char',intim:1,atk:1600,arq:['Besta'],el:'agua',img:'Cartas/Goldberg.jpg'},
+  43:{id:43,name:'Goldberg',kind:'char',intim:1,atk:1600,arq:['Besta'],el:'agua',img:'Cartas/Goldberg.jpg'},
   44:{id:44,name:'Boto Cor de Rosa',kind:'char',atk:1100,arq:['Peixe','Mitológico'],el:'agua',img:'Cartas/Boto Cor de Rosa.jpg'},
   45:{id:45,name:'Cacique da Tribo Papaxana',kind:'char',atk:1700,arq:['Líder'],el:'terra',img:'Cartas/Cacique da Tribo Papaxana.jpg'},
   46:{id:46,name:'Buraco Quente',kind:'field',img:'Cartas/Campo - Buraco Quente.jpg'},
@@ -1284,7 +1284,7 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   154:{id:154,name:'Sir. Dayne',kind:'char',atk:1800,arq:['Lutador'],el:'metal',img:'Cartas/Sir. Dayne.jpg'},
   155:{id:155,name:'Tigre do Amanhecer',kind:'char',atk:1500,arq:['Besta'],el:'grama',img:'Cartas/Tigre do Amanhecer.jpg'},
   156:{id:156,name:'Urso Toupeira',kind:'char',atk:1600,arq:['Besta'],el:'terra',fseek:95,img:'Cartas/Urso Toupeira.jpg'},
-  157:{id:157,name:'Vivi',kind:'char',atk:1600,arq:['Invocador', 'Elemental'],el:'agua',fseek:47,img:'Cartas/Vivi.jpg'},
+  157:{id:157,name:'Bibi',kind:'char',atk:1600,arq:['Invocador', 'Elemental'],el:'agua',fseek:47,img:'Cartas/Bibi.jpg'},
   158:{id:158,name:'Advogado da Família',kind:'support',img:'Cartas/Apoiador - Advogado da Família.jpg'},
   159:{id:159,name:'Caixa 2',kind:'support',img:'Cartas/Apoiador - Caixa 2.jpg'},
   160:{id:160,name:'Autoproclamado Cidadão de Bem',kind:'char',atk:1400,arq:['Besta'],el:'raio',img:'Cartas/Autoproclamado Cidadão de Bem.jpg'},
@@ -1526,7 +1526,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261212-201028';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261214-001941';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1539,7 +1539,7 @@ function setScenario(on){
   if(!on){ st.classList.remove('scen'); st.style.backgroundImage=''; fitStage(); return; }
   st.style.backgroundImage=`url("${G&&G.scen||SCENARIOS[0]}")`; st.classList.add('scen'); fitStage();
 }
-const BACKS=[{k:'padrao',n:'Escuro',img:'Cartas/Verso da carta padrão.jpg'},{k:'azul',n:'Azul',img:'Cartas/Verso da carta Azul.jpg'},{k:'verde',n:'Verde',img:'Cartas/Verso da carta Verde.jpg'},{k:'vermelho',n:'Vermelho',img:'Cartas/Verso da carta Vermelho.jpg'}].map(b=>({...b,img:vq(miniPath(b.img))}));
+const BACKS=[{k:'padrao',n:'Escuro',img:'Cartas/Verso da carta padrão.jpg'},{k:'azul',n:'Azul',img:'Cartas/Verso da carta Azul.jpg'},{k:'verde',n:'Verde',img:'Cartas/Verso da carta Verde.jpg'},{k:'vermelho',n:'Vermelho',img:'Cartas/Verso da carta Vermelho.jpg'},{k:'amarelo',n:'Amarelo',img:'Cartas/Verso da carta Amarelo.jpg'},{k:'rosa',n:'Rosa',img:'Cartas/Verso da carta Rosa.jpg'}].map(b=>({...b,img:vq(miniPath(b.img))}));
 BACKS.forEach(b=>preload(b.img));
 let COS={avatars:[],backs:[]};                                   // cosméticos comprados
 const ownBack=i=> i===0 || COS.backs.includes(BACKS[i].k);
@@ -1562,7 +1562,7 @@ function newPlayer(counts){
 function atkOf(p, inst){
   const col=P(p).chars.indexOf(inst), fr=col>=0?P(1-p).chars[FR(col)]:null;
   const intim = 400 * P(1-p).chars.filter(c=>c&&c.id===21&&on(c)).length             // Zé do Trovão - Intimidador: -400 em todos os Personagens do oponente
-              + (fr&&fr.def.intim&&on(fr) ? 300*bx(fr,1-p) : 0)                                     // Intimidar (Bræður, Arctos, Baribal...): -300 só no Personagem da coluna da frente
+              + (fr&&fr.def.intim&&on(fr) ? 300*bx(fr,1-p) : 0)                                     // Intimidar (Goldberg, Arctos, Baribal...): -300 só no Personagem da coluna da frente
               + 200 * P(1-p).chars.filter(c=>c&&c.id===48&&on(c)).reduce((t,c)=>t+(c.cnt|0),0)
               + 200 * P(1-p).chars.filter(c=>c&&c.id===70&&on(c)).length * P(1-p).void.filter(c=>c.def.kind==='char'&&c.def.el==='grama').length
               + (col>=0 ? 300 * supports(1-p).filter(c=>c.id===175&&on(c)).length * [...chars(0),...chars(1)].filter(isFV).length : 0);   // Vili: -300 por Personagem "Flagelos Vermelhos" em campo   // Hyggdrasil - Raízes Profundas: -200 por GRAMA no vazio do dono da Hyggdrasil   // Cururu - Afundem no Pântano: -200 por turno em campo (contador)
@@ -2055,7 +2055,7 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
           render(); }
       }
     }
-    if(c.def.fseek){   // Brokk, Ensatsu, Vivi...: busca o Campo do baralho ou do Vazio
+    if(c.def.fseek){   // Brokk, Ensatsu, Bibi...: busca o Campo do baralho ou do Vazio
       const fs=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek);
       if(fs){ render(); await activateFx(p,c,true); await toHand(p,fs); if(bx(c,p)>1){ const f2=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek); if(f2){ await toHand(p,f2); log(`Shishiba dobra: mais um ${f2.def.name}.`); } } if(pl.deck.length) shuffle(pl.deck); log(`${c.def.name}: ${p?'oponente busca':'você busca'} ${fs.def.name}.`); render(); }
     }
