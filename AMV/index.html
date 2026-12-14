@@ -1167,7 +1167,7 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   36:{id:36,name:'Tee Ma Mei',kind:'char',atk:1000,arq:['Atirador'],el:'agua',img:'Cartas/Tee Ma Mei.jpg'},
   38:{id:38,name:'Antares',kind:'char',atk:3000,arq:['Dragão','Lenda'],el:'fogo',img:'Cartas/Antares.jpg'},
   39:{id:39,name:'Blaze Baller',kind:'char',atk:1400,arq:['Atirador'],el:'fogo',img:'Cartas/Blaze Baller.jpg'},
-  40:{id:40,name:'Muhriqa - Velha Guarda',kind:'char',atk:1500,arq:['Elemental','Mestre'],el:'fogo',img:'Cartas/Muhriqa.jpg'},
+  40:{id:40,name:'Muhriqa - Velha Guarda',kind:'char',atk:1500,arq:['Elemental','Mestre'],el:'fogo',img:'Cartas/Muhriqa - Velha Guarda.jpg'},
   41:{id:41,name:'Napoleão',kind:'char',atk:1300,arq:['Besta','Líder'],el:'fogo',img:'Cartas/Napoleão.jpg'},
   42:{id:42,name:'Tronco Queimado',kind:'char',atk:1800,arq:['Planta'],el:'fogo',img:'Cartas/Tronco Queimado.jpg'},
   43:{id:43,name:'Goldberg',kind:'char',intim:1,atk:1600,arq:['Besta'],el:'agua',img:'Cartas/Goldberg.jpg'},
@@ -1310,10 +1310,16 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   180:{id:180,name:'Hodr - Flagelos Vermelhos',kind:'char',atk:2600,arq:['Atirador'],el:'metal',img:'Cartas/Hodr - Flagelos Vermelhos.jpg'},
   181:{id:181,name:'Convocação Real',kind:'item',img:'Cartas/Item - Convocação Real.jpg'},
   182:{id:182,name:'Legado de Baldr',kind:'item',img:'Cartas/Item - Legado de Baldr.jpg'},
-  183:{id:183,name:'Loki - Flagelos Vermelhos',kind:'char',atk:1700,arq:['Estrategista'],el:'escuridao',img:'Cartas/Loki - Flagelos Vermelhos.jpg'}
+  183:{id:183,name:'Loki - Flagelos Vermelhos',kind:'char',atk:1700,arq:['Estrategista'],el:'escuridao',img:'Cartas/Loki - Flagelos Vermelhos.jpg'},
+  184:{id:184,name:'Aggi',kind:'char',atk:1300,arq:['Controlador'],el:'fogo',img:'Cartas/Aggi.jpg'},
+  185:{id:185,name:'Chardrak',kind:'char',atk:1900,arq:['Lutador','Elemental'],el:'fogo',img:'Cartas/Chardrak.jpg'},
+  186:{id:186,name:'Formigas de Fogo',kind:'char',atk:1000,arq:['Inseto'],el:'fogo',img:'Cartas/Formigas de Fogo.jpg'},
+  187:{id:187,name:'Irion',kind:'char',atk:1800,arq:['Besta'],el:'fogo',img:'Cartas/Irion.jpg'},
+  188:{id:188,name:'Pedoro',kind:'char',atk:1500,arq:['Espadachim','Invocador'],el:'fogo',img:'Cartas/Pedoro.jpg'},
+  189:{id:189,name:'Surtur',kind:'char',atk:2500,arq:['Espadachim','Elemental'],el:'fogo',img:'Cartas/Surtur.jpg'}
 };   // 135+: fseek = ao ser invocado busca o Campo indicado do baralho ou do Vazio   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
 /* estrelas: 1 a 3 = até 3 cópias, 4 = 1 cópia, 5 = só 1 carta de 5 estrelas no baralho inteiro */
-const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2,170:4,171:4,172:1,173:2,174:3,175:2,176:5,177:4,178:4,179:3,180:5,181:3,182:2,183:4};   // estrelas = as da carta (não dependem do número de habilidades)
+const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2,170:4,171:4,172:1,173:2,174:3,175:2,176:5,177:4,178:4,179:3,180:5,181:3,182:2,183:4,184:2,185:4,186:1,187:4,188:3,189:5};   // estrelas = as da carta (não dependem do número de habilidades)
 const maxCopies=id=>{ const st=STARS[id]||1; return st>=4?2:3; };
 const STAR_CAP={5:2,4:8};   // máximo de cartas no baralho por estrela
 const starTotal=(c,st)=>Object.keys(c).reduce((t,k)=>t+((STARS[k]||1)===st?(c[k]|0):0),0);
@@ -1526,7 +1532,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261214-154051';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261214-155444';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1686,6 +1692,8 @@ const A = {
     const t=h[Math.floor(RNGF()*h.length)]; await handToPile(q,t,'void'); log(`Maldição da chama! ${p?'Uma carta da sua mão':'Uma carta da mão do oponente'} (${t.def.name}) vai para o vazio.`); },
   async ze(p, ze, cj){ const pl=P(p); ze.used=true; await activateFx(p,ze,true); await toHand(p,cj); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} "Me dá meu cajado" e busca o Cajado do Zé.`); },
   async convoca(p, c, r){ const pl=P(p); toVoid(pl,c); render(); if(!r||!pl.void.includes(r)) r=pl.void.find(isFV); if(!r) return; await toHand(p,r); log(`Convocação Real! ${p?'Oponente pega':'Você pega'} ${r.def.name} do Vazio.`); },
+  async irion(p, c){ c.used=true; const n=100*P(1-p).hand.length; if(P(1-p).hand.length<6) return; credit(p,c,n); await activateFx(p,c,true); log(`Mordida do Leão! ${p?'Você paga':'O oponente paga'} ${n} de vida.`); await damage(1-p,n); },
+  async surtur(p, c, t){ c.used=true; const pl=P(p); t=t&&pl.deck.includes(t)?t:pl.deck.find(x=>x.def.kind==='tool'); if(!t) return; await activateFx(p,c,true); await toHand(p,t); shuffle(pl.deck); log(`Mestre da Forja! ${p?'Oponente busca':'Você busca'} ${p?'uma Ferramenta':t.def.name}.`); },
   async legado(p, c){ const pl=P(p); toVoid(pl,c); render(); const e=pl.void.find(x=>x.id===177); if(!e||!pl.void.some(x=>x.id===176)) return; await toHand(p,e); log(`Legado de Baldr! ${p?'Oponente pega':'Você pega'} Espada de Baldr do Vazio.`); },
   async baldr1(p, c, r){ c.used=true; const pl=P(p), d=pl.deck.filter(isFV); if(!d.length) return; if(!r||!d.includes(r)) r=d[0]; await toHand(p,r); shuffle(pl.deck); log(`Capitão dos Flagelos! ${p?'Oponente busca':'Você busca'} ${p?'uma carta':r.def.name}.`); },
   async baldr2(p, c){ c.used2=true; const pl=P(p), e=pl.deck.find(x=>x.id===177); if(!e) return; await toHand(p,e); shuffle(pl.deck); log(`Pronto para a Batalha! ${p?'Oponente busca':'Você busca'} Espada de Baldr.`); },
@@ -1837,6 +1845,17 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
       else t=[...sp].sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0];
       if(!noTricks(t)){ await activateFx(pw,cw,P(pw).chars.includes(cw)); log(`Algoz dos Apoiadores! ${t.def.name} é destruído.`); await sendVoid(pl_,t); render(); } }
     if(cl.id===176) await baldrGone(cl.own!=null?cl.own:pl_, cl);
+    if(cl.id===184 && on(cl) && P(pw).chars.includes(cw)){ await activateFx(pl_,cl,false); cw.perm=(cw.perm||0)-1000; log(`Juros de Fogo! ${cw.def.name.split(' - ')[0]} perde 1000 de ATQ.`); render(); }   // Aggi
+    if(cw.id===185 && on(cw)){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,400); log(`Prova de Supremacia! ${pw?'Você recebe':'O oponente recebe'} 400 de dano.`); await damage(pl_,400); if(G.over) return; }   // Chardrak
+    if(cl.id===186 && on(cl)){   // Formigas de Fogo - Reforços do Formigueiro: pode invocar 1 "Formigas de Fogo" do baralho
+      const ow=cl.own!=null?cl.own:pl_, fm=P(ow).deck.filter(x=>x.id===186);
+      if(fm.length && freeIdx(P(ow).chars)>=0){ let ok=true; if(ow===0||NET){ render(); ok=!!(await asOwner(ow,()=>chooseFromList('Reforços do Formigueiro: invocar 1 "Formigas de Fogo" do baralho? (feche para recusar)',fm.slice(0,1)))); }
+        if(ok){ log(`Reforços do Formigueiro! ${ow?'O oponente invoca':'Você invoca'} Formigas de Fogo.`); await deckToField(ow,fm[0],await chooseSlot(ow,'Escolha onde Formigas de Fogo vai entrar.')); shuffle(P(ow).deck); render(); if(G.over) return; } } }
+    if(cl.id===188 && on(cl)){   // Pedoro - Hora de Brilhar: destrói 1 Personagem do oponente de até 4 estrelas e causa 300 de dano
+      const ow=cl.own!=null?cl.own:pl_, op=1-ow, tg=chars(op).filter(x=>(STARS[x.id]||1)<=4);
+      let t=null; if(tg.length){ if(ow===0||NET){ render(); t=await asOwner(ow,()=>chooseFromList('Hora de Brilhar: escolha 1 Personagem do oponente de até 4 estrelas para destruir',tg))||tg[0]; } else t=[...tg].sort((a,b)=>atkOf(op,b)-atkOf(op,a))[0]; }
+      await activateFx(ow,cl,false); if(t && !survive(t)){ log(`Hora de Brilhar! ${t.def.name} é destruído.`); await sendVoid(op,t); render(); }
+      credit(ow,cl,300); log(`Hora de Brilhar! ${ow?'Você recebe':'O oponente recebe'} 300 de dano.`); await damage(op,300); if(G.over) return; }
     if(cw.id===69 && on(cw)){                                      // Bisonn - Impacto Brutal: dano igual ao ATQ do destruído
       const v=((G.preAtk||{})[cl.uid]|0)*bx(cw,pw); if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,v); log(`Impacto Brutal! ${pw?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(pl_,v); if(G.over) return; } }
     // Thoronhir - A Volta Dos Que Não Foram: já tratado em battleGone (a carta vai direto para o topo do baralho, sem passar pelo vazio)
@@ -2010,6 +2029,8 @@ async function laranja(q, t){   // Laranja - Boi de Piranha: o alvo de um PODER 
 async function onSummonFx_raw(p, c){                  // efeitos "Quando invocada": rodam em toda invocação (da mão, do baralho, do Vazio ou por efeito de outra carta)
   const pl=P(p); if(!c || !pl.chars.includes(c)) return;
   c.pcol=[p,pl.chars.indexOf(c)];   // coluna onde foi colocada (Autoproclamado, Defensoria)
+    const HD={184:[200,'Cobranças em Brasa!'],185:[400,'Flagelo da Ganância!'],186:[100,'Mordida!'],188:[300,'Fardo Incendiário!'],189:[500,'Pressão Flamejante!']}[c.id];   // Aggi, Chardrak, Formigas de Fogo, Pedoro, Surtur
+    if(HD && on(c) && P(1-p).hand.length){ const v=HD[0]*P(1-p).hand.length; render(); await activateFx(p,c,true); credit(p,c,v); log(`${HD[1]} ${p?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(1-p,v); if(G.over) return; }
     if(c.id===162){   // Cidadão Trabalhador - A Escolha é Sua
       const au=pl.deck.filter(x=>x.id===160); let send=false;
       if(au.length){ if(p===0||NET){ render(); send=!!(await chooseFromList('A Escolha é Sua: enviar Cidadão Trabalhador ao Vazio e invocar "Autoproclamado Cidadão de Bem" do baralho? (feche para ganhar 1300 de ATQ)',au.slice(0,1))); } else send=true; }
@@ -2625,6 +2646,8 @@ function actionsFor(p, inst, where){
     }
     if(inst.id===176){ add('Efeito: Capitão dos Flagelos', inst.used?'Já usado neste turno.':(pl.deck.some(isFV)?null:'Não há carta "Flagelos Vermelhos" no seu baralho.'), async()=>{ const d=pl.deck.filter(isFV); const r=await chooseFromList('Capitão dos Flagelos: escolha 1 carta "Flagelos Vermelhos" do baralho',d); if(!r) return; await A.baldr1(p,inst,r); });
       add('Efeito: Pronto para a Batalha', inst.used2?'Já usado neste turno.':(pl.deck.some(x=>x.id===177)?null:'Não há Espada de Baldr no seu baralho.'), async()=>await A.baldr2(p,inst)); }
+    if(inst.id===187) add('Efeito: Mordida do Leão', inst.used?'Já usado neste turno.':(P(1-p).hand.length>=6?null:'O oponente precisa ter 6 ou mais cartas na mão.'), async()=>await A.irion(p,inst));
+    if(inst.id===189) add('Efeito: Mestre da Forja', inst.used?'Já usado neste turno.':(pl.deck.some(x=>x.def.kind==='tool')?null:'Não há Ferramenta no seu baralho.'), async()=>{ const r=await chooseFromList('Mestre da Forja: escolha 1 Ferramenta do baralho',pl.deck.filter(x=>x.def.kind==='tool')); if(!r) return; await A.surtur(p,inst,r); });
     if(inst.id===161) add('Efeito: Rachadinha', inst.used?'Já usado neste turno.':(pl.void.some(x=>x.id===166)?null:'Não há "Propina" no seu Vazio.'), async()=>await A.rachadinha(p,inst));
     if(inst.id===158){ const fv=pl.void.filter(isFC);   // Advogado da Família: 1 carta da mão para o Vazio, 1 "Facção Criminosa" do Vazio para a mão
       add('Efeito: Advogado da Família', inst.used?'Já usado neste turno.':(!pl.hand.length?'Você precisa ter 1 carta na mão.':(fv.length||pl.hand.some(isFC)?null:'Não há carta "Facção Criminosa" no seu Vazio.')), async()=>{
@@ -3804,6 +3827,9 @@ async function botTurn(){
   for(const tl of pl.hand.filter(x=>x.id===165)){ const g=chars(p).filter(x=>toolOk(tl,x)&&canEquip(tl,x)).sort((a,b)=>atkOf(p,b)-atkOf(p,a))[0]; if(g){ await A.tool(p,tl,g); if(!await pause(800)) return; } }
   for(const x of chars(p)) if(x.id===161 && !x.used && on(x) && pl.void.some(k=>k.id===166)){ await A.rachadinha(p,x); if(!await pause(800)) return; }
   c=hand(166); if(c && chars(p).filter(isFC).length>=2 || (c && chars(p).some(isFC) && pl.life<3000)){ await A.propina(p,c); if(!await pause(800)) return; }
+  // 7b1d) Irion e Surtur (fogo)
+  for(const x of chars(p)) if(x.id===187 && !x.used && on(x) && P(1-p).hand.length>=6){ await A.irion(p,x); if(G.over||!await pause(800)) return; }
+  for(const x of chars(p)) if(x.id===189 && !x.used && on(x)){ const t=pl.deck.filter(k=>k.def.kind==='tool').find(k=>chars(p).some(g=>toolOk(k,g)))||pl.deck.find(k=>k.def.kind==='tool'); if(t){ await A.surtur(p,x,t); if(!await pause(800)) return; } }
   // 7b1c) Flagelos Vermelhos (170-183)
   for(const x of chars(p)) if(x.id===176 && on(x)){ if(!x.used && pl.deck.some(isFV)){ const d=pl.deck.filter(isFV).sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1)); await A.baldr1(p,x,d[0]); if(!await pause(700)) return; }
     if(!x.used2 && pl.deck.some(k=>k.id===177) && !pl.hand.some(k=>k.id===177)){ await A.baldr2(p,x); if(!await pause(700)) return; } }
