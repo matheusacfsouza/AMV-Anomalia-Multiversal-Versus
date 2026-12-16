@@ -1532,7 +1532,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261215-143730';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261215-215911';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1571,7 +1571,7 @@ function atkOf(p, inst){
               + (fr&&fr.def.intim&&on(fr) ? 300*bx(fr,1-p) : 0)                                     // Intimidar (Goldberg, Arctos, Baribal...): -300 só no Personagem da coluna da frente
               + 200 * P(1-p).chars.filter(c=>c&&c.id===48&&on(c)).reduce((t,c)=>t+(c.cnt|0),0)
               + 200 * P(1-p).chars.filter(c=>c&&c.id===70&&on(c)).length * P(1-p).void.filter(c=>c.def.kind==='char'&&c.def.el==='grama').length
-              + (col>=0 ? 300 * supports(1-p).filter(c=>c.id===175&&on(c)).length * [...chars(0),...chars(1)].filter(isFV).length : 0);   // Vili: -300 por Personagem "Flagelos Vermelhos" em campo   // Hyggdrasil - Raízes Profundas: -200 por GRAMA no vazio do dono da Hyggdrasil   // Cururu - Afundem no Pântano: -200 por turno em campo (contador)
+              + (col>=0 ? 300 * supports(1-p).filter(c=>c.id===175&&on(c)).length * chars(1-p).filter(isFV).length : 0);   // Villi: -300 por Personagem "Flagelos Vermelhos" no lado do dono   // Hyggdrasil - Raízes Profundas: -200 por GRAMA no vazio do dono da Hyggdrasil   // Cururu - Afundem no Pântano: -200 por turno em campo (contador)
   if(inst.tmp!=null) return Math.max(0, inst.tmp - intim);                       // Autoescola: ATQ final até o fim do turno
   let a;
   {
