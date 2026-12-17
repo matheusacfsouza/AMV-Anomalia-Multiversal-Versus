@@ -1438,6 +1438,7 @@ function netSend(m){ if(!NET||!NET.tx) return; m.q=++NET.out; NET.sent[m.q]=m; t
 function netRecv(m){
   if(!NET||!m) return;
   NET.lastSeen=Date.now();
+  if(m.s && m.s!==NET.psid){ if(NET.psid){ NET.inq=0; NET.buf={}; NET.peer=false; } NET.psid=m.s; }   // o oponente recarregou a página: a conta das mensagens dele recomeça
   if(m.a!=null){ for(const k in NET.sent) if(+k<=m.a) delete NET.sent[k];                       // o oponente confirmou até aqui
     if(NET.out>m.a && Date.now()-(NET.resentAt||0)>1500){ NET.resentAt=Date.now(); for(let q=m.a+1;q<=NET.out;q++) if(NET.sent[q]) try{ NET.tx(NET.sent[q]); }catch(e){} } }
   if(m.t==='hi'){ if(!NET.peer){ NET.peer=true; try{ NET.tx({t:'hi'}); }catch(e){} } return; }
@@ -1532,7 +1533,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261215-215911';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261216-223226';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -3436,7 +3437,7 @@ async function beginMatch(first){
 }
 
 async function beginNetMatch(mv){                    // mesmas cartas, mesma ordem e mesmo embaralhamento nas duas pontas
-  seedRng(mv.seed); uidN=1;
+  pendClear(); seedRng(mv.seed); uidN=1;
   const scen=SCENARIOS[mv.seed%SCENARIOS.length], si=scenImg(scen);
   if(si && !si.complete) await new Promise(r=>{ si.addEventListener('load',r,{once:true}); si.addEventListener('error',r,{once:true}); setTimeout(r,6000); });
   LF=[MAX_LIFE,MAX_LIFE];
@@ -3458,10 +3459,10 @@ async function beginNetMatch(mv){                    // mesmas cartas, mesma ord
 }
 /* ---------- conexão em tempo real (Supabase Realtime) ---------- */
 function netOpen(mv){
-  NET={id:mv.id, side:mv.side, opp:mv.opp, mv, out:0, inq:0, buf:{}, sent:{}, inbox:[], wait:null, peer:false, lastSeen:Date.now(), readyAt:Date.now(), tx:null};
-  if(window.__netTx){ NET.ready=true; NET.tx=m=>window.__netTx(m); window.__netRecv=netRecv; NET.hb=setInterval(()=>NET&&NET.tx({t:'hb',a:NET.inq}),3000); return; }       // testes locais
+  NET={id:mv.id, side:mv.side, opp:mv.opp, mv, sid:Math.random().toString(36).slice(2,10), psid:null, out:0, inq:0, buf:{}, sent:{}, inbox:[], wait:null, peer:false, lastSeen:Date.now(), readyAt:Date.now(), tx:null};
+  if(window.__netTx){ NET.ready=true; NET.tx=m=>{ m.s=NET.sid; window.__netTx(m); }; window.__netRecv=netRecv; NET.hb=setInterval(()=>NET&&NET.tx({t:'hb',a:NET.inq}),3000); return; }       // testes locais
   netChan();
-  NET.tx=m=>{ if(NET && NET.ready && NET.ch) try{ NET.ch.send({type:'broadcast',event:'m',payload:m}); }catch(e){} };   // sem conexão: a jogada fica guardada e vai quando voltar
+  NET.tx=m=>{ if(NET && NET.ready && NET.ch) try{ m.s=NET.sid; NET.ch.send({type:'broadcast',event:'m',payload:m}); }catch(e){} };   // sem conexão: a jogada fica guardada e vai quando voltar
   NET.hb=setInterval(()=>{ if(!NET) return; if(NET.ready) NET.tx({t:'hb',a:NET.inq});                  // sinal de vida a cada 3 s, com a confirmação do que já chegou
     else if(Date.now()-(NET.downAt||Date.now())>6000) netChan(); },3000);                                // caiu e não voltou sozinho: abre a conexão de novo
 }
@@ -3554,19 +3555,24 @@ async function rankedFlow(mode){
     else if(q && q.gone){ try{ const j=(await SB.rpc('rank_join',{p_deck:curDeck,p_mode:mode})).data; if(j&&j.match) mv=j.match; }catch(e){} }
   }
   if(!alive) return; stop();
-  sp.classList.add('ok'); cb.style.visibility='hidden'; found=Date.now();   // achou: não dá mais para cancelar, mas ainda dá 4 s para trocar de baralho
+  sp.classList.add('ok'); cb.style.visibility='hidden'; found=Date.now(); pendSave(mv,found);   // achou: não dá mais para cancelar, mas ainda dá 4 s para trocar de baralho
   if(mv.opp&&DEFS[mv.opp.avatar]){ const oa=avatarEl(mv.opp.avatar,'mmop'); sp.appendChild(oa); }
   for(let k=4;k>0;k--){ st.innerHTML=`Oponente encontrado! <span class="mmtm">Começa em ${k}...</span>`; await sleep(1000); if(!s.isConnected) return; }
   fv.classList.add('lock'); st.textContent='Conectando...';
   await netGo(mv, found);
 }
 const netErr=r=>({colecao:'Seu baralho tem cartas que você não possui.',baralho:'O baralho precisa ter de 20 a 25 cartas.',login:'Entre na sua conta.',codigo:'Código inválido ou expirado.',propria:'Essa sala é sua: mande o código para um amigo.',ocupada:'Essa sala já começou uma partida.'})[r&&r.reason]||'Não foi possível agora. Tente de novo.';
-async function netGo(mv, foundAt){                                     // conecta e começa a partida online (qualquer modo)
+const PEND_KEY='amv_pend', PEND_TTL=150000;                           // partida online encontrada mas ainda não começada: se a página recarregar, volta para ela
+function pendSave(mv,foundAt,extra){ try{ const o=pendLoad()||{}; if(o.mv&&o.mv.id!==mv.id) o.rps=[]; localStorage.setItem(PEND_KEY,JSON.stringify({mv,foundAt:foundAt||null,at:o.mv&&o.mv.id===mv.id&&o.at||Date.now(),rps:o.rps||[],...(extra||{})})); }catch(e){} }
+function pendLoad(){ try{ const o=JSON.parse(localStorage.getItem(PEND_KEY)||'null'); if(o&&o.mv&&Date.now()-o.at<PEND_TTL) return o; }catch(e){} return null; }
+function pendClear(){ try{ localStorage.removeItem(PEND_KEY); }catch(e){} }
+async function netGo(mv, foundAt, resumed){                            // conecta e começa a partida online (qualquer modo)
+  pendSave(mv,foundAt);
   netOpen(mv); const N=NET;
   const ok=await netHandshake(); if(NET!==N) return;           // saiu pelo botão voltar
-  if(!ok){ netClose(); toast('Não foi possível conectar ao oponente.'); quitToModes(); return; }
+  if(!ok){ pendClear(); netClose(); toast('Não foi possível conectar ao oponente.'); quitToModes(); return; }
   musicStart();   // o pedra, papel ou tesoura já faz o papel da antiga tela de versus
-  const f=await netRps(mv); if(NET!==N) return; if(f==null){ netClose(); toast('O oponente saiu.'); quitToModes(); return; }
+  const f=await netRps(mv); if(NET!==N) return; if(f==null){ pendClear(); netClose(); toast('O oponente saiu.'); quitToModes(); return; }
   mv.first = f===0 ? mv.side : (mv.side==='a'?'b':'a');
   if(foundAt){ const w=9000-(Date.now()-foundAt); if(w>0) await sleep(w); if(NET!==N) return;   // baralhos finais (cada um pode ter trocado nos 4 s depois de achar)
     try{ const g=(await SB.rpc('match_get',{p_id:mv.id})).data; if(g&&g.deck_a&&g.deck_b){ mv.deck_a=g.deck_a; mv.deck_b=g.deck_b; } }catch(e){} if(NET!==N) return; }
@@ -3576,12 +3582,13 @@ async function netRaw(ms){                            // espera a próxima mensa
   const t0=Date.now(); while(NET && !NET.inbox.length){ if(Date.now()-t0>ms) return null; await new Promise(r=>{ NET.wait=r; setTimeout(r,500); }); } return NET?NET.inbox.shift():null; }
 async function netRps(mv){                            // pedra, papel e tesoura online: os dois escolhem, quem ganhar começa
   const o=mv.opp||{}; const op=vsInfo(o.avatar, o.nickname||'Oponente', o.rank?('Ranque '+o.rank):(o.honor!=null?'Ranque '+rankName(o.honor):''));
-  let early=[];
+  let early=[]; const pr=(pendLoad()||{}).rps||[];
   return await vsRps(myVsInfo(), op, async(round, mine)=>{
+    pr[round-1]=mine; pendSave(mv,null,{rps:pr});
     netSend({t:'rps', r:round, c:mine});
     const k=early.findIndex(m=>m.r===round); if(k>=0) return early.splice(k,1)[0].c;
     while(true){ const m=await netRaw(45000); if(!m) return null; if(m.t==='rps'){ if(m.r===round) return m.c; if(m.r>round) early.push(m); } }
-  });
+  }, {preset:pr.slice()});
 }
 function privateMenu(){                                                // Partida privada: criar sala ou entrar com código
   if(!SB){ toast('Partidas contra jogadores precisam de internet.'); return; }
@@ -5441,6 +5448,7 @@ async function vsRps(me, op, getOpp, opt){                       // devolve 0 (v
     s.classList.remove('picked','clash','done'); s.classList.add('choose','faded'); res.className='vres'; cd.textContent=''; [hop,hme].forEach(h=>{ h.className='vhand '+(h===hop?'op':'me'); h.textContent=''; h.style.cssText=''; }); [T,B].forEach(x=>{ x.h.classList.remove('win','lose'); x.pk.textContent=''; });
     opts.innerHTML=''; let left=15, picked=null;
     const mine=await new Promise(done=>{ const go=i=>{ if(picked!=null) return; picked=i; sfx2('tick'); vib(20); clearInterval(tk); done(i); };
+      if(opt.preset && opt.preset[round-1]!=null) setTimeout(()=>go(opt.preset[round-1]),700);   // voltou depois de recarregar: repete a escolha que já tinha feito
       RPS_IC.forEach((ic,i)=>{ const b=btn('', 'breathe vopt', ()=>go(i)); b.innerHTML=`<span>${ic}</span><small>${RPS_NM[i]}</small>`; b.style.animationDelay=`${i*.12}s`; opts.appendChild(b); });
       const tk=setInterval(()=>{ if(!alive()){ clearInterval(tk); done(null); return; } left--; if(left<=7){ s.classList.add('tense'); sfx2('beat'); if(left<=3) setTimeout(()=>alive()&&picked==null&&sfx2('beat'),500); } if(left<=0) go(Math.floor(Math.random()*3)); },1000); });
     s.classList.remove('tense'); if(mine==null||!alive()) return null;
@@ -5513,7 +5521,11 @@ function bootScreen(){
 }
 
 titleScreen();
-bootScreen();
+(function(){ const pd=pendLoad(); if(!pd||(!SB&&!window.__netTx)){ pendClear(); bootScreen(); return; }
+  const s=el('div','scr mm mflow'); const st=el('div','','Reconectando à partida...'); st.style.cssText='position:absolute;left:0;right:0;top:46%;text-align:center;font-size:56px;font-weight:800;color:#fff'; s.appendChild(st); setScreen(s);
+  try{ history.replaceState({s:'home'},''); history.pushState({s:'rank'},''); }catch(e){}
+  (async()=>{ for(let i=0;i<30&&!ACC.ready;i++) await sleep(100); await netGo(pd.mv, pd.foundAt, true); })();
+})();
 /* ---- aviso de nova versão: confere o version.json do servidor de tempos em tempos ---- */
 (function(){
   const box=document.createElement('div'); box.id='upd'; $('#stage').appendChild(box);
