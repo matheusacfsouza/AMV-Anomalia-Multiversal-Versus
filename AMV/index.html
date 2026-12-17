@@ -223,7 +223,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 @keyframes pkshine{0%{transform:translateX(-40%)}60%,100%{transform:translateX(40%)}}
 .pk3 .pb .pkseam{position:absolute;top:5.5%;bottom:5.5%;left:47%;width:6%;background:linear-gradient(90deg,#0003,#fff3 50%,#0003)}
 .pk3 .pb .pklogo{top:42%}.pk3 .pb .pklogo img{width:44%;opacity:.85}
-.pkov{position:fixed;inset:0;z-index:3000;background:radial-gradient(circle at 50% 45%,#2a2a55,#05050f);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;touch-action:none;overflow:hidden}
+.pkov{position:fixed;inset:0;z-index:3000;background:repeating-linear-gradient(135deg,#ffffff0e 0 1.5px,#0000 1.5px 17px),radial-gradient(90% 50% at 50% 45%,#2a2a2a 0%,#111 45%,#000 80%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;touch-action:none;overflow:hidden}
 .pkov .pkhint{color:#fff;font-size:calc(min(4.4vw,2.3vh));font-weight:700;opacity:.9;animation:pkpulse 1.4s ease-in-out infinite}
 @keyframes pkpulse{50%{opacity:.4}}
 .pkov .pk3{--w:min(62vw,40vh);animation:pkin .7s cubic-bezier(.2,1.4,.4,1) both}
@@ -1534,7 +1534,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261216-224258';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261216-234343';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
