@@ -1535,7 +1535,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261216-234748';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261217-000657';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); preload(d.mini); }
@@ -1684,7 +1684,7 @@ const A = {
   async cacique(p, c, t){ const q=1-p; c.used=true; await activateFx(p,c,true); if(noTricks(t)){ render(); return; } await fieldToHand(q,t); log(`Ordem do Cacique! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); render(); },
   async herp(p, c, r){ const pl=P(p); toVoid(pl,c); render(); await toHand(p,r); shuffle(pl.deck); log(`Sapo, Perereca e Rã: ${p?'oponente busca':'você busca'} ${p?'uma carta':r.def.name}.`); },
   async material(p, c, mic){ const pl=P(p); c.used=true; await activateFx(p,c,true); await toHand(p,mic); shuffle(pl.deck); log(`Material Girl! ${p?'Oponente busca':'Você busca'} Mic Blondie Pops.`); },
-  async judas(p, c, x){ const q=1-p, pl=P(p), i=pl.chars.indexOf(x); c.used=true; await activateFx(p,c,true); await sendVoid(p,x);
+  async judas(p, c, x){ const q=1-p, pl=P(p), i=pl.chars.indexOf(x); c.used=true; await activateFx(p,c,true); G.cost=true; await sendVoid(p,x); G.cost=false;   // custo
     const t=P(q).chars[FR(i)]; if(!t) return; if(noTricks(t)){ render(); return; }
     const si=await chooseSlot(p,`Escolha onde ${t.def.name.split(' - ')[0]} vai ficar no seu campo.`,i); await moveCtl([[t,[q,FR(i)],[p,si]]]); detach(P(q),t); pl.chars[si]=t; t.tempCtl={own:q,col:FR(i)}; t.attacked=false; t.direct=false; t.atk2=false; G.settle=t.uid;
     log(`Judas! ${p?'O oponente toma':'Você toma'} o controle de ${t.def.name} até o fim do turno.`); render(); },
@@ -1739,7 +1739,7 @@ const A = {
   async saci(p, c){ const q=1-p, t=P(q).deck[0]; c.used=true; if(!t) return; await activateFx(p,c,true); detach(P(q),t); P(q).void.push(t); render(); log(`Esbarrei No Seu Baralho! ${t.def.name} vai do topo do baralho ${p?'seu':'do oponente'} para o Vazio.`); },
   async desarme(p, c, t){ toVoid(P(p),c); render(); const g=t.equipTo, q=g?ctrlOf(g):1-p; if(g) g.equips=g.equips.filter(k=>k!==t); t.equipTo=null; ownPl(t,P(q)).void.push(t); log(`Desarmamento Forçado! ${t.def.name} vai para o Vazio.`); render(); },
   async kame(p, c, t){ toVoid(P(p),c); render(); t=await laranja(1-p,t); if(itemBlocked(1-p,t)) return; await sendVoid(1-p,t); log(`Kamehameha destrói ${t.def.name}!`); },
-  async picc(p, picc, g){ const pl=P(p); await activateFx(p,picc,true); await sendVoid(p,g); picc.direct=true; picc.used=true; log(`Piccolo envia Goku ao vazio e pode atacar diretamente.`); }
+  async picc(p, picc, g){ const pl=P(p); await activateFx(p,picc,true); G.cost=true; await sendVoid(p,g); G.cost=false; picc.direct=true; picc.used=true; log(`Piccolo envia Goku ao vazio e pode atacar diretamente.`); }
 };
 
 /* ============================================================
@@ -2244,7 +2244,9 @@ async function vanish_raw(uid, owner){ const e=document.querySelector(`[data-uid
   const a=stageRect(e); e.style.visibility='hidden';
   await slideCard(a, pileRect(owner,'void'), img, 560, 0, null, true);   // mesmo caminho da volta do vazio, ao contrário
 }
-async function sendVoid(owner, inst){ if(!inst) return; const bd=inst.id===176 && !G.cost && P(owner).chars.includes(inst) && on(inst); await vanish(inst.uid, owner); toVoid(P(owner),inst); render(); if(bd) await baldrGone(inst.own!=null?inst.own:owner, inst); }
+async function sendVoid(owner, inst){ if(!inst) return;
+  if(!G.cost && inst.def && inst.def.kind==='char' && [0,1].some(x=>P(x).chars.includes(inst)) && survive(inst)){ render(); return false; }   // destruição por efeito: Like a Virgin (Mara Donna) e Bate Mais (Mellivoro) valem aqui também (custo não conta)
+  const bd=inst.id===176 && !G.cost && P(owner).chars.includes(inst) && on(inst); await vanish(inst.uid, owner); toVoid(P(owner),inst); render(); if(bd) await baldrGone(inst.own!=null?inst.own:owner, inst); }
 async function baldrGone(p, c){   // Baldr - Adeus meu Amigo: destruído e enviado ao Vazio, pode invocar Odin da mão (Odin ganha 500 de ATQ)
   const pl=P(p); if(G.over || !pl.void.includes(c) || freeIdx(pl.chars)<0) return; const od=pl.hand.filter(x=>x.id===170); if(!od.length) return;
   let ok=true; if(p===0||NET){ render(); ok=!!(await asOwner(p,()=>chooseFromList('Adeus meu Amigo: invocar Odin da sua mão? (feche para recusar)',od.slice(0,1)))); }
