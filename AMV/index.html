@@ -1333,10 +1333,40 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   201:{id:201,name:'Limite de Altura',kind:'field',img:'Cartas/Campo - Limite de Altura.jpg'},
   202:{id:202,name:'Para Raios',kind:'field',nerf:'raio',img:'Cartas/Campo - Para Raios.jpg'},
   203:{id:203,name:'QG da Brigada de Incêndio',kind:'field',nerf:'fogo',img:'Cartas/Campo - QG da Brigada de Incêndio.jpg'},
-  204:{id:204,name:'Zona de Ferrugem',kind:'field',nerf:'metal',img:'Cartas/Campo - Zona de Ferrugem.jpg'}
+  204:{id:204,name:'Zona de Ferrugem',kind:'field',nerf:'metal',img:'Cartas/Campo - Zona de Ferrugem.jpg'},
+  205:{id:205,name:'Bastão da Alegria',kind:'tool',tx:1,tdesc:'ganha o ATQ do alvo na batalha',img:'Cartas/Ferramenta - Bastão da Alegria.jpg'},
+  206:{id:206,name:'Cinturão do Campeão',kind:'tool',tx:1,tdesc:'+500 ATQ por Personagem derrotado em batalha',img:'Cartas/Ferramenta - Cinturão do Campeão.jpg'},
+  207:{id:207,name:'Couraça da Sobrevivência',kind:'tool',tx:1,tdesc:'+500 ATQ e proteção contra destruição',img:'Cartas/Ferramenta - Couraça da Sobrevivência.jpg'},
+  208:{id:208,name:'Diário de Tzu',kind:'tool',tx:1,tdesc:'descarta 1 carta da mão do oponente por vitória',img:'Cartas/Ferramenta - Diário de Tzu.jpg'},
+  209:{id:209,name:'Espada Ryuma',kind:'tool',tx:1,tdesc:'destrói DRAGÃO antes do dano',img:'Cartas/Ferramenta - Espada Ryuma.jpg'},
+  210:{id:210,name:'Lâmina de Mathayus',kind:'tool',tx:1,tdesc:'contadores de -300 ATQ',img:'Cartas/Ferramenta - Lâmina de Mathayus.jpg'},
+  211:{id:211,name:'Manto da Retaliação',kind:'tool',tx:1,tdesc:'+1000 ATQ quando atacado',img:'Cartas/Ferramenta - Manto da Retaliação.jpg'},
+  212:{id:212,name:'Pequenos Gigantes',kind:'tool',tx:1,tdesc:'+1000 ATQ',img:'Cartas/Ferramenta - Pequenos Gigantes.jpg'},
+  213:{id:213,name:'Tornozeleira Pesada',kind:'tool',tx:1,tdesc:'não pode atacar',img:'Cartas/Ferramenta - Tornozeleira Pesada.jpg'},
+  214:{id:214,name:'Abate',kind:'item',img:'Cartas/Item - Abate.jpg'},
+  215:{id:215,name:'Acordo às Cegas',kind:'item',img:'Cartas/Item - Acordo às Cegas.jpg'},
+  216:{id:216,name:'Alvo na Mira',kind:'item',img:'Cartas/Item - Alvo na Mira.jpg'},
+  217:{id:217,name:'Anulação Brutal',kind:'item',img:'Cartas/Item - Anulação Brutal.jpg'},
+  218:{id:218,name:'Brisa de Retorno',kind:'item',ret:'ar',img:'Cartas/Item - Brisa de Retorno.jpg'},
+  219:{id:219,name:'Chama de Retorno',kind:'item',ret:'fogo',img:'Cartas/Item - Chama de Retorno.jpg'},
+  220:{id:220,name:'Correnteza de Retorno',kind:'item',ret:'agua',img:'Cartas/Item - Correnteza de Retorno.jpg'},
+  221:{id:221,name:'Descarga de Retorno',kind:'item',ret:'raio',img:'Cartas/Item - Descarga de Retorno.jpg'},
+  222:{id:222,name:'Dreno de Energia',kind:'item',img:'Cartas/Item - Dreno de Energia.jpg'},
+  223:{id:223,name:'Expurgo',kind:'item',img:'Cartas/Item - Expurgo.jpg'},
+  224:{id:224,name:'Fissura do Vazio',kind:'item',img:'Cartas/Item - Fissura do Vazio.jpg'},
+  225:{id:225,name:'Forja de Retorno',kind:'item',ret:'metal',img:'Cartas/Item - Forja de Retorno.jpg'},
+  226:{id:226,name:'Furto de Equipamento',kind:'item',img:'Cartas/Item - Furto de Equipamento.jpg'},
+  227:{id:227,name:'Oráculo',kind:'item',img:'Cartas/Item - Oráculo.jpg'},
+  228:{id:228,name:'Seiva de Retorno',kind:'item',ret:'grama',img:'Cartas/Item - Seiva de Retorno.jpg'},
+  229:{id:229,name:'Sequestro de Apoio',kind:'item',img:'Cartas/Item - Sequestro de Apoio.jpg'},
+  230:{id:230,name:'Solo de Retorno',kind:'item',ret:'terra',img:'Cartas/Item - Solo de Retorno.jpg'},
+  231:{id:231,name:'Sombra de Retorno',kind:'item',ret:'escuridao',img:'Cartas/Item - Sombra de Retorno.jpg'},
+  232:{id:232,name:'Troca de Favores',kind:'item',img:'Cartas/Item - Troca de Favores.jpg'},
+  233:{id:233,name:'Urna Devoradora de Poder',kind:'item',img:'Cartas/Item - Urna Devoradora de Poder.jpg'},
+  234:{id:234,name:'Vazio Absoluto',kind:'item',img:'Cartas/Item - Vazio Absoluto.jpg'}
 };   // 190+: seekK/seekS = Apoiador busca PODER do tipo até N estrelas · nerf = Campo -400 no tipo   // 135+: fseek = ao ser invocado busca o Campo indicado do baralho ou do Vazio   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
 /* estrelas: 1 a 3 = até 3 cópias, 4 = 1 cópia, 5 = só 1 carta de 5 estrelas no baralho inteiro */
-const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2,170:4,171:4,172:1,173:2,174:3,175:2,176:5,177:4,178:4,179:3,180:5,181:3,182:2,183:4,184:2,185:4,186:1,187:4,188:3,189:5,190:4,191:4,192:4,193:4,194:5,195:2,196:2,197:5,198:2,199:2,200:2,201:5,202:2,203:2,204:2};   // estrelas = as da carta (não dependem do número de habilidades)
+const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2,170:4,171:4,172:1,173:2,174:3,175:2,176:5,177:4,178:4,179:3,180:5,181:3,182:2,183:4,184:2,185:4,186:1,187:4,188:3,189:5,190:4,191:4,192:4,193:4,194:5,195:2,196:2,197:5,198:2,199:2,200:2,201:5,202:2,203:2,204:2,205:5,206:4,207:5,208:4,209:4,210:3,211:5,212:3,213:2,214:4,215:2,216:4,217:5,218:4,219:4,220:4,221:4,222:4,223:5,224:5,225:4,226:3,227:5,228:4,229:3,230:4,231:4,232:4,233:4,234:5};   // estrelas = as da carta (não dependem do número de habilidades)
 const maxCopies=id=>{ const st=STARS[id]||1; return st>=4?2:3; };
 const STAR_CAP={5:2,4:8};   // máximo de cartas no baralho por estrela
 const starTotal=(c,st)=>Object.keys(c).reduce((t,k)=>t+((STARS[k]||1)===st?(c[k]|0):0),0);
@@ -1356,11 +1386,14 @@ const noTricks=t=>{ if(!t||t.id!==71||!on(t)||t.nt) return false; t.nt=true; log
 const micN=p=>chars(p).reduce((t,c)=>t+c.equips.filter(k=>k.id===66).length,0);   // Mic Blondie Pops: só os Mics do seu lado do campo
 const bpOnField=p=>chars(p).some(isBP);                                            // Debbie Bee - Call Me: um PERSONAGEM "Blondie Pops" seu em campo
 const survive=c=>{ if(c && c.id===148 && on(c) && colOf(c)===0){ log('Bate Mais! Mellivoro, na coluna da esquerda, não é destruído.'); toast('Bate Mais: Mellivoro resiste!'); return true; }   // Mellivoro na coluna da esquerda
+  { const sd=c?ctrlOf(c):null; if(sd!=null && c.equips.some(k=>k.id===207)){ const h=P(sd).hand.filter(x=>x.def.kind==='char').sort((a,b)=>(a.def.atk||0)-(b.def.atk||0))[0];   // Couraça da Sobrevivência: no lugar, vai 1 Personagem da mão para o Vazio
+      if(h){ G.noCount=true; detach(P(sd),h); G.noCount=false; ownPl(h,P(sd)).void.push(h); log(`Couraça da Sobrevivência! ${c.def.name.split(' - ')[0]} não é destruído; ${h.def.name} vai da mão para o Vazio.`); toast('Couraça da Sobrevivência'); render(); return true; } } }
   if(c && c.id===55 && on(c) && !c.lav){ c.lav=true; log('Like a Virgin! Mara Donna não é destruída (1x por partida).'); toast('Like a Virgin: Mara Donna resiste!'); return true; } return false; };
 const DS={31:200,32:300,33:500,36:100};                         // Duplo Sentido (valor fixo)
 const DS_MASTER=new Set([34,35]);                               // Mestre do Duplo Sentido (metade do ATQ do alvo)
 function clashVals(p, att, q, tgt){                              // ATQ de batalha [atacante, defensor]
   let a=atkOf(p,att), d=atkOf(q,tgt);
+  { const a0=a, d0=d; a+=d0*att.equips.filter(k=>k.id===205).length; d+=a0*tgt.equips.filter(k=>k.id===205).length+1000*tgt.equips.filter(k=>k.id===211).length; }   // Bastão da Alegria: + ATQ do adversário · Manto da Retaliação: +1000 quando atacado
   if(att.id===5&&on(att)) a+=300;                                        // Tenshinhan - Kikoho
   if(tgt.id===7) d=Math.max(0,d-300);                           // Yamcha - Autodestruição
   if(tgt.id===38&&on(tgt)) a=Math.max(0,a-500);                          // Antares - Magma vivo: quem ataca perde 500 na fase de dano
@@ -1384,9 +1417,16 @@ const isDSL=c=>/Da Shui Long/.test(c.def.name);
 const isFC=c=>!!c&&/Facção Criminosa/.test(c.def.name);
 const isFV=c=>!!c&&/Flagelos Vermelhos/.test(c.def.name);   // "Flagelos Vermelhos": pelo nome da carta   // "Facção Criminosa": pelo nome da carta
 const placedAt=(c,col)=>{ const x=ctrlOf(c); return x!=null && !!c.pcol && c.pcol[0]===x && c.pcol[1]===col && P(x).chars.indexOf(c)===col; };   // colocada nessa coluna e ainda nela (0 = esquerda, 2 = direita, do ponto de vista de quem jogou)
+const sideOfPow=t=>{ if(t.equipTo) return ctrlOf(t.equipTo); return [0,1].find(x=>P(x).powers.includes(t)||P(x).field===t); };
+const powsOf=q=>oppPowers(q);   // cartas de PODER em campo de um jogador (Apoiadores, Campo, Ferramentas equipadas)
+const fieldSafe=(t,by)=>!(fieldOn()===t && fGuard(by));   // Ryomen: o Campo não é alvo do oponente dele
 const oppPowers=q=>[...P(q).powers.filter(Boolean), ...(P(q).field?[P(q).field]:[]), ...chars(q).flatMap(c=>c.equips)];
 const TOOL_FOR={17:1,22:21};   // 165 (Numeração Raspada): só Personagem "Facção Criminosa"                                   // Ferramenta -> Personagem que pode equipá-la
-const toolOk=(t,c)=>!!c && ((DEFS[t.id]||{}).elTool ? c.def.el===DEFS[t.id].elTool : t.id===66 ? isBP(c) : t.id===165 ? isFC(c) : t.id===177 ? [170,176].includes(c.id) : t.id===178 ? c.id===170 : c.id===TOOL_FOR[t.id]);   // Ferramentas de tipo: só Personagem daquele tipo   // Mic Blondie Pops: qualquer Personagem "Blondie Pops"
+const hasArq=(c,a)=>!!c&&c.def.kind==='char'&&(c.def.arq||[]).includes(a);
+const holderOf=t=>{ const h=[0,1].find(x=>P(x).hand.includes(t)); return h!=null?h:(t.own!=null?t.own:0); };
+const TOOLX={205:()=>1,207:()=>1,210:()=>1,211:()=>1,206:(t,c)=>hasArq(c,'Lutador'),208:(t,c)=>hasArq(c,'Estrategista'),209:(t,c)=>hasArq(c,'Espadachim'),
+  212:(t,c)=>{ const x=ctrlOf(c); return x!=null&&atkOf(x,c)<=1000; }, 213:(t,c)=>P(1-holderOf(t)).chars.includes(c)};   // Ferramentas novas: quem pode equipar (Tornozeleira Pesada: só Personagem do oponente)
+const toolOk=(t,c)=>!!c && TOOLX[t.id] ? !!TOOLX[t.id](t,c) : !!c && ((DEFS[t.id]||{}).elTool ? c.def.el===DEFS[t.id].elTool : t.id===66 ? isBP(c) : t.id===165 ? isFC(c) : t.id===177 ? [170,176].includes(c.id) : t.id===178 ? c.id===170 : c.id===TOOL_FOR[t.id]);   // Ferramentas de tipo: só Personagem daquele tipo   // Mic Blondie Pops: qualquer Personagem "Blondie Pops"
 const canEquip=(t,c)=>toolOk(t,c) && c.equips.length<2;
 const ELEM = {terra:{n:'Terra',c:'#410e00'},grama:{n:'Grama',c:'#32bf0b'},agua:{n:'Água',c:'#0796de'},fogo:{n:'Fogo',c:'#ff0803'},ar:{n:'Ar',c:'#f2efe9'},raio:{n:'Raio',c:'#fdcd00'},metal:{n:'Metal',c:'#677d82'},escuridao:{n:'Escuridão',c:'#28003b'},divino:{n:'Divino',c:'#fb9e23'}};
 for(const i in DEFS) if(DEFS[i].kind==='char' && !DEFS[i].el) DEFS[i].el = (i==3?'grama':'terra');
@@ -1552,7 +1592,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261218-235456';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261219-003651';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1606,7 +1646,9 @@ function atkOf(p, inst){
   if(isBP(inst) && P(p).chars.includes(inst)) a += 300 * micN(p);              // Mic Blondie Pops: +300 por Mic do seu lado
   if(inst.id===48&&on(inst)) a += 200 * ownPl(inst,P(p)).void.filter(isHerp).length;   // Cururu - Vingança dos Herpetos
   const fo=fieldOn(); if(fo && fo.def.boost && inst.def.el===fo.def.boost) a += 300; if(fo && fo.def.nerf && inst.def.el===fo.def.nerf) a -= 400;     // Campos de tipo (Toró, Blackout, Cumulonimbus...): +300 no tipo
-  a += 400 * inst.equips.filter(k=>k.id!==66&&k.id!==165&&k.id!==177&&k.id!==178&&!k.def.elTool).length;
+  a += 400 * inst.equips.filter(k=>k.id!==66&&k.id!==165&&k.id!==177&&k.id!==178&&!k.def.elTool&&!k.def.tx).length;
+  for(const k of inst.equips){ if(k.id===207) a+=500; if(k.id===212) a+=1000; if(k.id===206) a+=500*(k.wins|0); }   // Couraça +500 · Pequenos Gigantes +1000 · Cinturão do Campeão +500 por vitória
+  a -= 300*(inst.mc|0);   // Lâmina de Mathayus: -300 por contador
   a += 500 * inst.equips.filter(k=>k.id===177).length - 1000 * inst.equips.filter(k=>k.id===178).length;   // Espada de Baldr +500 · Gungnir -1000
   if(inst.id===180 && on(inst) && ownPl(inst,P(p)).void.some(c=>c.id===176)) a += 500;   // Hodr - Armadilha Perfeita
   if(isFC(inst) && P(p).chars.includes(inst)) a += 500 * chars(p).reduce((t,x)=>t+x.equips.filter(k=>k.id===165).length,0);   // Ferramenta Com Numeração Raspada: +500 em todos os "Facção Criminosa" do seu lado
@@ -1623,7 +1665,7 @@ function atkOf(p, inst){
   return Math.max(0, a - intim);
 }
 function canAttack(p){ return !(p===G.first && P(p).turns===1); }   // quem começa não ataca no 1º turno
-const canAtk=(p,c)=>(canAttack(p) || !!(c&&c.def.first)) && !ma18Lock(p,c) && !hiLock(c);           // "pode atacar no primeiro turno"
+const canAtk=(p,c)=>(canAttack(p) || !!(c&&c.def.first)) && !ma18Lock(p,c) && !hiLock(c) && !(c&&c.equips.some(k=>k.id===213));           // "pode atacar no primeiro turno"
 const pokerFace=c=>{ if(!c||c.id!==56||!on(c)) return false; const x=ctrlOf(c); return x!=null && P(x).hand.filter(k=>k.def.kind==='char'&&isBP(k)).length>=3; };   // Lady Dada - Poker Face: 3 ou mais "Blondie Pops" na mão
 const pereFront=c=>{ if(!c||c.id!==52||!on(c)) return false; const x=ctrlOf(c); if(x==null) return false; const i=P(x).chars.indexOf(c); return !!P(1-x).chars[FR(i)]; };   // Perereca Saltadora - Salto em Distância
 const canDirect=c=>!!(c&&(c.direct||c.def.direct||pereFront(c)||pokerFace(c)||(c.equips||[]).some(k=>k.id===178)));   // Ve e Gungnir: atacam direto               // "pode atacar diretamente"
@@ -1645,7 +1687,7 @@ function toVoid(pl, inst){
   if(hyg.length){ hyg.forEach(h=>{ h.cnt=(h.cnt|0)+1; pl.life+=500; }); log(`Nasce Mais Uma Cabeça! Hyggdrasil ganha um marcador e ${pl===P(0)?'você ganha':'o oponente ganha'} ${500*hyg.length} de vida.`); toast('Hyggdrasil: +500 de vida'); }   // Hyggdrasil: GRAMA seu destruído
   if(inst.equips.length){ inst.equips.forEach(k=>{ k.equipTo=null; detach(pl,k); ownPl(k,pl).void.push(k); }); inst.equips=[]; }
   if(inst.equipTo){ const g=inst.equipTo; g.equips=g.equips.filter(k=>k!==inst); inst.equipTo=null; }
-  inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null; inst.used2=false;   // contador recomeça ao trocar de zona
+  inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null; inst.used2=false; inst.mc=0;   // contador recomeça ao trocar de zona
   ownPl(inst,pl).void.push(inst);
   releaseCtl(inst);
 }
@@ -1695,7 +1737,7 @@ const A = {
   async field(p, c){ const pl=P(p); if(fGuard(p)) return; if(G.drop!==c.uid) await playFromHand(p,c,{x:FIELD[0],y:FIELD[1],w:FIELD_W,h:FIELD_H}); for(const x of [0,1]) if(P(x).field) await sendVoid(x,P(x).field); detach(pl,c); pl.field=c; log(`${p?'Oponente ativa':'Você ativa'} ${c.def.name}.`); render(); },
   async support(p, c, slot){ const pl=P(p); const si=(slot!=null&&!pl.powers[slot])?slot:freeIdx(pl.powers); if(G.drop!==c.uid) await playFromHand(p,c,{x:POS[p].powers[si][0],y:POS[p].powers[si][1],w:PW,h:PH}); detach(pl,c); pl.powers[si]=c; log(`${p?'Oponente coloca':'Você coloca'} ${c.def.name} em campo.`); render(); },
   async bulma(p, c){ const pl=P(p); c.used=true; const r=pl.deck.find(x=>x.id===13); await toHand(p,r); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} a Bulma e busca o Radar do dragão.`); },
-  async tool(p, c, goku){ const pl=P(p); if(pl.hand.includes(c) && G.drop!==c.uid){ const gi=pl.chars.indexOf(goku); if(gi>=0) await playFromHand(p,c,slotRect(p,gi)); } detach(pl,c); c.equipTo=goku; goku.equips.push(c); log(`${p?'Oponente equipa':'Você equipa'} ${c.def.name} em ${goku.def.name.split(' - ')[0]} (${c.id===66?'+300 ATQ em todas as "Blondie Pops"':'+400 ATQ'}).`); render(); },
+  async tool(p, c, goku){ const pl=P(p); c.wins=0; if(pl.hand.includes(c) && G.drop!==c.uid){ const gs=ctrlOf(goku), gi=gs!=null?P(gs).chars.indexOf(goku):-1; if(gi>=0) await playFromHand(p,c,slotRect(gs,gi)); } detach(pl,c); c.equipTo=goku; goku.equips.push(c); log(`${p?'Oponente equipa':'Você equipa'} ${c.def.name} em ${goku.def.name.split(' - ')[0]} (${c.def.tdesc||(c.id===66?'+300 ATQ em todas as "Blondie Pops"':'+400 ATQ')}).`); render(); },
   async dmgFx(p, c, n, name){ c.used=true; credit(p,c,n); await activateFx(p,c,true); log(`${name} ${p?'Você recebe':'O oponente recebe'} ${n} de dano.`); await damage(1-p, n); },
   async manoAMano(p, c, cost, t){ const q=1-p; c.used=true; await activateFx(p,c,true); G.cost=true; await sendVoid(p,cost); G.cost=false;   // Ou Ken - Mano a Mano (custo não conta como destruição)
     log(`Mano a Mano! ${p?'O oponente envia':'Você envia'} ${cost.def.name} ao vazio e destrói ${t.def.name}.`); await sendVoid(t.equipTo?ctrlOf(t.equipTo):q, t); render(); },
@@ -1741,6 +1783,27 @@ const A = {
     if(P(q).field) await sendVoid(q,P(q).field);
     log('Da Shui Long! Todas as cartas de Poder do oponente vão para o vazio.'); render();
   },
+  async kill(p, c, list, name){ const q=1-p; toVoid(P(p),c); render(); log(`${p?'Oponente usa':'Você usa'} ${name}.`);   // Itens que destroem Personagens
+    for(let t of list){ if(G.over) return; let sd=ctrlOf(t); if(sd==null) continue;
+      if(sd===q){ if(list.length===1) t=await laranja(q,t); sd=ctrlOf(t); if(sd==null) continue; if(itemBlocked(q,t)) continue; }
+      const r=await sendVoid(sd,t); if(r!==false) log(`${name}: ${t.def.name} é destruído.`); render(); } },
+  async powKill(p, c, list, name){ toVoid(P(p),c); render(); log(`${p?'Oponente usa':'Você usa'} ${name}.`);   // Itens que destroem cartas de PODER
+    for(const t of list){ if(G.over) return; if(!fieldSafe(t,p)){ log('Ryomen, Mestre dos Territórios: o Campo não pode ser destruído.'); continue; }
+      if(t.equipTo){ const g=t.equipTo, sd=ctrlOf(g); g.equips=g.equips.filter(k=>k!==t); t.equipTo=null; ownPl(t,P(sd!=null?sd:1-p)).void.push(t); }
+      else { const sd=sideOfPow(t); if(sd==null) continue; await sendVoid(sd,t); }
+      log(`${name}: ${t.def.name} é destruído.`); render(); } },
+  async retorno(p, c, r){ const pl=P(p); toVoid(pl,c); render(); await handToPile(p,r,'deck');   // Brisa, Chama, Correnteza...: volta 1 carta da mão ao baralho; do tipo, compra 2
+    const ok=r.def.kind==='char'&&r.def.el===c.def.ret; log(`${c.def.name}: ${p?'o oponente devolve uma carta':'você devolve '+r.def.name} ao baralho${ok?' e compra 2 cartas':''}.`);
+    if(ok) for(let i=0;i<2&&pl.deck.length;i++) if(!await draw(p)) return; },
+  async oraculo(p, c){ const pl=P(p); toVoid(pl,c); render(); log(`Oráculo: ${p?'o oponente compra':'você compra'} 2 cartas.`); for(let i=0;i<2&&pl.deck.length;i++) if(!await draw(p)) return; },
+  async acordo(p, c, give, take){ const q=1-p; toVoid(P(p),c); render(); await handSteal(p,q,give);   // Acordo às Cegas (take=null: aleatória) / Troca de Favores
+    const h=P(q).hand; if(!h.length) return; const t=take&&h.includes(take)?take:h[Math.floor(RNGF()*h.length)]; await handSteal(q,p,t);
+    log(`${c.def.name}: ${p?'o oponente troca uma carta com você':'você entrega '+give.def.name+' e recebe '+t.def.name}.`); },
+  async furto(p, c, t){ const q=1-p, pl=P(p); toVoid(pl,c); render();   // Furto de Equipamento / Sequestro de Apoio: carta de PODER do oponente vai para a sua mão
+    let from=null; if(t.equipTo){ const g=t.equipTo, sd=ctrlOf(g), gi=sd!=null?P(sd).chars.indexOf(g):-1; if(gi>=0) from=slotRect(sd,gi); g.equips=g.equips.filter(k=>k!==t); t.equipTo=null; }
+    else { const sd=sideOfPow(t); if(sd!=null){ detach(P(sd),t); } }
+    render(); if(from && !window.__NOFX) await slideCard(from, handSlot(p, pl.hand.length+1), mini(t), 560, 0, null, true);
+    t.used=false; pl.hand.push(t); seen.add(t.uid); log(`${c.def.name}: ${p?'o oponente pega':'você pega'} ${t.def.name}.`); render(); },
   async coleta(p, f, t){                                 // Coleta Solidária: pega um Personagem do vazio do oponente
     const q=1-p, pl=P(p); f.used=true; detach(P(q),t); render();
     await slideCard(pileRect(q,'void'), handSlot(p, pl.hand.length+1), mini(t), 560, 0, backOf(p), true);
@@ -1811,6 +1874,9 @@ async function doAttack(p, att, tgt){
   }
   if(tgt && tgt.id===71 && on(tgt) && !tgt.nt && on(att) && (DS_MASTER.has(att.id) || (DS[att.id] && FR(P(p).chars.indexOf(att))===P(q).chars.indexOf(tgt)))){   // Ou Ken gasta o Sem Truques contra o Duplo Sentido
     tgt.nt=true; G.okUid=tgt.uid; log('Sem Truques! Ou Ken não é afetado pelo Duplo Sentido.'); toast('Sem Truques: sem efeito'); }
+  if(tgt){ const ry=(x,y)=>x.equips.some(k=>k.id===209)&&hasArq(y,'Dragão'), dv=ry(att,tgt)?[q,tgt]:ry(tgt,att)?[p,att]:null;   // Espada Ryuma: destrói o DRAGÃO antes do cálculo de dano
+    if(dv){ log(`Espada Ryuma! ${dv[1].def.name} é destruído antes do cálculo de dano.`); toast('Espada Ryuma'); const r=await sendVoid(dv[0],dv[1]); render(); if(r!==false){ G.atkUid=null; render(); return; } }
+    const ml=att.equips.filter(k=>k.id===210).length; if(ml){ tgt.mc=(tgt.mc|0)+ml; log(`Lâmina de Mathayus! ${tgt.def.name} recebe ${ml>1?ml+' contadores':'1 contador'} (-300 de ATQ cada).`); toast('Lâmina de Mathayus'); render(); } }
   G.preAtk = tgt ? {[att.uid]:atkOf(p,att),[tgt.uid]:atkOf(q,tgt)} : {};   // ATQ de cada um antes da batalha (Bisonn - Impacto Brutal)
   const [a,d] = tgt ? clashVals(p,att,q,tgt) : [atkOf(p,att),0];   // Kikoho, Autodestruição e Duplo Sentido
   log(`Etapa de dano: ${att.def.name} (${a}) ataca ${tgt?tgt.def.name+' ('+d+')':'diretamente'}!`);
@@ -1853,6 +1919,8 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
     if(cl.id===6) await chaosFx(pl_,cl,pw,cw);          // Chaos foi destruído em batalha
   }
   for(const [pw,cw,pl_,cl] of sides){ if(G.over) return;
+    if(P(pw).chars.includes(cw)){ const cz=cw.equips.filter(k=>k.id===206); cz.forEach(k=>{ k.wins=(k.wins|0)+1; }); if(cz.length){ log(`Cinturão do Campeão! ${cw.def.name.split(' - ')[0]} ganha ${500*cz.length} de ATQ.`); toast('Cinturão do Campeão'); render(); }   // +500 por vitória
+      for(const k of cw.equips.filter(k=>k.id===208)){ const h=P(pl_).hand; if(!h.length) break; const t=h[Math.floor(RNGF()*h.length)]; await handToPile(pl_,t,'void'); log(`Diário de Tzu! ${t.def.name} sai da mão ${pl_?'do oponente':'sua'} para o Vazio.`); } }   // Diário de Tzu: 1 carta aleatória da mão do derrotado
     if(cl.id===169 && on(cl)){   // Viúva Umbra - Acidente Aracnídico: 400 de dano e pode destruir quem a destruiu (3 estrelas ou menos)
       await activateFx(pl_,cl,false); credit(pl_,cl,400); log(`Acidente Aracnídico! ${pl_?'Você recebe':'O oponente recebe'} 400 de dano.`); await damage(pw,400); if(G.over) return;
       if(P(pw).chars.includes(cw) && (STARS[cw.id]||1)<=3){ let ok=true;
@@ -2230,7 +2298,7 @@ async function fieldToHand(owner, inst){          // Cacique: Personagem do camp
   if(inst.equips.length){ inst.equips.forEach(k=>{ k.equipTo=null; ownPl(k,pl).void.push(k); }); inst.equips=[]; }
   releaseCtl(inst); detach(pl,inst); render();
   if(!window.__NOFX && i>=0) await slideCard(slotRect(owner,i), handSlot(bo, back.hand.length+1), mini(inst), 600, 0, null, true);
-  inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null; inst.used2=false;
+  inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null; inst.used2=false; inst.mc=0;
   back.hand.push(inst); if(bo===0) seen.add(inst.uid); render();
 }
 async function playFromHand(p, inst, to){         // a carta voa da mão até o lugar onde vai ser jogada (oponente / efeitos)
@@ -2534,7 +2602,7 @@ function actionsFor(p, inst, where){
     if(d.kind==='field'){ const cur=P(0).field||P(1).field; add('Ativar no campo', (cur&&cur.id===inst.id)?'Essa carta de Campo já está em jogo.':(fGuard(p)?'Ryomen, Mestre dos Territórios: o Campo em jogo não pode ser substituído.':null), async()=>await A.field(p,inst)); }
     if(d.kind==='support') add('Colocar em campo', slotsP?null:'Os 3 slots de Poder estão ocupados.', async()=>await A.support(p,inst));
     if(d.kind==='tool'){
-      const who=d.elTool?`um Personagem do tipo ${ELEM[d.elTool].n.toUpperCase()}`:inst.id===66?'um Personagem "Blondie Pops"':inst.id===165?'um Personagem "Facção Criminosa"':inst.id===177?'Baldr ou Odin':inst.id===178?'Odin':`"${DEFS[TOOL_FOR[inst.id]].name}"`, gs=chars(p).filter(c=>toolOk(inst,c));
+      const who=TOOLX[inst.id]?({206:'um Personagem LUTADOR',208:'um Personagem ESTRATEGISTA',209:'um Personagem ESPADACHIM',212:'um Personagem com 1000 de ATQ ou menos',213:'um Personagem do oponente'}[inst.id]||'um Personagem'):d.elTool?`um Personagem do tipo ${ELEM[d.elTool].n.toUpperCase()}`:inst.id===66?'um Personagem "Blondie Pops"':inst.id===165?'um Personagem "Facção Criminosa"':inst.id===177?'Baldr ou Odin':inst.id===178?'Odin':`"${DEFS[TOOL_FOR[inst.id]].name}"`, gs=(inst.id===213?chars(q):chars(p)).filter(c=>toolOk(inst,c));
       const gf=gs.filter(g=>canEquip(inst,g));       // no máximo 2 Ferramentas por Personagem
       add('Equipar', !gs.length?`Precisa de ${who} em campo.`:(gf.length?null:'Cada Personagem pode ter no máximo 2 Ferramentas.'), async()=>{
         let g=gf[0];
@@ -2548,6 +2616,28 @@ function actionsFor(p, inst, where){
         let t=sp[0]; if(sp.length>1){ const r=await pickTarget(sp,{prompt:`${d.name}: escolha o Apoiador do oponente a destruir.`}); if(!r) return; t=r.target; }
         await A.zap(p,inst,t);
       });
+    }
+    if(d.kind==='item' && d.ret){ const EN=ELEM[d.ret].n.toUpperCase(), hh=pl.hand.filter(x=>x!==inst);   // Itens de Retorno
+      add('Usar', hh.length?null:'Não há outra carta na sua mão.', async()=>{ const r=await chooseFromList(`${d.name}: escolha 1 carta da sua mão para voltar ao baralho (Personagem ${EN}: compra 2)`,hh); if(!r) return; await A.retorno(p,inst,r); }); }
+    if(d.kind==='item' && inst.id>=214){ const s4=x=>(STARS[x.id]||1)<=4, nm=d.name;
+      const killOne=(tg,pr)=>add('Usar', tg.length?null:'Não há Personagem válido em campo.', async()=>{ const r=await pickTarget(tg,{prompt:pr}); if(!r) return; await A.kill(p,inst,[r.target],nm); });
+      const powOne=(tg,pr)=>add('Usar', tg.length?null:'Não há carta de PODER válida em campo.', async()=>{ const r=await pickTarget(tg,{prompt:pr}); if(!r) return; await A.powKill(p,inst,[r.target],nm); });
+      if(inst.id===214) killOne(itemTargets(q,chars(q)).filter(s4),'Abate: escolha 1 Personagem do oponente de até 4 estrelas.');
+      if(inst.id===216) killOne([...itemTargets(q,chars(q)),...chars(p)].filter(s4),'Alvo na Mira: escolha 1 Personagem de até 4 estrelas.');
+      if(inst.id===223) add('Usar', chars(q).length?null:'O oponente não tem Personagem em campo.', async()=>await A.kill(p,inst,chars(q),nm));
+      if(inst.id===234) add('Usar', chars(q).length||chars(p).length?null:'Não há Personagem em campo.', async()=>await A.kill(p,inst,[...chars(q),...chars(p)],nm));
+      if(inst.id===222) powOne(powsOf(q).filter(x=>s4(x)&&fieldSafe(x,p)),'Dreno de Energia: escolha 1 carta de PODER do oponente de até 4 estrelas.');
+      if(inst.id===233) powOne([...powsOf(q),...powsOf(p)].filter(x=>s4(x)&&fieldSafe(x,p)),'Urna Devoradora de Poder: escolha 1 carta de PODER de até 4 estrelas.');
+      if(inst.id===217) add('Usar', powsOf(q).length?null:'O oponente não tem carta de PODER em campo.', async()=>await A.powKill(p,inst,powsOf(q),nm));
+      if(inst.id===224) add('Usar', powsOf(q).length||powsOf(p).length?null:'Não há carta de PODER em campo.', async()=>await A.powKill(p,inst,[...powsOf(q),...powsOf(p)],nm));
+      if(inst.id===227) add('Usar', pl.deck.length?null:'Seu baralho está vazio.', async()=>await A.oraculo(p,inst));
+      if(inst.id===215||inst.id===232){ const hh=pl.hand.filter(x=>x!==inst);
+        add('Usar', !hh.length?'Não há outra carta na sua mão.':(inst.id===232&&!P(q).hand.length?'O oponente não tem cartas na mão.':null), async()=>{
+          const g=await chooseFromList(`${nm}: escolha 1 carta da sua mão para dar ao oponente`,hh); if(!g) return;
+          let t=null; if(inst.id===232){ t=await chooseFromList('Troca de Favores: escolha 1 carta da mão do oponente',P(q).hand.slice()); if(!t) return; }
+          await A.acordo(p,inst,g,t); }); }
+      if(inst.id===226){ const tl=chars(q).flatMap(x=>x.equips); add('Usar', tl.length?null:'O oponente não tem Ferramenta equipada.', async()=>{ const r=await pickTarget(tl,{prompt:'Furto de Equipamento: escolha a Ferramenta.'}); if(!r) return; await A.furto(p,inst,r.target); }); }
+      if(inst.id===229){ const sp=supports(q); add('Usar', sp.length?null:'O oponente não tem Apoiador em campo.', async()=>{ const r=await pickTarget(sp,{prompt:'Sequestro de Apoio: escolha o Apoiador.'}); if(!r) return; await A.furto(p,inst,r.target); }); }
     }
     if(d.kind==='item'){
       const noChar = !chars(p).some(isGZ) ? 'Precisa de um Personagem "Guerreiros Z" em campo.' : null;
@@ -2673,7 +2763,7 @@ function actionsFor(p, inst, where){
   }
   if(where==='field'){
     if(d.kind==='char'){
-      add('Atacar', ma18Lock(p,inst)?'Proibido para maiores: MA-18 na coluna da frente impede o ataque.':hiLock(inst)?'Limite de Altura: Personagens de 4 estrelas ou mais não podem atacar.':!canAtk(p,inst)?'Quem começa a partida só ataca no 2º turno.':(inst.attacked?'Já atacou neste turno.':null), async()=>{
+      add('Atacar', ma18Lock(p,inst)?'Proibido para maiores: MA-18 na coluna da frente impede o ataque.':hiLock(inst)?'Limite de Altura: Personagens de 4 estrelas ou mais não podem atacar.':inst.equips.some(k=>k.id===213)?'Tornozeleira Pesada: este Personagem não pode atacar.':!canAtk(p,inst)?'Quem começa a partida só ataca no 2º turno.':(inst.attacked?'Já atacou neste turno.':null), async()=>{
         const tg=atkTargets(q);
         if(tg.length===0){ await doAttack(p,inst,null); return; }
         const r=await pickTarget(tg,{prompt:`Escolha o alvo de ${d.name}.`, direct:canDirect(inst), attack:true, foe:q, att:inst});
@@ -3872,6 +3962,25 @@ async function botTurn(){
   for(const it of pl.hand.filter(x=>x.def.zap)){
     const sp=supports(q); if(!sp.length) break;
     if(chars(p).some(x=>x.def.el===it.def.zap)){ await A.zap(p,it,sp[0]); if(!await pause(900)) return; } }
+  // 5b5) Ferramentas e Itens novos
+  { const s4=x=>(STARS[x.id]||1)<=4, best=l=>[...l].sort((a,b)=>atkOf(ctrlOf(b),b)-atkOf(ctrlOf(a),a))[0];
+    for(const tl of pl.hand.filter(x=>x.def.tx)){ const pool=tl.id===213?chars(q):chars(p), g=pool.filter(x=>canEquip(tl,x)).sort((a,b)=>atkOf(ctrlOf(b),b)-atkOf(ctrlOf(a),a))[0];
+      if(g && !(tl.id===209 && !chars(q).some(x=>hasArq(x,'Dragão')) && pl.hand.length<6)){ await A.tool(p,tl,g); if(!await pause(800)) return; } }
+    const it=id=>pl.hand.find(x=>x.id===id);
+    if((c=it(214))){ const t=best(itemTargets(q,chars(q)).filter(s4)); if(t && atkOf(q,t)>=1500){ await A.kill(p,c,[t],c.def.name); if(!await pause(900)) return; } }
+    if((c=it(216))){ const t=best(itemTargets(q,chars(q)).filter(s4)); if(t && atkOf(q,t)>=1500){ await A.kill(p,c,[t],c.def.name); if(!await pause(900)) return; } }
+    if((c=it(223)) && chars(q).length>=2){ await A.kill(p,c,chars(q),c.def.name); if(!await pause(900)) return; }
+    if((c=it(234)) && chars(q).length>=2 && chars(q).length>chars(p).length){ await A.kill(p,c,[...chars(q),...chars(p)],c.def.name); if(!await pause(900)) return; }
+    const pw=x=>[...x].sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0];
+    for(const id of [222,233]) if((c=it(id))){ const t=pw(powsOf(q).filter(x=>s4(x)&&fieldSafe(x,p)&&x.own!==p)); if(t){ await A.powKill(p,c,[t],c.def.name); if(!await pause(900)) return; } }
+    if((c=it(217)) && powsOf(q).filter(x=>x.own!==p).length>=2){ await A.powKill(p,c,powsOf(q),c.def.name); if(!await pause(900)) return; }
+    if((c=it(224)) && powsOf(q).length>=powsOf(p).length+2){ await A.powKill(p,c,[...powsOf(q),...powsOf(p)],c.def.name); if(!await pause(900)) return; }
+    if((c=it(226))){ const t=pw(chars(q).flatMap(x=>x.equips)); if(t){ await A.furto(p,c,t); if(!await pause(900)) return; } }
+    if((c=it(229))){ const t=pw(supports(q)); if(t){ await A.furto(p,c,t); if(!await pause(900)) return; } }
+    if((c=it(227)) && pl.deck.length>=4){ await A.oraculo(p,c); if(!await pause(900)) return; }
+    for(const rt of pl.hand.filter(x=>x.def.ret)){ const r=pl.hand.find(x=>x.def.kind==='char'&&x.def.el===rt.def.ret&&!freeC()); if(r && pl.deck.length>=4){ await A.retorno(p,rt,r); if(!await pause(900)) return; } }
+    for(const id of [232,215]) if((c=it(id)) && P(q).hand.length>=2){ const g=[...pl.hand].filter(x=>x!==c).sort((a,b)=>(STARS[a.id]||1)-(STARS[b.id]||1))[0]; const t=id===232?[...P(q).hand].sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0]:null;
+      if(g && (id===215 || (STARS[t.id]||1)>(STARS[g.id]||1))){ await A.acordo(p,c,g,t); if(!await pause(900)) return; } } }
   // 5c) Da Shui Long / Zhi Gui
   c=hand(28);
   if(c && chars(p).some(x=>x.def.dslzg) && pl.void.some(x=>x.id===29)){ const t=P(q).void.find(x=>x.def.kind!=='char'); if(t){ await A.dslzg(p,c,t); if(!await pause(900)) return; } }
