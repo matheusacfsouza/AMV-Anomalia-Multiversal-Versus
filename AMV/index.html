@@ -1597,7 +1597,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261219-173239';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261219-173812';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -4891,9 +4891,19 @@ function deckScreen(tab){
         x._lp=setTimeout(()=>{ stop(); if(list.scrollTop!==st0) return; startDrag(x,e.pointerId); },1000); };   // segurar parado 1 segundo   // segurar o dedo: arrastar para mudar a ordem
       g.appendChild(x); });
     function startDrag(x,pid){ vib(30); sfx('click'); x._dragged=true; drag=x; x.classList.add('drag'); g.classList.add('dragging');
-      const mv=ev=>{ ev.preventDefault(); const t=document.elementFromPoint(ev.clientX,ev.clientY), o=t&&t.closest('.dbox:not(.dnew)'); if(!o||o===x||o.parentNode!==g) return;
+      let px=0, py=0, raf=0; const blk=ev=>{ if(ev.cancelable) ev.preventDefault(); };
+      const swap=()=>{ const t=document.elementFromPoint(px,py), o=t&&t.closest('.dbox:not(.dnew)');
+        if(!o){ const bs=[...g.querySelectorAll('.dbox[data-id]')], f=bs[0], l=bs[bs.length-1]; if(!f||!py) return;   // acima do primeiro / abaixo do último: vai para a ponta
+          if(py<f.getBoundingClientRect().top && f!==x) g.insertBefore(x,f); else if(py>l.getBoundingClientRect().bottom && l!==x) g.insertBefore(x,l.nextSibling); return; }
+        if(o===x||o.parentNode!==g) return;
         const kids=[...g.children], a=kids.indexOf(x), b=kids.indexOf(o); g.insertBefore(x, a<b?o.nextSibling:o); };
-      const up=()=>{ document.removeEventListener('pointermove',mv); drag=null; x.classList.remove('drag'); g.classList.remove('dragging');
+      const mv=ev=>{ ev.preventDefault(); px=ev.clientX; py=ev.clientY; swap(); };
+      const auto=()=>{ const r=list.getBoundingClientRect(), z=r.height*.18; let v=0;   // rolagem automática: perto da borda de cima/baixo a lista rola sozinha
+        if(py && py<r.top+z) v=-Math.min(1,(r.top+z-py)/z); else if(py && py>r.bottom-z) v=Math.min(1,(py-(r.bottom-z))/z);
+        if(v){ const s0=list.scrollTop; list.scrollTop+=v*30; if(list.scrollTop!==s0) swap(); }
+        raf=requestAnimationFrame(auto); };
+      raf=requestAnimationFrame(auto); document.addEventListener('touchmove',blk,{passive:false});
+      const up=()=>{ cancelAnimationFrame(raf); document.removeEventListener('touchmove',blk); document.removeEventListener('pointermove',mv); drag=null; x.classList.remove('drag'); g.classList.remove('dragging');
         const order=[...g.querySelectorAll('.dbox[data-id]')].map(b=>b.dataset.id), L2=decksAll(); L2.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id)); decksSave(L2);
         setTimeout(()=>{ x._dragged=false; drawList(); },50); };
       document.addEventListener('pointermove',mv,{passive:false}); document.addEventListener('pointerup',up,{once:true}); document.addEventListener('pointercancel',up,{once:true}); }
