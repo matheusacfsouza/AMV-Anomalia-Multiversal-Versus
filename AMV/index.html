@@ -1386,9 +1386,14 @@ const noTricks=t=>{ if(!t||t.id!==71||!on(t)||t.nt) return false; t.nt=true; log
 const micN=p=>chars(p).reduce((t,c)=>t+c.equips.filter(k=>k.id===66).length,0);   // Mic Blondie Pops: só os Mics do seu lado do campo
 const bpOnField=p=>chars(p).some(isBP);                                            // Debbie Bee - Call Me: um PERSONAGEM "Blondie Pops" seu em campo
 const survive=c=>{ if(c && c.id===148 && on(c) && colOf(c)===0){ log('Bate Mais! Mellivoro, na coluna da esquerda, não é destruído.'); toast('Bate Mais: Mellivoro resiste!'); return true; }   // Mellivoro na coluna da esquerda
-  { const sd=c?ctrlOf(c):null; if(sd!=null && c.equips.some(k=>k.id===207)){ const h=P(sd).hand.filter(x=>x.def.kind==='char').sort((a,b)=>(a.def.atk||0)-(b.def.atk||0))[0];   // Couraça da Sobrevivência: no lugar, vai 1 Personagem da mão para o Vazio
-      if(h){ G.noCount=true; detach(P(sd),h); G.noCount=false; ownPl(h,P(sd)).void.push(h); log(`Couraça da Sobrevivência! ${c.def.name.split(' - ')[0]} não é destruído; ${h.def.name} vai da mão para o Vazio.`); toast('Couraça da Sobrevivência'); render(); return true; } } }
+  { const sd=c?ctrlOf(c):null; if(sd!=null && c.equips.some(k=>k.id===207)){ const Q=G.couQ||(G.couQ=[]), n=P(sd).hand.filter(x=>x.def.kind==='char').length-Q.filter(x=>x[0]===sd).length;   // Couraça da Sobrevivência: no lugar, o dono envia 1 Personagem da mão para o Vazio (escolha em couPay)
+      if(n>0){ Q.push([sd,c]); log(`Couraça da Sobrevivência! ${c.def.name.split(' - ')[0]} não é destruído.`); toast('Couraça da Sobrevivência'); render(); return true; } } }
   if(c && c.id===55 && on(c) && !c.lav){ c.lav=true; log('Like a Virgin! Mara Donna não é destruída (1x por partida).'); toast('Like a Virgin: Mara Donna resiste!'); return true; } return false; };
+async function couPay(){ while(G && G.couQ && G.couQ.length){ const [sd,c]=G.couQ.shift(), h=P(sd).hand.filter(x=>x.def.kind==='char'); if(!h.length) continue;   // Couraça: o jogador escolhe o Personagem da mão
+    let t=[...h].sort((a,b)=>(a.def.atk||0)-(b.def.atk||0))[0];
+    if(sd===0||NET){ render(); t=await asOwner(sd,()=>chooseFromList(`Couraça da Sobrevivência: escolha 1 Personagem da sua mão para ir ao Vazio no lugar de ${c.def.name.split(' - ')[0]}`,h))||t; }
+    await handToPile(sd,t,'void'); log(`Couraça da Sobrevivência: ${t.def.name} vai da mão para o Vazio.`); render(); } }
+async function surviveA(c){ const r=survive(c); await couPay(); return r; }   // survive + pagamento da Couraça
 const DS={31:200,32:300,33:500,36:100};                         // Duplo Sentido (valor fixo)
 const DS_MASTER=new Set([34,35]);                               // Mestre do Duplo Sentido (metade do ATQ do alvo)
 function clashVals(p, att, q, tgt){                              // ATQ de batalha [atacante, defensor]
@@ -1592,7 +1597,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261219-003651';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261219-004815';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1832,7 +1837,7 @@ const A = {
    COMBATE
    ============================================================ */
 async function battleGone(owner, card, killer, kp){                     // Personagem destruído em batalha: vai para o vazio, ou (Thoronhir) volta para o topo do baralho do dono
-  const thr = killer && killer.id===73 && on(killer) && card.def.kind==='char' && !survive(card);
+  const thr = killer && killer.id===73 && on(killer) && card.def.kind==='char' && !(await surviveA(card));
   if(!thr){ card.cbem = card.id===160 && on(card) && placedAt(card,2); await vanish(card.uid, owner); toVoid(P(owner), card); return; }   // Autoproclamado: lembra se estava na coluna da DIREITA
   const ow = card.own!=null ? card.own : owner;
   await activateFx(kp, killer, P(kp).chars.includes(killer));
@@ -1891,20 +1896,20 @@ async function doAttack(p, att, tgt){
         await toHand(p,pick); shuffle(P(p).deck); log(`Tiro de Aviso! ${p?'Oponente busca':'Você busca'} ${p?'um Apoiador':pick.def.name}.`); } }
     G.atkUid=null; render(); return; }
   if(a>d){
-    const sv=survive(tgt); if(!sv) await battleGone(q,tgt,att,p); render();
+    const sv=await surviveA(tgt); if(!sv) await battleGone(q,tgt,att,p); render();
     credit(p,att,a-d); await damage(q, a-d);
     if(G.over) return;
     if(!sv) await roubaFaz(p,att,a-d);
     if(!sv) await afterBattle(p,att,q,tgt,false,true);
   } else if(a===d){
-    const sa=survive(att), st=survive(tgt);
+    const sa=await surviveA(att), st=await surviveA(tgt);
     log(`Empate! ${[!sa&&att.def.name,!st&&tgt.def.name].filter(Boolean).join(' e ')||'Ninguém'} vai para o vazio.`); toast('Empate');
     await Promise.all([sa?0:battleGone(p,att,tgt,q), st?0:battleGone(q,tgt,att,p)]); render();
     if(!sa&&!st) await afterBattle(p,att,q,tgt,true,false);
     else if(!st) await afterBattle(p,att,q,tgt,false,true);
     else if(!sa) await afterBattle(q,tgt,p,att,false,false);
   } else {
-    const sv=survive(att); if(!sv) await battleGone(p,att,tgt,q); render();
+    const sv=await surviveA(att); if(!sv) await battleGone(p,att,tgt,q); render();
     credit(q,tgt,d-a); await damage(p, d-a);
     if(G.over) return;
     if(!sv) await roubaFaz(q,tgt,d-a);
@@ -1925,7 +1930,7 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
       await activateFx(pl_,cl,false); credit(pl_,cl,400); log(`Acidente Aracnídico! ${pl_?'Você recebe':'O oponente recebe'} 400 de dano.`); await damage(pw,400); if(G.over) return;
       if(P(pw).chars.includes(cw) && (STARS[cw.id]||1)<=3){ let ok=true;
         if(pl_===0||NET){ render(); ok=!!(await asOwner(pl_,()=>chooseFromList(`Acidente Aracnídico: destruir ${cw.def.name.split(' - ')[0]}? (feche para recusar)`,[cw]))); }
-        if(ok && !survive(cw)){ log(`Acidente Aracnídico! ${cw.def.name} é destruído.`); await sendVoid(pw,cw); render(); } } }
+        if(ok && !(await surviveA(cw))){ log(`Acidente Aracnídico! ${cw.def.name} é destruído.`); await sendVoid(pw,cw); render(); } } }
     if(cl.id===160 && cl.cbem){ cl.cbem=false;   // Autoproclamado Cidadão de Bem - Esse me Representa!
       const ow=cl.own!=null?cl.own:pl_, fc=P(ow).deck.filter(isFC);
       if(P(ow).void.includes(cl) && fc.length){ let pick=null;
@@ -1948,7 +1953,7 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
     if(cl.id===188 && on(cl)){   // Pedoro - Hora de Brilhar: destrói 1 Personagem do oponente de até 4 estrelas e causa 300 de dano
       const ow=cl.own!=null?cl.own:pl_, op=1-ow, tg=chars(op).filter(x=>(STARS[x.id]||1)<=4);
       let t=null; if(tg.length){ if(ow===0||NET){ render(); t=await asOwner(ow,()=>chooseFromList('Hora de Brilhar: escolha 1 Personagem do oponente de até 4 estrelas para destruir',tg))||tg[0]; } else t=[...tg].sort((a,b)=>atkOf(op,b)-atkOf(op,a))[0]; }
-      await activateFx(ow,cl,false); if(t && !survive(t)){ log(`Hora de Brilhar! ${t.def.name} é destruído.`); await sendVoid(op,t); render(); }
+      await activateFx(ow,cl,false); if(t && !(await surviveA(t))){ log(`Hora de Brilhar! ${t.def.name} é destruído.`); await sendVoid(op,t); render(); }
       credit(ow,cl,300); log(`Hora de Brilhar! ${ow?'Você recebe':'O oponente recebe'} 300 de dano.`); await damage(op,300); if(G.over) return; }
     if(cw.id===69 && on(cw)){                                      // Bisonn - Impacto Brutal: dano igual ao ATQ do destruído
       const v=((G.preAtk||{})[cl.uid]|0)*bx(cw,pw); if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,v); log(`Impacto Brutal! ${pw?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(pl_,v); if(G.over) return; } }
@@ -2153,7 +2158,7 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
     if(c.id===183){   // Loki - Adaga Divina: pode destruir o Personagem de até 4 estrelas na coluna da frente
       const t=P(1-p).chars[FR(pl.chars.indexOf(c))];
       if(t && (STARS[t.id]||1)<=4){ let ok; if(p===0||NET){ render(); ok=!!(await chooseFromList(`Adaga Divina: destruir ${t.def.name.split(' - ')[0]}? (feche para recusar)`,[t])); } else ok=true;
-        if(ok){ render(); await activateFx(p,c,true); if(!noTricks(t) && !survive(t)){ log(`Adaga Divina! ${t.def.name} é destruído.`); await sendVoid(1-p,t); } render(); } }
+        if(ok){ render(); await activateFx(p,c,true); if(!noTricks(t) && !(await surviveA(t))){ log(`Adaga Divina! ${t.def.name} é destruído.`); await sendVoid(1-p,t); } render(); } }
     }
     if(c.id===168){   // Miliciano - Desvio de Ferramentas
       const t=pl.deck.find(x=>x.id===165);
@@ -2165,7 +2170,7 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
         const nm=c.id===58?'Wrecking Ball':'Shake It Off', what=c.id===58?'destruir':'devolver para a mão do oponente';
         let ok=true; if(p===0||NET){ render(); ok=!!(await chooseFromList(`${nm}: ${what} ${t.def.name}? (feche para recusar)`,[t])); }
         if(ok){ render(); await activateFx(p,c,true);
-          if(c.id===58){ log(`Wrecking Ball! ${t.def.name} é destruído.`); if(!survive(t)) await sendVoid(1-p,t); }
+          if(c.id===58){ log(`Wrecking Ball! ${t.def.name} é destruído.`); if(!(await surviveA(t))) await sendVoid(1-p,t); }
           else { log(`Shake It Off! ${t.def.name} volta para a mão ${p?'sua':'do oponente'}.`); await fieldToHand(1-p,t); }
           render(); }
       }
@@ -2336,7 +2341,7 @@ async function vanish_raw(uid, owner){ const e=document.querySelector(`[data-uid
   await slideCard(a, pileRect(owner,'void'), img, 560, 0, null, true);   // mesmo caminho da volta do vazio, ao contrário
 }
 async function sendVoid(owner, inst){ if(!inst) return;
-  if(!G.cost && inst.def && inst.def.kind==='char' && [0,1].some(x=>P(x).chars.includes(inst)) && survive(inst)){ render(); return false; }   // destruição por efeito: Like a Virgin (Mara Donna) e Bate Mais (Mellivoro) valem aqui também (custo não conta)
+  if(!G.cost && inst.def && inst.def.kind==='char' && [0,1].some(x=>P(x).chars.includes(inst)) && survive(inst)){ await couPay(); render(); return false; }   // destruição por efeito: Like a Virgin (Mara Donna) e Bate Mais (Mellivoro) valem aqui também (custo não conta)
   if(!G.cost && P(owner).field===inst && fGuard(G.turn|0)){ log('Ryomen, Mestre dos Territórios: o Campo não pode ser destruído.'); render(); return false; }   // Ryomen protege o Campo dos efeitos do oponente
   const bd=inst.id===176 && !G.cost && P(owner).chars.includes(inst) && on(inst); await vanish(inst.uid, owner); toVoid(P(owner),inst); render(); if(bd) await baldrGone(inst.own!=null?inst.own:owner, inst); }
 async function baldrGone(p, c){   // Baldr - Adeus meu Amigo: destruído e enviado ao Vazio, pode invocar Odin da mão (Odin ganha 500 de ATQ)
