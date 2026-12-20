@@ -124,16 +124,22 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .flashw{position:absolute;inset:0;z-index:29;background:#fff;pointer-events:none;animation:flw .25s ease-out both}
 @keyframes flw{0%{opacity:var(--fo,.85)}100%{opacity:0}}
 .bolts{position:absolute;z-index:28;pointer-events:none;overflow:visible}
+@font-face{font-family:'AMV Poppins';font-weight:700;font-display:swap;src:url('Fontes/Poppins-Bold.woff') format('woff')}
+.tgl.vol .vbars{display:flex;align-items:flex-end;gap:10px;height:66px}
+.tgl.vol .vbars .vb{display:block;width:34px;border-radius:8px;background:#ffffff26;cursor:pointer}
+.tgl.vol .vbars .vb.on{background:linear-gradient(180deg,#ffe066,#ffb300);box-shadow:0 0 10px #ffb30088}
+.tgl.vol.off>span{opacity:.45;text-decoration:line-through}
+.mvol{margin:6px 0}
 .dim5{position:absolute;inset:0;z-index:27;background:#000;opacity:0;pointer-events:none}
 .ci5{position:absolute;inset:0;z-index:90;overflow:hidden;pointer-events:none;background:#000}
-.ci5 .art{position:absolute;inset:0;background-size:cover,cover;background-position:center;overflow:hidden}
+.ci5 .art{position:absolute;inset:0;background-size:cover;background-position:center;overflow:hidden}
 .ci5 .art video{width:100%;height:100%;object-fit:cover;display:block}
 .ci5 .art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e 0,#0008 22%,#0000 40%),radial-gradient(120% 80% at 50% 40%,#0000 55%,#000a)}
 .ci5 .edge{position:absolute;inset:0;box-shadow:inset 0 0 180px 40px var(--ec),inset 0 0 0 12px var(--ec);opacity:.75}
 .ci5 canvas{z-index:2!important}
 .ci5 .ban{position:absolute;left:0;right:0;top:1380px;text-align:center;z-index:3}
-.ci5 .nm{font:700 128px/1 Poppins,sans-serif;color:#fff;letter-spacing:1px;text-shadow:0 6px 0 #0008,0 0 28px #000,0 0 8px #000}
-.ci5 .arq{margin-top:8px;font:700 52px/1.1 Poppins,sans-serif;color:#ffd400;text-shadow:0 4px 0 #0009,0 0 20px #000}
+.ci5 .nm{font:700 128px/1 'AMV Poppins',Poppins,sans-serif;color:#fff;letter-spacing:1px;text-shadow:0 6px 0 #0008,0 0 28px #000,0 0 8px #000}
+.ci5 .arq{margin-top:8px;font:700 52px/1.1 'AMV Poppins',Poppins,sans-serif;color:#ffd400;text-shadow:0 4px 0 #0009,0 0 20px #000}
 .ci5 .arq:empty{display:none}
 .ci5 .stars{margin-top:16px;font-size:72px;color:#555;letter-spacing:12px;height:88px}
 .ci5 .stars span{display:inline-block;transform:scale(0)}
@@ -1473,6 +1479,7 @@ let PAUSED=false;                                  // menu aberto na partida con
 const sleep = ms => new Promise(r=>{ let left=ms; const go=()=>{ if(PAUSED){ setTimeout(go,80); return; } const t0=Date.now(); setTimeout(()=>{ if(PAUSED){ left=Math.max(0,left-(Date.now()-t0)); setTimeout(go,80); } else r(); }, left); }; go(); });
 function setPause(on){
   if(on===PAUSED) return; PAUSED=on; document.body.classList.toggle('paused',on);
+  if(MUS.ctx){ musRamp(MUS.out,on?0:musVol(),.25); for(const k in MUS.tr){ const T=MUS.tr[k]; if(!T.on) continue; if(on) setTimeout(()=>{ if(PAUSED) T.a[T.i].pause(); },260); else T.a[T.i].play().catch(()=>{}); } }   // pausou o jogo: a música pausa e volta do mesmo ponto
   if(G && G.tEnd){ if(on) G.tLeft=Math.max(0,G.tEnd-Date.now()); else if(G.tLeft!=null){ G.tEnd=Date.now()+G.tLeft; G.tLeft=null; } }
 }
 let RNGF=Math.random;                               // na PvP vira um gerador com semente: os dois aparelhos embaralham igual
@@ -1555,15 +1562,19 @@ const mk = id => ({uid:uidN++, id, def:DEFS[id], attacked:false, direct:false, u
 const CFG=(()=>{ try{ return Object.assign({music:true,sfx:true,vib:true},JSON.parse(localStorage.getItem('amv_cfg')||'{}')); }catch(e){ return {music:true,sfx:true,vib:true}; } })();
 const saveCfg=()=>{ try{ localStorage.setItem('amv_cfg',JSON.stringify(CFG)); }catch(e){} };
 let musicOn=CFG.music;
+try{ document.fonts&&document.fonts.load("700 40px 'AMV Poppins'"); }catch(e){}   // fonte do nome na cena do 5★ já carregada
 /* efeitos sonoros: arquivos da pasta Sons (Epidemic Sound); enquanto não carregam, um som sintetizado no lugar */
 let ACX=null;
-const SND={click:'ui_click',back:'ui_back',coin:'ui_coin',gold:'ui_gold',pack:'ui_pack',reveal:'ui_reveal',hit:'hit2',draw:'draw',flip:'flip',swish:'swish',place:'place',land5:'land5',riser:'riser',stinger:'stinger',star:'star',support:'support'};
-const SBUF={}, SLAST={}; let SLOAD=false, SUI=0;
+const SND={click:'ui_click',back:'ui_back',coin:'ui_coin',gold:'ui_gold',pack:'ui_pack',reveal:'ui_reveal',hit:'hit2',draw:'draw',flip:'flip',swish:'swish',place:'place',land5:'land5',riser:'riser',stinger:'stinger',star:'star',support:'support',effect:'effect'};
+const SBUF={}, SLAST={}; let SLOAD=false, SUI=0, SOUT=null;
+const VOLS=[.25,.45,.65,.85,1], VOLM=[.1,.22,.35,.5,.7];   // 5 volumes: sons e música
+function sOut(){ if(!SOUT){ SOUT=ACX.createGain(); SOUT.connect(ACX.destination); } SOUT.gain.value=VOLS[(CFG.sv||5)-1]; return SOUT; }
+const musVol=()=>VOLM[(CFG.mv||4)-1];
 function sndLoad(){ if(SLOAD||!ACX) return; SLOAD=true;
   for(const n of new Set(Object.values(SND))) fetch(vq('Sons/'+n+'.mp3')).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(b=>new Promise((ok,no)=>ACX.decodeAudioData(b,ok,no))).then(d=>{ SBUF[n]=d; }).catch(()=>{}); }
 function sfxSynth(kind){
-  const t=ACX.currentTime, o=ACX.createOscillator(), g=ACX.createGain(); o.connect(g); g.connect(ACX.destination);
-  const S={hit:['square',160,40,.28,.22], play:['triangle',520,1040,.18,.25], heal:['sine',600,900,.15,.3], dmg:['sawtooth',220,90,.18,.25], click:['triangle',800,600,.08,.06], back:['triangle',600,420,.08,.07], coin:['sine',900,1300,.12,.15], gold:['sine',900,1300,.12,.2], reveal:['sine',600,900,.15,.3], support:['triangle',520,1040,.18,.25], pack:['sawtooth',300,120,.1,.18]}[kind]||(SND[kind]?null:['sine',440,440,.1,.1]);
+  const t=ACX.currentTime, o=ACX.createOscillator(), g=ACX.createGain(); o.connect(g); g.connect(sOut());
+  const S={hit:['square',160,40,.28,.22], play:['triangle',520,1040,.18,.25], heal:['sine',600,900,.15,.3], dmg:['sawtooth',220,90,.18,.25], click:['triangle',800,600,.08,.06], back:['triangle',600,420,.08,.07], coin:['sine',900,1300,.12,.15], gold:['sine',900,1300,.12,.2], reveal:['sine',600,900,.15,.3], effect:['triangle',520,1040,.18,.25], support:['triangle',520,1040,.18,.25], pack:['sawtooth',300,120,.1,.18]}[kind]||(SND[kind]?null:['sine',440,440,.1,.1]);
   if(!S){ o.disconnect(); g.disconnect(); return; }   // sons de animação sem equivalente sintetizado ficam em silêncio até o arquivo carregar
   o.type=S[0]; o.frequency.setValueAtTime(S[1],t); o.frequency.exponentialRampToValueAtTime(S[2],t+S[4]);
   g.gain.setValueAtTime(S[3],t); g.gain.exponentialRampToValueAtTime(.001,t+S[4]); o.start(t); o.stop(t+S[4]+.02);
@@ -1576,7 +1587,7 @@ function sfx(kind, vol=1, rate=1){
     else { if(now-(SLAST[kind]||0)<40) return; SLAST[kind]=now; }
     const n=SND[kind], buf=n&&SBUF[n];
     if(!buf){ sfxSynth(kind); return; }
-    const s=ACX.createBufferSource(), g=ACX.createGain(); s.buffer=buf; s.playbackRate.value=rate; g.gain.value=vol; s.connect(g); g.connect(ACX.destination); s.start();
+    const s=ACX.createBufferSource(), g=ACX.createGain(); s.buffer=buf; s.playbackRate.value=rate; g.gain.value=vol; s.connect(g); g.connect(sOut()); s.start();
   }catch(e){}
 }
 addEventListener('pointerdown',()=>{ if(!CFG.sfx) return; try{ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); sndLoad(); }catch(e){} },{capture:true,passive:true});   // os sons começam a carregar no primeiro toque
@@ -1587,7 +1598,7 @@ const MUS={ctx:null,out:null,want:'menu',tr:{menu:mkTrack('Músicas/Menu 1.mp3',
 const BATTLE=['b1','b2','b3'];
 let battlePick=BATTLE[Math.floor(Math.random()*BATTLE.length)];   // música da próxima (ou atual) partida
 const MUS_XF=.35;                                                                      // emenda: 0,35 s de transição entre o fim e o começo
-function musCtx(){ if(!MUS.ctx){ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); MUS.ctx=ACX; MUS.out=ACX.createGain(); MUS.out.gain.value=.5; MUS.out.connect(ACX.destination); } return MUS.ctx; }
+function musCtx(){ if(!MUS.ctx){ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); MUS.ctx=ACX; MUS.out=ACX.createGain(); MUS.out.gain.value=PAUSED?0:musVol(); MUS.out.connect(ACX.destination); } return MUS.ctx; }
 function musRamp(g,v,d){ const t=MUS.ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value,t); g.gain.linearRampToValueAtTime(v,t+d); }
 function trNodes(T){ if(T.g) return; const c=musCtx(); T.g=T.a.map(el=>{ const g=c.createGain(); g.gain.value=0; c.createMediaElementSource(el).connect(g); g.connect(MUS.out); return g; }); }
 function trPlay(T){ trNodes(T); T.on=true; const el=T.a[T.i]; el.play().catch(()=>{}); musRamp(T.g[T.i],1,.5); }
@@ -1610,7 +1621,7 @@ function musicStop(){ if(MUS.want!=='menu'){ const o=BATTLE.filter(k=>k!==battle
 function musicQuiet(){ MUS.want='none'; musSync(); }
 addEventListener('pointerdown',()=>{ const T=MUS.tr[MUS.want==='battle'?battlePick:MUS.want]; if(musicOn && T && (!MUS.ctx || MUS.ctx.state!=='running' || !T.on)) musSync(); });   // o navegador só libera som depois de um toque
 document.addEventListener('visibilitychange',()=>{               // segundo plano: pausa e volta do mesmo ponto
-  for(const k in MUS.tr){ const T=MUS.tr[k]; if(!T.on) continue; if(document.hidden) T.a[T.i].pause(); else T.a[T.i].play().catch(()=>{}); }
+  for(const k in MUS.tr){ const T=MUS.tr[k]; if(!T.on) continue; if(document.hidden) T.a[T.i].pause(); else if(!PAUSED) T.a[T.i].play().catch(()=>{}); }
   if(!document.hidden) musSync(); });
 function fitStage(){                              // a largura manda; em telas mais altas o palco cresce para baixo e para cima
   const st0=$('#stage'), battle=st0.classList.contains('scen');
@@ -1628,7 +1639,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261219-205438';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261219-224044';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1776,7 +1787,8 @@ const A = {
     log(`Troca de Marionetes: ${mine.def.name} e ${theirs.def.name} trocam de controle.`); render();
   },
   async field(p, c){ const pl=P(p); if(fGuard(p)) return; sfx('support'); if(G.drop!==c.uid) await playFromHand(p,c,{x:FIELD[0],y:FIELD[1],w:FIELD_W,h:FIELD_H}); for(const x of [0,1]) if(P(x).field) await sendVoid(x,P(x).field); detach(pl,c); pl.field=c; log(`${p?'Oponente ativa':'Você ativa'} ${c.def.name}.`); render(); },
-  async support(p, c, slot){ const pl=P(p); sfx('support'); const si=(slot!=null&&!pl.powers[slot])?slot:freeIdx(pl.powers); if(G.drop!==c.uid) await playFromHand(p,c,{x:POS[p].powers[si][0],y:POS[p].powers[si][1],w:PW,h:PH}); detach(pl,c); pl.powers[si]=c; log(`${p?'Oponente coloca':'Você coloca'} ${c.def.name} em campo.`); render(); },
+  async support(p, c, slot){ const pl=P(p); const si=(slot!=null&&!pl.powers[slot])?slot:freeIdx(pl.powers), tr={x:POS[p].powers[si][0],y:POS[p].powers[si][1],w:PW,h:PH}, fx=!window.__NOFX;   // entra igual a um Personagem 4★
+    let gh=null; if(fx) gh=await dropIn(p,c,si,tr,3); else if(G.drop!==c.uid) await playFromHand(p,c,tr); detach(pl,c); pl.powers[si]=c; if(fx){ G.settle=c.uid; render(); await landFx(p,si,c,gh,tr,3); } log(`${p?'Oponente coloca':'Você coloca'} ${c.def.name} em campo.`); render(); },
   async bulma(p, c){ const pl=P(p); c.used=true; const r=pl.deck.find(x=>x.id===13); await toHand(p,r); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} a Bulma e busca o Radar do dragão.`); },
   async tool(p, c, goku){ const pl=P(p); c.wins=0; if(pl.hand.includes(c) && G.drop!==c.uid){ const gs=ctrlOf(goku), gi=gs!=null?P(gs).chars.indexOf(goku):-1; if(gi>=0) await playFromHand(p,c,slotRect(gs,gi)); } detach(pl,c); c.equipTo=goku; goku.equips.push(c); log(`${p?'Oponente equipa':'Você equipa'} ${c.def.name} em ${goku.def.name.split(' - ')[0]} (${c.def.tdesc||(c.id===66?'+300 ATQ em todas as "Blondie Pops"':'+400 ATQ')}).`); render(); },
   async dmgFx(p, c, n, name){ c.used=true; credit(p,c,n); await activateFx(p,c,true); log(`${name} ${p?'Você recebe':'O oponente recebe'} ${n} de dano.`); await damage(1-p, n); },
@@ -2369,22 +2381,34 @@ function pickSlot_ui(prompt){                       // escolher um slot de Perso
 async function drawAnim(p, inst){
   const d=POS[p].deck, from={x:d[0],y:d[1],w:SW,h:SH};
   const slot=handSlot(p, P(p).hand.length+1);
-  if(p===0 && inst && !window.__NOFX){ await drawArc(from, slot, mini(inst), 600, 4, backOf(p)); return; }
+  if(p===0 && inst && !window.__NOFX){ await drawArc(from, slot, mini(inst), 760, 4, backOf(p)); return; }
   sfx('draw',p===0?.9:.45,.95+Math.random()*.1);
   await slideCard(from, slot, (p===0&&inst)?mini(inst):null, p===0?620:480, p===0?4:0, backOf(p));
 }
-function drawArc(a, b, img, ms, rot, back){   // puxar carta: sobe em arco, cresce um pouco, vira no meio do caminho e assenta na mão
+function drawArc(a, b, img, ms, rot, back){   // puxar carta: sobe num arco suave, cresce um pouco, vira no caminho e assenta na mão
   return new Promise(res=>{
     const d=el('div','fly bk'+(back?' img':'')); if(back) d.style.backgroundImage=`url("${back}")`;
     d.style.left=a.x+'px'; d.style.top=a.y+'px'; d.style.width=a.w+'px'; d.style.height=a.h+'px'; GL().appendChild(d);
-    const mx=(a.x+b.x)/2-60, my=Math.min(a.y,b.y)-260, R=(x,y,s,r,ry)=>({left:x+'px',top:y+'px',width:b.w*s+'px',height:b.h*s+'px',transform:`rotateY(${ry}deg) rotate(${r}deg)`});
-    d.animate([{left:a.x+'px',top:a.y+'px',width:a.w+'px',height:a.h+'px',transform:'rotateY(180deg) rotate(0deg)'},R(mx,my,1.25,-12,90),R(b.x,b.y-52,1.05,rot,0),R(b.x,b.y,1,rot,0)],{duration:ms,easing:'cubic-bezier(.3,.7,.2,1)',fill:'forwards'});
+    const ay=Math.min(a.y,b.y)-150, up='cubic-bezier(.25,.6,.4,1)', dn='cubic-bezier(.5,0,.35,1)';
+    d.animate([{left:a.x+'px'},{left:b.x+'px'}],{duration:ms,easing:'cubic-bezier(.4,.15,.3,1)',fill:'forwards'});
+    d.animate([{top:a.y+'px',width:a.w+'px',height:a.h+'px',easing:up},{top:ay+'px',width:b.w*1.12+'px',height:b.h*1.12+'px',offset:.45,easing:dn},{top:b.y+'px',width:b.w+'px',height:b.h+'px'}],{duration:ms,fill:'forwards'});
+    d.animate([{transform:'rotateY(180deg) rotate(0deg)'},{transform:'rotateY(90deg) rotate(-5deg)',offset:.25},{transform:'rotateY(0deg) rotate(-4deg)',offset:.5},{transform:`rotateY(0deg) rotate(${rot}deg)`}],{duration:ms,easing:'ease-in-out',fill:'forwards'});
     sfx('draw',.9,.95+Math.random()*.1);
-    setTimeout(()=>{ d.classList.remove('bk','img'); d.style.backgroundImage=`url("${img}")`; },ms*.3);
-    setTimeout(()=>sfx('flip',.7),ms*.55);
+    setTimeout(()=>{ d.classList.remove('bk','img'); d.style.backgroundImage=`url("${img}")`; },ms*.25);
+    setTimeout(()=>sfx('flip',.6),ms*.4);
     setTimeout(()=>{ res(); requestAnimationFrame(()=>requestAnimationFrame(()=>d.remove())); },ms+20);
   });
 }
+async function dealHands(){   // mão inicial: as cartas saem do baralho uma a uma, alternando os jogadores
+  const H=[P(0).hand.slice(),P(1).hand.slice()]; if(window.__NOFX) return;
+  P(0).hand=[]; P(1).hand=[]; render(); await sleep(700);
+  const n=Math.max(H[0].length,H[1].length), jobs=[];
+  for(let i=0;i<n;i++) for(const p of [G.first,1-G.first]){ const c=H[p][i]; if(!c) continue;
+    const d=POS[p].deck, from={x:d[0],y:d[1],w:SW,h:SH}, to=handSlot(p,i+1);
+    const run=p===0?drawArc(from,to,mini(c),760,4,backOf(p)):(sfx('draw',.45,.95+Math.random()*.1), slideCard(from,to,null,480,0,backOf(p)));
+    jobs.push(run.then(()=>{ P(p).hand.push(c); seen.add(c.uid); render(); }));
+    await sleep(p===0?240:160); }
+  await Promise.all(jobs); P(0).hand=H[0]; P(1).hand=H[1]; render(); await sleep(250); }
 async function vanish_raw(uid, owner){ const e=document.querySelector(`[data-uid="${uid}"]`); if(!e) return;
   const r=G.index.get(uid), inst=r&&r.inst; if(inst&&inst.own!=null) owner=inst.own; const img=inst?mini(inst):e.style.backgroundImage.slice(5,-2);
   const a=stageRect(e); e.style.visibility='hidden';
@@ -2403,7 +2427,7 @@ async function baldrGone(p, c){   // Baldr - Adeus meu Amigo: destruído e envia
 /* ---------- ativação de efeito (Item, Apoiador, Campo, Ferramenta): a carta cresce, brilha e explode em luz ---------- */
 async function activateFx_raw(p, card, back, src){
   if(window.__NOFX || !card || card.fxDone) return;
-  sfx(card.def&&card.def.kind==='char'?'play':'support');
+  sfx('effect');
   const st=GL();
   let from=src||G.fxFrom; if(!src) G.fxFrom=null; const dropped=!src&&!!from;
   const e=document.querySelector(`[data-uid="${card.uid}"]`);
@@ -2554,14 +2578,15 @@ function emberRain(x, y, col, ms, n, spread, L){ const t0=performance.now(); con
 
 /* ---------- entrada em campo com peso: 1★ a 3★ leve, 4★ média (som leve), 5★ cena completa ---------- */
 const ELC={raio:'#ffd400',fogo:'#ff3a1a',agua:'#1fa8ff',grama:'#3fe01a',terra:'#c8743a',ar:'#e8f4ff',metal:'#a9c4cc',escuridao:'#a040ff'};   // cor do brilho de cada tipo
-const VID5={176:'Videos/Baldr - Flagelos Vermelhos.mp4'}, FUN5={55:'Mara Donna - Blondie Pop.jpg'};   // 5★ com arte animada; as outras usam a arte do fundo
+const VID5={176:'Videos/Baldr - Flagelos Vermelhos.mp4'}, FUN5={55:'Mara Donna - Blondie Pop.jpg'};
+const ART5={35:'Taishizu Ma Mei',38:'Antares',55:'Mara Donna',69:'Bisonn',70:'Hyggdrasil',71:'Ou Ken',72:'Solomon',73:'Thoronhir',161:'Candidato Ideal',176:'Baldr',180:'Hodr',189:'Surtur'};   // arte em pé (1080x1920) da cena do 5★   // 5★ com arte animada; as outras usam a arte do fundo
 const AWT=s=>s<=3?1:s===4?3:5;
 const charRect=(p,i)=>{ const s=POS[p].chars[i]; return {x:s[0],y:s[1],w:CHAR_W,h:CHAR_H}; };
 const liftRect=(r,s)=>({x:r.x-r.w*(s-1)/2,y:r.y-r.h*(s-1)/2,w:r.w*s,h:r.h*s});
 function cardGhost(r, img, extra){ const d=el('div','fly'); d.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background-image:url("${img}");${extra||''}`; GL().appendChild(d); return d; }
 const rectKF=(r,o)=>Object.assign({left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'},o||{});
-async function dropIn(p, c, slot){   // a carta sobe acima do espaço, fica no ar um instante e despenca
-  const w=AWT(STARS[c.id]||1), to=charRect(p,slot), H=110+w*70, s=1/(1-H/1000), hang=50+w*40, drop=130+w*30, pl=P(p);
+async function dropIn(p, c, slot, to, w){   // a carta sobe acima do espaço, fica no ar um instante e despenca
+  w=w||AWT(STARS[c.id]||1); to=to||charRect(p,slot); const H=110+w*70, s=1/(1-H/1000), hang=50+w*40, drop=130+w*30, pl=P(p);
   const dragged=G.drop===c.uid, top=liftRect(to, dragged?1.12:s);
   sfx('swish',.5+w*.1);
   if(!dragged && pl.hand.includes(c)){ const from=handRectOf(p,c); detach(pl,c); render(); await slideCard(from, top, mini(c), 300+w*25, -2, backOf(p), p===0, true); }
@@ -2570,8 +2595,8 @@ async function dropIn(p, c, slot){   // a carta sobe acima do espaço, fica no a
   await sleep(dragged?20:hang);
   g.animate([rectKF(top,{boxShadow:'0 70px 60px #0007',transform:'rotate(-2deg)'}),rectKF(to,{boxShadow:'0 6px 12px #000d',transform:'rotate(0deg)'})],{duration:drop,easing:'cubic-bezier(.6,0,1,.6)',fill:'forwards'});
   await sleep(drop); return g; }
-async function landFx(p, slot, c, g){   // pousou: poeira, faíscas, anel, tremor e som pelo peso
-  const st=STARS[c.id]||1, w=AWT(st), r=charRect(p,slot), x=r.x+r.w/2, y=r.y+r.h/2;
+async function landFx(p, slot, c, g, r, w){   // pousou: poeira, faíscas, anel, tremor e som pelo peso
+  w=w||AWT(STARS[c.id]||1); r=r||charRect(p,slot); const x=r.x+r.w/2, y=r.y+r.h/2;
   requestAnimationFrame(()=>requestAnimationFrame(()=>g&&g.remove()));
   if(w>=5){ const ec=ELC[c.def.el]||'#ffd400'; burst(x,y,5,ec); shake(46); sfx('land5'); vib([60,30,120]);
     const f=el('div','flashw'); f.style.setProperty('--fo',.7); GL().appendChild(f); setTimeout(()=>f.remove(),460);
@@ -2593,7 +2618,8 @@ async function fiveIn(p, c, slot){   // 5★: a carta sobe brilhando na cor do t
   await sleep(1000);
   const nm=c.def.name.split(' - '), atk=c.def.atk|0, ns=STARS[c.id]||5, fd='Banners/Fundos/'+(FUN5[c.id]||c.def.img.split('/').pop());
   const ci=el('div','ci5'); ci.style.setProperty('--ec',ec);
-  ci.innerHTML=`<div class="art" style="background-image:url(&quot;${vq(fd)}&quot;),url(&quot;${vq(c.def.img)}&quot;)">${VID5[c.id]?`<video src="${vq(VID5[c.id])}" muted playsinline loop preload="auto"></video>`:''}</div><div class="edge"></div>`
+  const a5=ART5[c.id]?`url(&quot;${vq('Banners/5 Estrelas/'+ART5[c.id]+'.jpg')}&quot;),`:'';
+  ci.innerHTML=`<div class="art" style="background-image:${a5}url(&quot;${vq(fd)}&quot;),url(&quot;${c.def.img}&quot;)">${VID5[c.id]?`<video src="${vq(VID5[c.id])}" muted playsinline loop preload="auto"></video>`:''}</div><div class="edge"></div>`
     +`<div class="ban"><div class="nm"></div><div class="arq"></div><div class="stars">${'<span>★</span>'.repeat(ns)}</div><div class="atk">ATQ 0</div></div>`;
   ci.querySelector('.nm').textContent=nm[0].toUpperCase(); ci.querySelector('.arq').textContent=nm.slice(1).join(' - ').toUpperCase();
   const fl=el('div','flashw'); fl.style.setProperty('--fo',.9); GL().appendChild(fl); setTimeout(()=>fl.remove(),360);
@@ -3191,7 +3217,7 @@ function cardTap(r, ce){                           // toque numa carta do campo:
   const where='field', inst=r.inst, p=r.p;
   if(!(canAct() && (p===0 || inst.def.kind==='field'))) return;
   const all=actionsFor(0,inst,where), ok=all.filter(a=>!a.reason);
-  if(ok.length===1){ sfx('click'); runAction(ok[0]); return; }
+  if(ok.length===1){ runAction(ok[0]); return; }
   if(!ok.length){ if(all.length) toast(all[0].reason); return; }
   closeSheet();                                    // mais de uma ação: botões ao lado da carta
   const ov=el('div','asback'); ov.onclick=e=>{ if(e.target===ov) closeSheet(); };
@@ -3200,7 +3226,6 @@ function cardTap(r, ce){                           // toque numa carta do campo:
   const q=stageRectS(ce), mw=Math.max(320,q.w+80), x=Math.min(1080-mw-20,Math.max(20,q.x+q.w/2-mw/2));
   m.style.width=mw+'px'; m.style.left=x+'px';
   const mh=m.offsetHeight; m.style.top=(q.y-mh-16>20 ? q.y-mh-16 : q.y+q.h+16)+'px';
-  sfx('click');
 }
 /* segurar o dedo sobre uma carta do campo: mostra a carta grande */
 const FP={};
@@ -3208,7 +3233,7 @@ $('#board').addEventListener('pointerdown', e=>{
   const ce=e.target.closest('[data-uid]'); if(!ce || ce.closest('.hand') || !G || G.over) return;
   const r=G.index.get(+ce.dataset.uid); if(!r) return;
   clearTimeout(FP.t); FP.x=e.clientX; FP.y=e.clientY; FP.suppress=false;
-  FP.t=setTimeout(()=>{ FP.peek=el('div','peek'); FP.peek.style.backgroundImage=`url("${r.inst.def.img}")`; GL().appendChild(FP.peek); FP.suppress=true;
+  FP.t=setTimeout(()=>{ FP.peek=el('div','peek'); FP.peek.style.backgroundImage=`url("${r.inst.def.img}")`; GL().appendChild(FP.peek); FP.suppress=true; sfx('click');
     if(r.p===1){ FP.cap=el('div','pkcap','📸 Gostou? Tire um print para montar seu baralho no futuro!'); GL().appendChild(FP.cap); } }, 400);
 });
 const fpEnd=()=>{ clearTimeout(FP.t); if(FP.peek){ FP.peek.remove(); FP.peek=null; } if(FP.cap){ FP.cap.remove(); FP.cap=null; } };
@@ -3283,7 +3308,7 @@ function menuModal(){
   const acts=el('div','acts');
   acts.appendChild(btn('Continuar','',closeModal));
   acts.appendChild(btn('Histórico da partida','sec',histModal));
-  acts.appendChild(btn(musicOn?'Música: ligada':'Música: desligada','sec',()=>{ musicOn=CFG.music=!musicOn; saveCfg(); musSync(); menuModal(); }));
+  const vb=el('div','form cfg mvol'); vb.appendChild(volRow('🎵 Música','music','mv')); vb.appendChild(volRow('🔊 Sons','sfx','sv')); acts.appendChild(vb);
   acts.appendChild(btn('Regras desta versão','sec',rulesModal));
   acts.appendChild(btn('Desistir','sec',forfeit));
   box.appendChild(acts); showModal(box); if(G && !G.over && !NET) setPause(true);
@@ -3454,7 +3479,7 @@ $('#board').addEventListener('pointerdown', e=>{
 const PEEK_MS=400;                                 // tempo com o dedo parado sobre a carta até ela aparecer grande
 function peekHide(){ clearTimeout(H.pt); if(H.peek){ H.peek.remove(); H.peek=null; } }
 function peekArm(){ peekHide(); H.pt=setTimeout(()=>{ if(!H.on || H.drag || !H.inst) return;
-  H.peek=el('div','peek'); H.peek.style.backgroundImage=`url("${H.inst.def.img}")`; GL().appendChild(H.peek); H.peeked=true; }, PEEK_MS); }
+  H.peek=el('div','peek'); H.peek.style.backgroundImage=`url("${H.inst.def.img}")`; GL().appendChild(H.peek); H.peeked=true; sfx('click'); }, PEEK_MS); }
 function inItemZone(cx,cy){ const z=document.querySelector('.itemzone'); if(!z) return false; const r=z.getBoundingClientRect(); return cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom; }
 addEventListener('pointermove', e=>{
   if(!H.on || e.pointerId!==H.id) return;
@@ -3746,6 +3771,7 @@ async function beginMatch(first){
   setScenario(true); $('#screen').innerHTML=''; musicStart();
   log(first===0?'Você começou! (não ataca no 1º turno)':'O oponente começa. Você pode atacar no seu 1º turno.');
   render();
+  await dealHands();
   await sleep(300);
   await startTurn(first);
 }
@@ -3768,7 +3794,7 @@ async function beginNetMatch(mv){                    // mesmas cartas, mesma ord
   }
   setScenario(true); $('#screen').innerHTML=''; musicStart();
   log(first===0?'Você começa! (não ataca no 1º turno)':`${mv.opp.nickname} começa.`);
-  render(); await sleep(300);
+  render(); await dealHands(); await sleep(300);
   await startTurn(first);
 }
 /* ---------- conexão em tempo real (Supabase Realtime) ---------- */
@@ -4726,11 +4752,17 @@ function trailView(host, kind, redraw){
     nodes.appendChild(n); });
   w.appendChild(nodes); host.appendChild(w);
 }
+function volRow(label, on, lv){   // volume em 5 níveis; tocar no ícone liga/desliga
+  const r=el('div','tgl vol'+(CFG[on]?'':' off')), ic=el('span','',label), bars=el('div','vbars');
+  const paint=()=>{ r.classList.toggle('off',!CFG[on]); [...bars.children].forEach((b,i)=>b.classList.toggle('on',CFG[on]&&i<(CFG[lv]||(lv==='mv'?4:5)))); };
+  const apply=()=>{ saveCfg(); if(on==='music'){ musicOn=CFG.music; if(MUS.ctx&&!PAUSED) musRamp(MUS.out,musVol(),.2); musSync(); } else { if(SOUT) SOUT.gain.value=VOLS[(CFG.sv||5)-1]; SUI=0; sfx('click'); } paint(); };
+  ic.onclick=()=>{ CFG[on]=!CFG[on]; apply(); };
+  for(let i=1;i<=5;i++){ const b=el('div','vb'); b.style.height=(18+i*9)+'px'; b.onclick=()=>{ CFG[lv]=i; CFG[on]=true; apply(); }; bars.appendChild(b); }
+  r.append(ic,bars); paint(); return r; }
 function settingsModal(){
   const box=el('div','mbox'); const f=el('div','form cfg'); box.appendChild(f); f.appendChild(el('h2','','Configurações'));
   const tg=(label,key,after)=>{ const r=el('div','tgl'+(CFG[key]?' on':''),`<span>${label}</span><i></i>`); r.onclick=()=>{ CFG[key]=!CFG[key]; saveCfg(); r.classList.toggle('on',CFG[key]); if(after) after(); if(key==='sfx') sfx('click'); if(key==='vib') vib(40); }; f.appendChild(r); };
-  tg('🎵 Música','music',()=>{ musicOn=CFG.music; musSync(); });
-  tg('🔊 Som','sfx'); tg('📳 Vibração','vib');
+  f.appendChild(volRow('🎵 Música','music','mv')); f.appendChild(volRow('🔊 Sons','sfx','sv')); tg('📳 Vibração','vib');
   if(ACC.user){ const pid=playerId(ACC.user.id); const r=el('div','tgl id',`<span>🆔 ID do jogador</span><b>${pid}</b>`); r.onclick=()=>{ try{ navigator.clipboard.writeText(pid); toast('ID copiado!'); }catch(e){} }; f.appendChild(r); }
   const tb=el('div','tgl go','<span>🎓 Rever o tutorial</span><b>›</b>'); tb.onclick=()=>{ closeModal(); setTimeout(tutStart,50); }; f.appendChild(tb);
   const lg=el('div','tgl go','<span>📄 Termos e Privacidade</span><b>›</b>'); lg.onclick=()=>window.open('termos.html','_blank'); f.appendChild(lg);
