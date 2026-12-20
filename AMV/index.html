@@ -280,7 +280,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .tmr.low b{color:#ff0803;animation:tlow .5s infinite alternate}
 @keyframes tlow{to{transform:scale(1.12)}}
 #endbtn{position:absolute;left:933px;top:886px;width:112px;height:157px;font-size:24px;padding:4px;line-height:1.1;border-width:6px;border-radius:8px;z-index:2}
-#menubtn{position:absolute;left:22px;top:1475px;width:124px;height:142px;font-size:32px;padding:4px;border-width:6px;border-radius:8px;z-index:4;color:var(--red);background:#000}
+#menubtn{position:absolute;left:22px;top:1475px;width:124px;height:142px;font-size:32px;padding:4px;border-width:6px;border-radius:8px;z-index:4}
 .hist .lm{color:#5dff8f}.hist .lo{color:#ff6b6b}
 .hist{font-size:28px;line-height:1.3;text-align:left;width:900px;max-height:1400px;overflow:auto;background:#0d0d0d;border:3px solid #444;border-radius:20px;padding:20px 30px}
 
@@ -1642,7 +1642,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261219-232054';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261219-233836';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2611,13 +2611,13 @@ async function fiveIn(p, c, slot){   // 5★: a carta sobe brilhando na cor do t
   let from=to; if(G.drop!==c.uid && pl.hand.includes(c)) from=handRectOf(p,c); detach(pl,c); render();
   const a5src=ART5[c.id]?vq('Artes/5 Estrelas 1080x1920/'+ART5[c.id]+'.jpg'):c.def.img, a5im=new Image(), a5ok=new Promise(ok=>{ a5im.onload=a5im.onerror=ok; }); a5im.src=a5src;   // só a arte 1080x1920; começa a carregar enquanto a carta sobe
   const dim=el('div','dim5'); GL().appendChild(dim);
-  const big={x:540-186,y:1208-260,w:372,h:520};
+  const big={x:540-186,y:960-260,w:372,h:520};   // meio da tela
   const up=cardGhost(from, mini(c), `z-index:30;box-shadow:0 0 0 8px ${ec},0 0 80px 28px ${ec},0 0 180px 60px ${ec}`);
   sfx('riser',.9);
   up.animate([rectKF(from),rectKF(big)],{duration:1000,easing:'cubic-bezier(.3,.8,.2,1)',fill:'forwards'});
   up.animate([{filter:'brightness(1)'},{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:330,iterations:3});
   dim.animate([{opacity:0},{opacity:.8}],{duration:1000,fill:'forwards'});
-  emberRain(540,1208,ec,1000,3,300,'f');
+  emberRain(540,960,ec,1000,3,300,'f');
   await sleep(1000);
   const nm=c.def.name.split(' - '), atk=c.def.atk|0, ns=STARS[c.id]||5;
   const ci=el('div','ci5'); ci.style.setProperty('--ec',ec);
@@ -3411,7 +3411,7 @@ function render(){
   let lab='Turno do oponente';
   if(G.turn===0) lab=G.phase==='attack'?'Fim do turno':((G.phase==='prep' && P(0).chars.some(c=>c&&canAtk(0,c)))?'Ir para o ataque':'Fim do turno');
   const eb=btn(lab,'',()=>endTurnHuman()); eb.id='endbtn'; if(!can) eb.disabled=true; if(G.turn!==0) eb.classList.add('sec'); frag.appendChild(eb);
-  const mb=btn('Menu','sec',menuModal); mb.id='menubtn'; frag.appendChild(mb);
+  const mb=btn('Menu','',menuModal); mb.id='menubtn'; frag.appendChild(mb);
 
   // mensagens / prompt
   const msg=el('div'); msg.id='msg';
