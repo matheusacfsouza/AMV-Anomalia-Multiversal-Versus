@@ -125,11 +125,14 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 @keyframes flw{0%{opacity:var(--fo,.85)}100%{opacity:0}}
 .bolts{position:absolute;z-index:28;pointer-events:none;overflow:visible}
 @font-face{font-family:'AMV Poppins';font-weight:700;font-display:swap;src:url('Fontes/Poppins-Bold.woff') format('woff')}
-.tgl.vol .vbars{display:flex;align-items:flex-end;gap:10px;height:66px}
-.tgl.vol .vbars .vb{display:block;width:34px;border-radius:8px;background:#ffffff26;cursor:pointer}
-.tgl.vol .vbars .vb.on{background:linear-gradient(180deg,#ffe066,#ffb300);box-shadow:0 0 10px #ffb30088}
-.tgl.vol.off>span{opacity:.45;text-decoration:line-through}
-.mvol{margin:6px 0}
+.vol .vbars{display:flex;align-items:flex-end;gap:10px;height:66px}
+.vbtn{display:flex;justify-content:space-between;align-items:center;cursor:default}
+.vbtn .vbars{height:48px;gap:8px}
+.vbtn .vbars .vb{width:28px}
+.vbtn>span{cursor:pointer}
+.vol .vbars .vb{display:block;width:34px;border-radius:8px;background:#ffffff26;cursor:pointer}
+.vol .vbars .vb.on{background:linear-gradient(180deg,#ffe066,#ffb300);box-shadow:0 0 10px #ffb30088}
+.vol.off>span{opacity:.45;text-decoration:line-through}
 .dim5{position:absolute;inset:0;z-index:27;background:#000;opacity:0;pointer-events:none}
 .ci5{position:absolute;inset:0;z-index:90;overflow:hidden;pointer-events:none;background:#000}
 .ci5 .art{position:absolute;inset:0;background-size:cover;background-position:center;overflow:hidden}
@@ -983,7 +986,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 @keyframes ring{50%{box-shadow:0 0 0 14px #ffd84d55}}
 .dpeek{pointer-events:none}.ddock .dm.saved{background:#1fa64a!important;color:#fff!important;border-color:#1fa64a!important}.dedit .im,.dedit .dkc{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .cntb{position:absolute;right:-14px;top:-14px;min-width:62px;height:62px;padding:0 10px;border-radius:31px;background:#7a2cff;border:4px solid #fff;color:#fff;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #000a;z-index:3}
-.pkcap{position:absolute;left:126px;width:828px;box-sizing:border-box;top:190px;z-index:36;text-align:center;font-size:40px;font-weight:900;color:#000;background:#ffd400;border:4px solid #000;border-radius:18px;padding:16px 22px;box-shadow:0 8px 20px #000a;pointer-events:none;animation:peekIn .18s ease-out}
+.pkcap{position:absolute;left:126px;width:828px;box-sizing:border-box;top:auto;bottom:1648px;z-index:36;text-align:center;font-size:40px;font-weight:900;color:#000;background:#ffd400;border:4px solid #000;border-radius:18px;padding:16px 22px;box-shadow:0 8px 20px #000a;pointer-events:none;animation:peekIn .18s ease-out}
 .peek{position:absolute;left:126px;top:290px;width:828px;height:1159px;z-index:35;border-radius:18px;background-size:100% 100%;pointer-events:none;
   box-shadow:0 30px 70px rgba(0,0,0,.75);animation:peekIn .18s ease-out}
 @keyframes peekIn{from{transform:scale(.85);opacity:0}}
@@ -1639,7 +1642,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261219-224044';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261219-230327';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1856,17 +1859,17 @@ const A = {
     let from=null; if(t.equipTo){ const g=t.equipTo, sd=ctrlOf(g), gi=sd!=null?P(sd).chars.indexOf(g):-1; if(gi>=0) from=slotRect(sd,gi); g.equips=g.equips.filter(k=>k!==t); t.equipTo=null; }
     else { const sd=sideOfPow(t); if(sd!=null){ detach(P(sd),t); } }
     render(); if(from && !window.__NOFX) await slideCard(from, handSlot(p, pl.hand.length+1), mini(t), 560, 0, null, true);
-    t.used=false; pl.hand.push(t); seen.add(t.uid); log(`${c.def.name}: ${p?'o oponente pega':'você pega'} ${t.def.name}.`); render(); },
+    t.used=false; sfx('draw',p===0?.9:.6); pl.hand.push(t); seen.add(t.uid); log(`${c.def.name}: ${p?'o oponente pega':'você pega'} ${t.def.name}.`); render(); },
   async coleta(p, f, t){                                 // Coleta Solidária: pega um Personagem do vazio do oponente
     const q=1-p, pl=P(p); f.used=true; detach(P(q),t); render();
     await slideCard(pileRect(q,'void'), handSlot(p, pl.hand.length+1), mini(t), 560, 0, backOf(p), true);
-    pl.hand.push(t); seen.add(t.uid); log(p?`Coleta Solidária: o oponente pega ${t.def.name} do seu vazio.`:`Coleta Solidária: você pega ${t.def.name} do vazio do oponente.`); render();
+    sfx('draw',p===0?.9:.6); pl.hand.push(t); seen.add(t.uid); log(p?`Coleta Solidária: o oponente pega ${t.def.name} do seu vazio.`:`Coleta Solidária: você pega ${t.def.name} do vazio do oponente.`); render();
   },
   async dslzg(p, c, t){                                   // pega um Poder do vazio do oponente e o seu Da Shui Long do vazio
     const q=1-p, pl=P(p); toVoid(pl,c); render();
     detach(P(q),t); render();
     await slideCard(pileRect(q,'void'), handSlot(p, pl.hand.length+1), mini(t), 560, 0, backOf(p), true);
-    pl.hand.push(t); seen.add(t.uid); render();
+    sfx('draw',p===0?.9:.6); pl.hand.push(t); seen.add(t.uid); render();
     const dl=pl.void.find(x=>x.id===29); if(dl) await toHand(p,dl);
     log(`Da Shui Long Zhi Gui: ${p?'oponente pega':'você pega'} ${t.def.name} do vazio${dl?' e recupera Da Shui Long':''}.`);
   },
@@ -2144,7 +2147,7 @@ function slotRect(p, i){ const s=POS[p].chars[i]; return {x:s[0]-8,y:s[1]-8,w:CH
 async function toHand(p, inst){                  // busca: sai do baralho ou do vazio e entra pela direita da mão
   const pl=P(p), fromVoid=pl.void.includes(inst);
   const from=pileRect(p, fromVoid?'void':'deck'), slot=handSlot(p, pl.hand.length+1);
-  detach(pl,inst); render();
+  detach(pl,inst); render(); sfx('draw',p===0?.9:.6);
   const show = p===0 || fromVoid;
   await slideCard(from, slot, show?mini(inst):null, 560, p===0?4:0, backOf(p), fromVoid);
   pl.hand.push(inst); seen.add(inst.uid); render();
@@ -2342,14 +2345,14 @@ async function handToPile(p, inst, where){        // carta sai da mão (de quem 
   if(where==='void') ownPl(inst,pl).void.push(inst); else { pl.deck.push(inst); shuffle(pl.deck); } render();
 }
 async function handSteal(from, to, inst){          // Boto: carta sai da mão de um jogador e vai para a mão do outro
-  const src=handRectOf(from,inst); G.noCount=true; detach(P(from),inst); G.noCount=false; render();
+  const src=handRectOf(from,inst); G.noCount=true; detach(P(from),inst); G.noCount=false; render(); sfx('draw',to===0?.9:.6);
   if(!window.__NOFX) await slideCard(src, handSlot(to, P(to).hand.length+1), mini(inst), 620, 0, backOf(from), to===0);
   if(inst.own==null) inst.own=from; P(to).hand.push(inst); if(to===0) seen.add(inst.uid); render();   // continua sendo do dono original: se for destruída, vai para o Vazio dele
 }
 async function fieldToHand(owner, inst){          // Cacique: Personagem do campo volta para a mão do dono
   const pl=P(owner), i=pl.chars.indexOf(inst), back=ownPl(inst,pl), bo=inst.own!=null?inst.own:owner;
   if(inst.equips.length){ inst.equips.forEach(k=>{ k.equipTo=null; ownPl(k,pl).void.push(k); }); inst.equips=[]; }
-  releaseCtl(inst); detach(pl,inst); render();
+  releaseCtl(inst); detach(pl,inst); render(); sfx('draw',bo===0?.9:.6);
   if(!window.__NOFX && i>=0) await slideCard(slotRect(owner,i), handSlot(bo, back.hand.length+1), mini(inst), 600, 0, null, true);
   inst.direct=false; inst.attacked=false; inst.tmp=null; inst.used=false; inst.boost=0; inst.doom=false; inst.ctrlBy=null; inst.cnt=0; inst.tempCtl=null; inst.atk2=false; inst.perm=0; inst.pcol=null; inst.used2=false; inst.mc=0;
   back.hand.push(inst); if(bo===0) seen.add(inst.uid); render();
@@ -2578,8 +2581,8 @@ function emberRain(x, y, col, ms, n, spread, L){ const t0=performance.now(); con
 
 /* ---------- entrada em campo com peso: 1★ a 3★ leve, 4★ média (som leve), 5★ cena completa ---------- */
 const ELC={raio:'#ffd400',fogo:'#ff3a1a',agua:'#1fa8ff',grama:'#3fe01a',terra:'#c8743a',ar:'#e8f4ff',metal:'#a9c4cc',escuridao:'#a040ff'};   // cor do brilho de cada tipo
-const VID5={176:'Videos/Baldr - Flagelos Vermelhos.mp4'}, FUN5={55:'Mara Donna - Blondie Pop.jpg'};
-const ART5={35:'Taishizu Ma Mei',38:'Antares',55:'Mara Donna',69:'Bisonn',70:'Hyggdrasil',71:'Ou Ken',72:'Solomon',73:'Thoronhir',161:'Candidato Ideal',176:'Baldr',180:'Hodr',189:'Surtur'};   // arte em pé (1080x1920) da cena do 5★   // 5★ com arte animada; as outras usam a arte do fundo
+const VID5={}, FUN5={55:'Mara Donna - Blondie Pop.jpg'};
+const ART5={35:'Taishizu Ma Mei',38:'Antares',55:'Mara Donna',69:'Bisonn',70:'Hyggdrasil',71:'Ou Ken',72:'Solomon',73:'Thoronhir',161:'Candidato Ideal',176:'Baldr',180:'Hodr',189:'Sultur'};   // arte em pé (1080x1920) da cena do 5★   // 5★ com arte animada; as outras usam a arte do fundo
 const AWT=s=>s<=3?1:s===4?3:5;
 const charRect=(p,i)=>{ const s=POS[p].chars[i]; return {x:s[0],y:s[1],w:CHAR_W,h:CHAR_H}; };
 const liftRect=(r,s)=>({x:r.x-r.w*(s-1)/2,y:r.y-r.h*(s-1)/2,w:r.w*s,h:r.h*s});
@@ -2618,7 +2621,7 @@ async function fiveIn(p, c, slot){   // 5★: a carta sobe brilhando na cor do t
   await sleep(1000);
   const nm=c.def.name.split(' - '), atk=c.def.atk|0, ns=STARS[c.id]||5, fd='Banners/Fundos/'+(FUN5[c.id]||c.def.img.split('/').pop());
   const ci=el('div','ci5'); ci.style.setProperty('--ec',ec);
-  const a5=ART5[c.id]?`url(&quot;${vq('Banners/5 Estrelas/'+ART5[c.id]+'.jpg')}&quot;),`:'';
+  const a5=ART5[c.id]?`url(&quot;${vq('Artes/5 Estrelas 1080x1920/'+ART5[c.id]+'.jpg')}&quot;),`:'';
   ci.innerHTML=`<div class="art" style="background-image:${a5}url(&quot;${vq(fd)}&quot;),url(&quot;${c.def.img}&quot;)">${VID5[c.id]?`<video src="${vq(VID5[c.id])}" muted playsinline loop preload="auto"></video>`:''}</div><div class="edge"></div>`
     +`<div class="ban"><div class="nm"></div><div class="arq"></div><div class="stars">${'<span>★</span>'.repeat(ns)}</div><div class="atk">ATQ 0</div></div>`;
   ci.querySelector('.nm').textContent=nm[0].toUpperCase(); ci.querySelector('.arq').textContent=nm.slice(1).join(' - ').toUpperCase();
@@ -3308,7 +3311,7 @@ function menuModal(){
   const acts=el('div','acts');
   acts.appendChild(btn('Continuar','',closeModal));
   acts.appendChild(btn('Histórico da partida','sec',histModal));
-  const vb=el('div','form cfg mvol'); vb.appendChild(volRow('🎵 Música','music','mv')); vb.appendChild(volRow('🔊 Sons','sfx','sv')); acts.appendChild(vb);
+  acts.appendChild(volRow('🎵 Música','music','mv','btn sec vbtn')); acts.appendChild(volRow('🔊 Sons','sfx','sv','btn sec vbtn'));
   acts.appendChild(btn('Regras desta versão','sec',rulesModal));
   acts.appendChild(btn('Desistir','sec',forfeit));
   box.appendChild(acts); showModal(box); if(G && !G.over && !NET) setPause(true);
@@ -3574,7 +3577,7 @@ async function startTurn(p){
   if(cx && chars(p).some(isFC)){ log('Caixa 2! Compra 1 carta do baralho do oponente.'); toast('Caixa 2');
     for(let k=0;k<cx;k++){ const q=1-p, t=P(q).deck[0]; if(!t) break; detach(P(q),t); render();
       if(!window.__NOFX) await slideCard(pileRect(q,'deck'), handSlot(p, pl.hand.length+1), mini(t), 600, 0, backOf(q), p===0);
-      if(t.own==null) t.own=q; pl.hand.push(t); if(p===0) seen.add(t.uid); render(); } }
+      if(t.own==null) t.own=q; sfx('draw',p===0?.9:.6); pl.hand.push(t); if(p===0) seen.add(t.uid); render(); } }
   if(!canAttack(p)) log(p===0?'Primeiro turno: você ainda não pode atacar.':'Primeiro turno do oponente: ele não pode atacar.');
   render();
   if(p===1){ if(NET) await remoteTurn(); else await botTurn(); }
@@ -4752,12 +4755,12 @@ function trailView(host, kind, redraw){
     nodes.appendChild(n); });
   w.appendChild(nodes); host.appendChild(w);
 }
-function volRow(label, on, lv){   // volume em 5 níveis; tocar no ícone liga/desliga
-  const r=el('div','tgl vol'+(CFG[on]?'':' off')), ic=el('span','',label), bars=el('div','vbars');
+function volRow(label, on, lv, cls){   // volume em 5 níveis; tocar no ícone liga/desliga
+  const r=el('div',(cls||'tgl')+' vol'+(CFG[on]?'':' off')), ic=el('span','',label), bars=el('div','vbars');
   const paint=()=>{ r.classList.toggle('off',!CFG[on]); [...bars.children].forEach((b,i)=>b.classList.toggle('on',CFG[on]&&i<(CFG[lv]||(lv==='mv'?4:5)))); };
   const apply=()=>{ saveCfg(); if(on==='music'){ musicOn=CFG.music; if(MUS.ctx&&!PAUSED) musRamp(MUS.out,musVol(),.2); musSync(); } else { if(SOUT) SOUT.gain.value=VOLS[(CFG.sv||5)-1]; SUI=0; sfx('click'); } paint(); };
   ic.onclick=()=>{ CFG[on]=!CFG[on]; apply(); };
-  for(let i=1;i<=5;i++){ const b=el('div','vb'); b.style.height=(18+i*9)+'px'; b.onclick=()=>{ CFG[lv]=i; CFG[on]=true; apply(); }; bars.appendChild(b); }
+  for(let i=1;i<=5;i++){ const b=el('div','vb'); b.style.height=(20+i*16)+'%'; b.onclick=()=>{ CFG[lv]=i; CFG[on]=true; apply(); }; bars.appendChild(b); }
   r.append(ic,bars); paint(); return r; }
 function settingsModal(){
   const box=el('div','mbox'); const f=el('div','form cfg'); box.appendChild(f); f.appendChild(el('h2','','Configurações'));
