@@ -1642,7 +1642,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261219-231455';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261219-232054';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2581,7 +2581,6 @@ function emberRain(x, y, col, ms, n, spread, L){ const t0=performance.now(); con
 
 /* ---------- entrada em campo com peso: 1★ a 3★ leve, 4★ média (som leve), 5★ cena completa ---------- */
 const ELC={raio:'#ffd400',fogo:'#ff3a1a',agua:'#1fa8ff',grama:'#3fe01a',terra:'#c8743a',ar:'#e8f4ff',metal:'#a9c4cc',escuridao:'#a040ff'};   // cor do brilho de cada tipo
-const VID5={}, FUN5={55:'Mara Donna - Blondie Pop.jpg'};
 const ART5={35:'Taishizu Ma Mei',38:'Antares',55:'Mara Donna',69:'Bisonn',70:'Hyggdrasil',71:'Ou Ken',72:'Solomon',73:'Thoronhir',161:'Candidato Ideal',176:'Baldr',180:'Hodr',189:'Surtur'};   // arte em pé (1080x1920) da cena do 5★   // 5★ com arte animada; as outras usam a arte do fundo
 const AWT=s=>s<=3?1:s===4?3:5;
 const charRect=(p,i)=>{ const s=POS[p].chars[i]; return {x:s[0],y:s[1],w:CHAR_W,h:CHAR_H}; };
@@ -2610,6 +2609,7 @@ async function landFx(p, slot, c, g, r, w){   // pousou: poeira, faíscas, anel,
 async function fiveIn(p, c, slot){   // 5★: a carta sobe brilhando na cor do tipo, a arte ocupa a tela toda, as estrelas e o ATQ sobem juntos, e ela despenca no espaço
   const pl=P(p), ec=ELC[c.def.el]||'#ffd400', to=charRect(p,slot);
   let from=to; if(G.drop!==c.uid && pl.hand.includes(c)) from=handRectOf(p,c); detach(pl,c); render();
+  const a5src=ART5[c.id]?vq('Artes/5 Estrelas 1080x1920/'+ART5[c.id]+'.jpg'):c.def.img, a5im=new Image(), a5ok=new Promise(ok=>{ a5im.onload=a5im.onerror=ok; }); a5im.src=a5src;   // só a arte 1080x1920; começa a carregar enquanto a carta sobe
   const dim=el('div','dim5'); GL().appendChild(dim);
   const big={x:540-186,y:1208-260,w:372,h:520};
   const up=cardGhost(from, mini(c), `z-index:30;box-shadow:0 0 0 8px ${ec},0 0 80px 28px ${ec},0 0 180px 60px ${ec}`);
@@ -2619,10 +2619,10 @@ async function fiveIn(p, c, slot){   // 5★: a carta sobe brilhando na cor do t
   dim.animate([{opacity:0},{opacity:.8}],{duration:1000,fill:'forwards'});
   emberRain(540,1208,ec,1000,3,300,'f');
   await sleep(1000);
-  const nm=c.def.name.split(' - '), atk=c.def.atk|0, ns=STARS[c.id]||5, fd='Banners/Fundos/'+(FUN5[c.id]||c.def.img.split('/').pop());
+  const nm=c.def.name.split(' - '), atk=c.def.atk|0, ns=STARS[c.id]||5;
   const ci=el('div','ci5'); ci.style.setProperty('--ec',ec);
-  const a5=ART5[c.id]?`url(&quot;${vq('Artes/5 Estrelas 1080x1920/'+ART5[c.id]+'.jpg')}&quot;),`:'';
-  ci.innerHTML=`<div class="art" style="background-image:${a5}url(&quot;${vq(fd)}&quot;),url(&quot;${c.def.img}&quot;)">${VID5[c.id]?`<video src="${vq(VID5[c.id])}" muted playsinline loop preload="auto"></video>`:''}</div><div class="edge"></div>`
+  await Promise.race([a5ok,sleep(1500)]);   // espera a arte em pé carregar (no máximo 1,5 s a mais)
+  ci.innerHTML=`<div class="art" style="background-image:url(&quot;${a5src}&quot;)"></div><div class="edge"></div>`
     +`<div class="ban"><div class="nm"></div><div class="arq"></div><div class="stars">${'<span>★</span>'.repeat(ns)}</div><div class="atk">ATQ 0</div></div>`;
   ci.querySelector('.nm').textContent=nm[0].toUpperCase(); ci.querySelector('.arq').textContent=nm.slice(1).join(' - ').toUpperCase();
   const fl=el('div','flashw'); fl.style.setProperty('--fo',.9); GL().appendChild(fl); setTimeout(()=>fl.remove(),360);
