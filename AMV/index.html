@@ -1701,7 +1701,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261220-233439';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261221-141714';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1907,7 +1907,7 @@ const A = {
       if(t.equipTo){ const g=t.equipTo, sd=ctrlOf(g); g.equips=g.equips.filter(k=>k!==t); t.equipTo=null; ownPl(t,P(sd!=null?sd:1-p)).void.push(t); }
       else { const sd=sideOfPow(t); if(sd==null) continue; await sendVoid(sd,t); }
       log(`${name}: ${t.def.name} é destruído.`); render(); } },
-  async retorno(p, c, r){ const pl=P(p); toVoid(pl,c); render(); await handToPile(p,r,'deck');   // Brisa, Chama, Correnteza...: volta 1 carta da mão ao baralho; do tipo, compra 2
+  async retorno(p, c, r){ const pl=P(p); if(!r || r.def.kind!=='char' || r.def.el!==c.def.ret) return; toVoid(pl,c); render(); await handToPile(p,r,'deck');   // Brisa, Chama, Correnteza...: volta 1 Personagem do tipo da mão ao baralho e compra 2
     const ok=r.def.kind==='char'&&r.def.el===c.def.ret; log(`${c.def.name}: ${p?'o oponente devolve uma carta':'você devolve '+r.def.name} ao baralho${ok?' e compra 2 cartas':''}.`);
     if(ok) for(let i=0;i<2&&pl.deck.length;i++) if(!await draw(p)) return; },
   async oraculo(p, c){ const pl=P(p); toVoid(pl,c); render(); log(`Oráculo: ${p?'o oponente compra':'você compra'} 2 cartas.`); for(let i=0;i<2&&pl.deck.length;i++) if(!await draw(p)) return; },
@@ -2871,8 +2871,8 @@ function actionsFor(p, inst, where){
         await A.zap(p,inst,t);
       });
     }
-    if(d.kind==='item' && d.ret){ const EN=ELEM[d.ret].n.toUpperCase(), hh=pl.hand.filter(x=>x!==inst);   // Itens de Retorno
-      add('Usar', hh.length?null:'Não há outra carta na sua mão.', async()=>{ const r=await chooseFromList(`${d.name}: escolha 1 carta da sua mão para voltar ao baralho (Personagem ${EN}: compra 2)`,hh); if(!r) return; await A.retorno(p,inst,r); }); }
+    if(d.kind==='item' && d.ret){ const EN=ELEM[d.ret].n.toUpperCase(), hh=pl.hand.filter(x=>x!==inst&&x.def.kind==='char'&&x.def.el===d.ret);   // Itens de Retorno: só Personagens do tipo do item
+      add('Usar', hh.length?null:`Não há Personagem do tipo ${EN} na sua mão.`, async()=>{ const r=await chooseFromList(`${d.name}: escolha 1 Personagem do tipo ${EN} da sua mão para voltar ao baralho e comprar 2 cartas`,hh); if(!r) return; await A.retorno(p,inst,r); }); }
     if(d.kind==='item' && inst.id>=214){ const s4=x=>(STARS[x.id]||1)<=4, nm=d.name;
       const killOne=(tg,pr)=>add('Usar', tg.length?null:'Não há Personagem válido em campo.', async()=>{ const r=await pickTarget(tg,{prompt:pr}); if(!r) return; await A.kill(p,inst,[r.target],nm); });
       const powOne=(tg,pr)=>add('Usar', tg.length?null:'Não há carta de PODER válida em campo.', async()=>{ const r=await pickTarget(tg,{prompt:pr}); if(!r) return; await A.powKill(p,inst,[r.target],nm); });
