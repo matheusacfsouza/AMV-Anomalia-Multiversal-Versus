@@ -231,9 +231,10 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .btutb{font-family:inherit;align-self:center;margin:6px 0 4px;background:#ffffff12;border:2px solid #ffffff30;color:#fff;font-size:30px;font-weight:700;padding:10px 30px;border-radius:40px}.btutb em{font-style:normal;color:#ffd84a;font-size:26px;margin-left:8px}.ln.tutok b{color:#ffd84a!important}
 .legal{font-size:24px;color:#8e98a8;line-height:1.4;text-align:center;margin:14px 10px 6px}.legal a{color:#7cc0ff}
 .mmq{font-size:32px;color:#aab3c2;margin:-10px 0 30px;text-align:center}.mmq b{color:#fff}
-.im.figshop{position:relative;overflow:hidden;background:#ffffff0a!important}.bigfig{position:relative;width:760px;height:520px;max-width:100%;margin:0 auto 20px;overflow:hidden;border-radius:24px;background:#ffffff0a}.fignote{font-size:30px;text-align:center;line-height:1.4;margin:0 0 22px;max-width:880px}.fignote b{color:#ffd84d}.pickgrid.figpg{grid-template-columns:repeat(3,1fr)}.pickgrid .pk.figpk{position:relative;overflow:hidden;background:#ffffff0d;aspect-ratio:38/26}.sgrid3 .stile .im.figshop{aspect-ratio:38/26}
+.im.figshop{position:relative;overflow:hidden;background:#ffffff0a!important}.bigfig{position:relative;width:760px;height:520px;max-width:100%;margin:0 auto 20px;overflow:hidden;border-radius:24px;background:#ffffff0a}.fignote{font-size:30px;text-align:center;line-height:1.4;margin:0 0 22px;max-width:880px}.fignote b{color:#ffd84d}.pickgrid.figpg{grid-template-columns:repeat(3,1fr)}.pk.figpk .fgn9{position:absolute;right:8px;top:8px;z-index:2;width:52px;height:52px;border-radius:50%;background:#ffd84d;color:#222;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 3px 8px #000a}.pk.figpk{opacity:.6}.pk.figpk.sel{opacity:1}.pickgrid .pk.figpk{position:relative;overflow:hidden;background:#ffffff0d;aspect-ratio:38/26}.sgrid3 .stile .im.figshop{aspect-ratio:38/26}
 .figb{position:absolute;left:24px;top:152px;width:104px;height:104px;border-radius:50%;z-index:6;display:none;font-size:52px;line-height:1;background:#0b1024d9;border:4px solid #ffffffaa;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0008}.figb.on{display:block}.figb.used{opacity:.6;filter:grayscale(.8)}.figb b{font-size:46px}
-.figgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:20px 0;max-height:900px;overflow:auto}.figi{aspect-ratio:1;border:none;border-radius:24px;background:#ffffff10 center/contain no-repeat;cursor:pointer}.figi:active{transform:scale(.92)}
+.figgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:20px 0;max-height:1100px;overflow:auto}.figi{aspect-ratio:38/26;border:none;border-radius:20px;background:#ffffff0d center/contain no-repeat;cursor:pointer}
+.figgrid.figpanel,.pickgrid.figpg{width:900px;box-sizing:border-box;padding:24px;border-radius:28px;border:3px solid #ffffff22;background:repeating-linear-gradient(135deg,#ffffff0e 0 1.5px,#0000 1.5px 17px),radial-gradient(90% 60% at 50% 45%,#2a2a2a 0%,#111 55%,#000 90%)}.figi:active{transform:scale(.92)}
 .figim{position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none}.figi{position:relative;overflow:hidden}.figpop{position:absolute;z-index:60;overflow:hidden;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 12px 18px #000a);animation:figin 2.8s ease forwards}
 @keyframes figin{0%{transform:scale(.2) rotate(-12deg);opacity:0}12%{transform:scale(1.12) rotate(4deg);opacity:1}20%{transform:scale(1) rotate(0)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-40px)}}
 .rksc{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;padding:40px 40px 60px!important;gap:22px;background:linear-gradient(180deg,#1a1240,#0b0b1e)}
@@ -1723,7 +1724,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261223-171401';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261223-173433';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2859,20 +2860,20 @@ function timerStart(){ if(G){ G.tEnd=Date.now()+TURN_MS; G.tOut=false; G.acted=f
 const FIGA={w:380,h:260,top:150,x:[14,686]}, FIG_CD=15000;   // área da figurinha: embaixo do avatar (eu à esquerda, oponente à direita)
 const FIG_OK=f=>typeof f==='string' && /^Artes\/Figurinhas\/[^\/"<>]+$/.test(f);
 const figList=()=>(ARS&&Array.isArray(ARS.figurinhas)?ARS.figurinhas:[]).filter(x=>x&&FIG_OK(x.file));
-const FIG_PRICE={gold:1000,cry:10}, FIG_MAX=6;      // figurinhas: compradas na Loja (Cosméticos), até 6 escolhidas que valem para todos os baralhos
+const FIG_PRICE={gold:1000,cry:10}, FIG_MAX=9;      // figurinhas: compradas na Loja (Cosméticos), até 6 escolhidas que valem para todos os baralhos
 const figSel=()=>{ try{ const v=JSON.parse(localStorage.getItem(dkKey('figs'))||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
 function figSelSave(L){ try{ localStorage.setItem(dkKey('figs'),JSON.stringify(L)); }catch(e){} if(SB&&ACC.user) SB.rpc('save_figs',{p_figs:L}).then(()=>{},()=>{}); }   // salva na conta
 const figPrice=x=>({gold:x&&x.ouro!=null?(+x.ouro|0):1000, cry:x&&x.cristais!=null?(+x.cristais|0):10});   // preço definido no Arsenal (0 = não vende nessa moeda)
 const ownFig=f=>!!(typeof COS!=='undefined'&&COS&&(COS.figs||[]).includes(f));
 const figMine=()=>{ const own=figList().filter(x=>ownFig(x.file)), sel=figSel();
-  const chosen=own.filter(x=>sel.includes(x.file)); return chosen.length?chosen:own.slice(0,FIG_MAX); };   // as escolhidas (valem para todos os baralhos); sem escolha: as primeiras que tem
+  const chosen=sel.map(f=>own.find(x=>x.file===f)).filter(Boolean); return chosen.length?chosen:own.slice(0,FIG_MAX); };   // na ordem escolhida (1 a 9)   // as escolhidas (valem para todos os baralhos); sem escolha: as primeiras que tem
 function figArt(box,x){ const z=Math.max(20,Math.min(400,+(x&&x.z)||+(x&&x.s)||100))/100, dx=Math.max(-100,Math.min(100,+(x&&x.x)||0)), dy=Math.max(-100,Math.min(100,+(x&&x.y)||0));   // enquadramento do Arsenal: zoom e posição dentro da área
   const i=el('div','figim'); i.style.cssText=`background-image:url("${vq(x.file)}");transform:translate(${dx}%,${dy}%) scale(${z})`; box.appendChild(i); return box; }
 const FIGB=document.createElement('button'); FIGB.className='figb'; FIGB.innerHTML='💬'; setTimeout(()=>GL().appendChild(FIGB),0);
 FIGB.onclick=e=>{ e.stopPropagation(); figPanel(); };
 function figSync(){ const on=!!(G&&!G.over&&figMine().length), left=on&&G.figAt?Math.ceil((G.figAt+FIG_CD-Date.now())/1000):0; FIGB.classList.toggle('on',on); FIGB.classList.toggle('used',left>0); FIGB.innerHTML=left>0?`<b>${left}</b>`:'💬'; }   // espera de 15 s entre uma figurinha e outra
 function figPanel(){ if(!G||G.over) return; if(G.figAt && Date.now()-G.figAt<FIG_CD){ toast(`Espere ${Math.ceil((G.figAt+FIG_CD-Date.now())/1000)} s para mandar outra figurinha.`); return; }
-  const box=el('div','mbox'); box.appendChild(el('div','big','Figurinhas')); const g=el('div','figgrid');
+  const box=el('div','mbox'); box.appendChild(el('div','big','Figurinhas')); const g=el('div','figgrid figpanel');   // retângulo listrado preto (igual à abertura de pacotes)
   figMine().forEach(x=>{ const b=figArt(el('button','figi'),x); b.onclick=()=>{ closeModal(); figSend(x.file); }; g.appendChild(b); });
   box.appendChild(g); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); }
 function figSend(f){ if(!G||G.over||(G.figAt&&Date.now()-G.figAt<FIG_CD)||!figMine().some(x=>x.file===f)) return; G.figAt=Date.now(); figShow(0,f); if(NET) netSend({t:'fig',f}); figSync(); }
@@ -5340,8 +5341,10 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
   let figs=figSel();
   const figB=btn('💬 Figurinhas','sec',()=>{ const own=figList().filter(x=>ownFig(x.file)), box=el('div','mbox'); box.appendChild(el('div','xres','<b>Suas figurinhas</b>')); box.appendChild(el('div','note fignote',`Escolha até ${FIG_MAX} para usar nas partidas. <b>As figurinhas escolhidas valem para todos os seus baralhos</b>, diferente do verso e da capa, que mudam de baralho para baralho.`));
     if(!own.length){ box.appendChild(el('div','note','Você ainda não tem figurinhas. Compre na Loja → Cosméticos → Figurinhas.')); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); return; }
-    const g=el('div','pickgrid figpg'); own.forEach(x=>{ const t=figArt(el('div','pk figpk'+(figs.includes(x.file)?' sel':'')),x);
-      t.onclick=()=>{ if(figs.includes(x.file)) figs=figs.filter(f=>f!==x.file); else { if(figs.length>=FIG_MAX){ toast(`No máximo ${FIG_MAX} figurinhas por baralho.`); return; } figs.push(x.file); } t.classList.toggle('sel',figs.includes(x.file)); figSelSave(figs.slice()); sfx('click'); }; g.appendChild(t); });
+    const g=el('div','pickgrid figpg'), tl={};
+    const num=()=>own.forEach(x=>{ const t=tl[x.file], i=figs.indexOf(x.file); t.classList.toggle('sel',i>=0); let b=t.querySelector('.fgn9'); if(i<0){ if(b) b.remove(); return; } if(!b){ b=el('b','fgn9'); t.appendChild(b); } b.textContent=String(i+1); });   // número da ordem, como nas cartas preferidas do perfil
+    own.forEach(x=>{ const t=tl[x.file]=figArt(el('div','pk figpk'),x);
+      t.onclick=()=>{ if(figs.includes(x.file)) figs=figs.filter(f=>f!==x.file); else { if(figs.length>=FIG_MAX){ toast(`No máximo ${FIG_MAX} figurinhas.`); return; } figs.push(x.file); } num(); figSelSave(figs.slice()); sfx('click'); }; g.appendChild(t); }); num();
     box.appendChild(g); box.appendChild(btn('Pronto','',closeModal)); showModal(box); });
   acts.appendChild(capaB); acts.appendChild(figB); const fb=btn('','sec',()=>filterSheet(DV,applyView)); acts.appendChild(fb);
   const dg=el('div','dkgrid'); s.appendChild(dg);
