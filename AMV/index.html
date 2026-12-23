@@ -231,9 +231,10 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .btutb{font-family:inherit;align-self:center;margin:6px 0 4px;background:#ffffff12;border:2px solid #ffffff30;color:#fff;font-size:30px;font-weight:700;padding:10px 30px;border-radius:40px}.btutb em{font-style:normal;color:#ffd84a;font-size:26px;margin-left:8px}.ln.tutok b{color:#ffd84a!important}
 .legal{font-size:24px;color:#8e98a8;line-height:1.4;text-align:center;margin:14px 10px 6px}.legal a{color:#7cc0ff}
 .mmq{font-size:32px;color:#aab3c2;margin:-10px 0 30px;text-align:center}.mmq b{color:#fff}
+.im.figshop{position:relative;overflow:hidden;background:#ffffff0a!important}.bigfig{position:relative;width:760px;height:520px;max-width:100%;margin:0 auto 20px;overflow:hidden;border-radius:24px;background:#ffffff0a}.pickgrid.figpg{grid-template-columns:repeat(3,1fr)}.pickgrid .pk.figpk{position:relative;overflow:hidden;background:#ffffff0d;aspect-ratio:38/26}.sgrid3 .stile .im.figshop{aspect-ratio:38/26}
 .figb{position:absolute;left:24px;top:152px;width:104px;height:104px;border-radius:50%;z-index:6;display:none;font-size:52px;line-height:1;background:#0b1024d9;border:4px solid #ffffffaa;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0008}.figb.on{display:block}.figb.used{opacity:.6;filter:grayscale(.8)}.figb b{font-size:46px}
 .figgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:20px 0;max-height:900px;overflow:auto}.figi{aspect-ratio:1;border:none;border-radius:24px;background:#ffffff10 center/contain no-repeat;cursor:pointer}.figi:active{transform:scale(.92)}
-.figpop{position:absolute;z-index:60;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 12px 18px #000a);animation:figin 2.8s ease forwards}
+.figim{position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none}.figi{position:relative;overflow:hidden}.figpop{position:absolute;z-index:60;overflow:hidden;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 12px 18px #000a);animation:figin 2.8s ease forwards}
 @keyframes figin{0%{transform:scale(.2) rotate(-12deg);opacity:0}12%{transform:scale(1.12) rotate(4deg);opacity:1}20%{transform:scale(1) rotate(0)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-40px)}}
 .rksc{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;padding:40px 40px 60px!important;gap:22px;background:linear-gradient(180deg,#1a1240,#0b0b1e)}
 .rktop{display:flex;justify-content:space-between;align-items:center}.rkback{width:110px;height:110px;padding:0;flex:none;display:flex;align-items:center;justify-content:center;border-radius:28px;border:4px solid #ffffffd9;background:linear-gradient(180deg,#ff5468,#ee1132 48%,#c8001c);box-shadow:0 8px 0 #7c0013,inset 0 4px 0 #ffffff60;color:#fff;cursor:pointer}.rkback svg{width:60px;height:60px}.rkback:active{transform:translateY(6px);box-shadow:0 2px 0 #7c0013}
@@ -559,7 +560,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .dbox .dname.inuse{background:linear-gradient(180deg,#5dff8f,#16a34a 60%,#0b6b2e);box-shadow:inset 0 3px 0 #ffffff60,0 5px 0 #064d20}.dbox .dname.inuse b{color:#fff;text-shadow:0 2px 0 #0007}.dbox .dname.inuse small{color:#eafff0}
 .dbox .dcopy{position:absolute;right:16px;top:98px;width:66px;height:66px;border-radius:50%;background:#3d9bd6;color:#fff;font-size:34px;font-weight:900;border:4px solid #fff;z-index:2}
 .dbox.unav .dnum,.dbox.unav .dcase,.dbox.unav .dname{opacity:.35;filter:grayscale(.7)}.dbox .dunav{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);white-space:nowrap;background:#3a4256f0;color:#fff;font-size:28px;font-weight:800;border-radius:30px;padding:10px 24px;border:2px solid #ffffff40;z-index:2}
-.deacts{display:flex;width:100%}.deacts .btn{flex:1;font-size:32px!important;padding:20px 10px!important;white-space:nowrap}.deacts .btn{flex:1 1 0}.ddock .dm{padding:16px 10px}.dm.duse.on{background:linear-gradient(180deg,#5dff8f,#16a34a 60%,#0b6b2e);color:#fff}
+.deacts{display:flex;width:100%}.deacts .btn{flex:1;font-size:27px!important;padding:20px 6px!important;white-space:nowrap}.deacts .btn{flex:1 1 0}.ddock .dm{padding:16px 10px}.dm.duse.on{background:linear-gradient(180deg,#5dff8f,#16a34a 60%,#0b6b2e);color:#fff}
 .pickgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;width:900px;max-height:1050px;overflow-y:auto;background:#0b0e1a;border:3px solid #ffffff22;border-radius:28px;padding:24px;box-sizing:border-box}
 .pickgrid .pk{aspect-ratio:5/7;border-radius:12px;background:center/100% 100% no-repeat;cursor:pointer;box-shadow:0 6px 14px #000a;position:relative}
 .pickgrid .pk.sel{box-shadow:0 0 0 6px #ffd84d,0 0 30px 8px #ffd84dcc}.pickgrid .pk.lock{filter:brightness(.35)}.pickgrid .pk.lock::after{content:'🔒';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:60px}
@@ -1722,7 +1723,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261223-144535';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261223-151151';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2855,17 +2856,23 @@ function timerStart(){ if(G){ G.tEnd=Date.now()+TURN_MS; G.tOut=false; G.acted=f
 const FIGA={w:380,h:260,top:150,x:[14,686]}, FIG_CD=15000;   // área da figurinha: embaixo do avatar (eu à esquerda, oponente à direita)
 const FIG_OK=f=>typeof f==='string' && /^Artes\/Figurinhas\/[^\/"<>]+$/.test(f);
 const figList=()=>(ARS&&Array.isArray(ARS.figurinhas)?ARS.figurinhas:[]).filter(x=>x&&FIG_OK(x.file));
+const FIG_PRICE={gold:1000,cry:10}, FIG_MAX=6;      // figurinhas: compradas na Loja (Cosméticos), até 6 escolhidas por baralho
+const ownFig=f=>!!(typeof COS!=='undefined'&&COS&&(COS.figs||[]).includes(f));
+const figMine=()=>{ const own=figList().filter(x=>ownFig(x.file)); let sel=[]; try{ const d=decksAll().find(x=>x.id===deckOnId()); sel=(d&&Array.isArray(d.figs))?d.figs:[]; }catch(e){}
+  const chosen=own.filter(x=>sel.includes(x.file)); return chosen.length?chosen:own.slice(0,FIG_MAX); };   // as do baralho em uso; sem escolha: as primeiras que tem
+function figArt(box,x){ const z=Math.max(20,Math.min(400,+(x&&x.z)||+(x&&x.s)||100))/100, dx=Math.max(-100,Math.min(100,+(x&&x.x)||0)), dy=Math.max(-100,Math.min(100,+(x&&x.y)||0));   // enquadramento do Arsenal: zoom e posição dentro da área
+  const i=el('div','figim'); i.style.cssText=`background-image:url("${vq(x.file)}");transform:translate(${dx}%,${dy}%) scale(${z})`; box.appendChild(i); return box; }
 const FIGB=document.createElement('button'); FIGB.className='figb'; FIGB.innerHTML='💬'; setTimeout(()=>GL().appendChild(FIGB),0);
 FIGB.onclick=e=>{ e.stopPropagation(); figPanel(); };
-function figSync(){ const on=!!(G&&!G.over&&figList().length), left=on&&G.figAt?Math.ceil((G.figAt+FIG_CD-Date.now())/1000):0; FIGB.classList.toggle('on',on); FIGB.classList.toggle('used',left>0); FIGB.innerHTML=left>0?`<b>${left}</b>`:'💬'; }   // espera de 15 s entre uma figurinha e outra
+function figSync(){ const on=!!(G&&!G.over&&figMine().length), left=on&&G.figAt?Math.ceil((G.figAt+FIG_CD-Date.now())/1000):0; FIGB.classList.toggle('on',on); FIGB.classList.toggle('used',left>0); FIGB.innerHTML=left>0?`<b>${left}</b>`:'💬'; }   // espera de 15 s entre uma figurinha e outra
 function figPanel(){ if(!G||G.over) return; if(G.figAt && Date.now()-G.figAt<FIG_CD){ toast(`Espere ${Math.ceil((G.figAt+FIG_CD-Date.now())/1000)} s para mandar outra figurinha.`); return; }
   const box=el('div','mbox'); box.appendChild(el('div','big','Figurinhas')); const g=el('div','figgrid');
-  figList().forEach(x=>{ const b=el('button','figi'); b.style.backgroundImage=`url("${vq(x.file)}")`; b.onclick=()=>{ closeModal(); figSend(x.file); }; g.appendChild(b); });
+  figMine().forEach(x=>{ const b=figArt(el('button','figi'),x); b.onclick=()=>{ closeModal(); figSend(x.file); }; g.appendChild(b); });
   box.appendChild(g); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); }
-function figSend(f){ if(!G||G.over||(G.figAt&&Date.now()-G.figAt<FIG_CD)) return; G.figAt=Date.now(); figShow(0,f); if(NET) netSend({t:'fig',f}); figSync(); }
-function figShow(who,f){ if(!FIG_OK(f)) return; const it=figList().find(x=>x.file===f), k=Math.max(10,Math.min(100,+(it&&it.s)||100))/100, w=FIGA.w*k, h=FIGA.h*k;   // tamanho escolhido no Arsenal (% da área)
+function figSend(f){ if(!G||G.over||(G.figAt&&Date.now()-G.figAt<FIG_CD)||!figMine().some(x=>x.file===f)) return; G.figAt=Date.now(); figShow(0,f); if(NET) netSend({t:'fig',f}); figSync(); }
+function figShow(who,f){ if(!FIG_OK(f)) return; const it=figList().find(x=>x.file===f)||{file:f};   // enquadramento escolhido no Arsenal
   GL().querySelectorAll('.figpop.f'+who).forEach(x=>x.remove());
-  const d=el('div','figpop f'+who); d.style.cssText=`left:${FIGA.x[who?1:0]+(FIGA.w-w)/2}px;top:${FIGA.top+(FIGA.h-h)/2}px;width:${w}px;height:${h}px;background-image:url("${vq(f)}")`; GL().appendChild(d); sfx('click'); setTimeout(()=>d.remove(),2800); }
+  const d=el('div','figpop f'+who); d.style.cssText=`left:${FIGA.x[who?1:0]}px;top:${FIGA.top}px;width:${FIGA.w}px;height:${FIGA.h}px`; figArt(d,it); GL().appendChild(d); sfx('click'); setTimeout(()=>d.remove(),2800); }
 setInterval(()=>{
   figSync();
   if(!G || G.over || !G.tEnd){ TMR.classList.remove('on'); return; }
@@ -4594,13 +4601,22 @@ let MULT=1;
 const CRYSTAL_SVG='<img class="cry" src="Icones/cristal.png" alt="Cristais AMV" draggable="false">';   // ícone dos Cristais AMV (Icones/Cristais AMV - 5.png)
 const GOLD_SVG='<img class="cry gold" src="Icones/ouro.png" alt="Ouro" draggable="false">';   // ícone do ouro (Icones/Ouro.png)
 const golds=n=>`${GOLD_SVG}<b>${(n|0).toLocaleString('pt-BR')}</b>`;
+const MON={shown:{},tw:{},hold:{},                 // saldo de Ouro e Cristais no topo: o número sempre sobe ou desce aos poucos, nunca muda de uma vez
+  sel:{gold:'.coins .goldbox b,.shopscr .shg b,.coinhud.k-gold b',cry:'.coins .cry2 b,.shopscr .shc b,.coinhud.k-cry b'},
+  hold_(k,v,ms){ this.shown[k]=v; this.tw[k]=null; this.hold[k]=Date.now()+ms; },
+  tick(){ const pf=ACC.user&&ACC.profile; for(const k of ['gold','cry']){ if(!pf){ this.shown[k]=null; continue; }
+    const to=(k==='gold'?pf.gold:pf.crystals)|0; if(this.shown[k]==null) this.shown[k]=to;
+    if(Date.now()>=(this.hold[k]||0) && this.shown[k]!==to){ let t=this.tw[k]; if(!t||t.to!==to){ t=this.tw[k]={from:this.shown[k],to,t0:Date.now()}; }
+      const q=Math.min(1,(Date.now()-t.t0)/900); this.shown[k]=q>=1?to:Math.round(t.from+(to-t.from)*(1-Math.pow(1-q,3))); if(q>=1) this.tw[k]=null; }
+    const txt=(this.shown[k]|0).toLocaleString('pt-BR'); document.querySelectorAll(this.sel[k]).forEach(b=>{ if(b.textContent!==txt) b.textContent=txt; }); } } };
+setInterval(()=>MON.tick(),30);
 function flyCoins(from, n, kind){                   // moedas voando até o contador, que aparece no topo e sobe o número
   kind=kind||'cry'; const G1=kind==='gold', key=G1?'gold':'crystals', fmt=G1?golds:crys, ico=G1?GOLD_SVG:CRYSTAL_SVG;
   const logged=!!(ACC.user&&ACC.profile), after=logged?(ACC.profile[key]|0):0, before=Math.max(0,after-n);
   const vis=e=>e&&e.isConnected&&e.offsetParent!==null&&!document.querySelector('#modal.on');
   let hud=[...document.querySelectorAll(G1?'.coins .crybox.goldbox,.shopscr .shg':'.coins .crybox.cry2,.shopscr .shc')].reverse().find(vis)||null, own=!hud;   // usa o contador da tela (menu ou loja)
-  if(hud && logged){ const b=hud.querySelector('b'); if(b) b.textContent=before.toLocaleString('pt-BR'); clearInterval(hud._i); }
-  else hud=document.querySelector('.coinhud.k-'+kind);
+  if(logged) MON.hold_(G1?'gold':'cry', before, 1000);   // o número espera as moedas chegarem e depois sobe
+  if(!hud) hud=document.querySelector('.coinhud.k-'+kind);
   if(logged && own){ if(!hud){ hud=el('div','crybox coinhud k-'+kind+(G1?' goldbox':' cry2')); $('#stage').appendChild(hud); } hud.innerHTML=fmt(before); clearTimeout(hud._t); clearInterval(hud._i); hud.classList.add('on'); }
   const t=hud?stageRectS(hud):{x:480,y:G1?44:136,w:120,h:70};
   const tx=t.x+34, ty=t.y+t.h/2, k=Math.max(6,Math.min(14,Math.round(n/(G1?4:15))));
@@ -4608,8 +4624,7 @@ function flyCoins(from, n, kind){                   // moedas voando até o cont
     c.style.cssText=`left:${sx}px;top:${sy}px`; $('#stage').appendChild(c);
     setTimeout(()=>{ c.style.transitionDuration=(700+Math.random()*250)+'ms'; c.style.left=tx+'px'; c.style.top=ty+'px'; c.style.transform='translate(-50%,-50%) scale(.6)'; }, 30+i*55);
     setTimeout(()=>{ c.remove(); if(hud){ hud.classList.remove('bump'); void hud.offsetWidth; hud.classList.add('bump'); } }, 1000+i*55); }
-  if(hud){ setTimeout(()=>{ const b=hud.querySelector('b'), t0=Date.now(), ms=900; clearInterval(hud._i);
-      const iv=setInterval(()=>{ const q=Math.min(1,(Date.now()-t0)/ms), v=Math.round(before+(after-before)*(1-Math.pow(1-q,3))); if(b) b.textContent=v.toLocaleString('pt-BR'); if(q>=1||!b){ clearInterval(iv); if(hud._i===iv && b) sfx('heal'); } },30); hud._i=iv;   // id local: duas animações seguidas não deixam um intervalo (e o som) rodando para sempre
+  if(hud){ setTimeout(()=>{ clearTimeout(hud._s); hud._s=setTimeout(()=>sfx('heal'),900);
       hud._t=setTimeout(()=>{ if(own) hud.classList.remove('on'); accChip(); }, 1730); }, 1000); }
   setTimeout(()=>sfx('gold'),700); vib([20,40,20]);
 }
@@ -4834,7 +4849,7 @@ function guestStart(){                               // convidado: escolhe 1 dos
     it.onclick=()=>{ sel=i; list.querySelectorAll('.stdeck').forEach((x,k)=>x.classList.toggle('on',k===i)); ok.disabled=false; sfx('click'); };
     list.appendChild(it); });
   box.appendChild(ok); showModal(box); }
-async function loadCosmetics(){ COS={avatars:[],backs:[]}; if(!SB||!ACC.user) return; try{ const {data}=await SB.rpc('my_cosmetics'); if(data) COS={avatars:(data.avatars||[]).map(Number),backs:data.backs||[]}; }catch(e){} }
+async function loadCosmetics(){ COS={avatars:[],backs:[],figs:[]}; if(!SB||!ACC.user) return; try{ const {data}=await SB.rpc('my_cosmetics'); if(data) COS={avatars:(data.avatars||[]).map(Number),backs:data.backs||[],figs:data.figs||[]}; }catch(e){} }
 const ownAvatar=id=> AVATARS.includes(id) || COS.avatars.includes(id) || (ACC.profile&&ACC.profile.avatar===id);
 const AV_GOLD=[0,200,500,1000,2000,5000];   // avatar custa conforme as estrelas da carta
 const avPrice=id=>{ const st=STARS[id]||1; return {gold:AV_GOLD[st]}; };   // avatares só com ouro
@@ -5315,7 +5330,13 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
     BACKS.forEach((b,i)=>{ const t=el('div','pk bkp'+(i===back?' sel':'')+(ownBack(i)?'':' lock')); t.style.backgroundImage=`url("${b.img}")`; t.title=b.n;
       t.onclick=()=>{ if(!ownBack(i)){ toast(`Verso ${b.n}: compre na Loja → Cosméticos.`); return; } back=i; closeModal(); sfx('click'); }; bw.appendChild(t); });
     box.appendChild(bw); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); }));
-  acts.appendChild(capaB); const fb=btn('','sec',()=>filterSheet(DV,applyView)); acts.appendChild(fb);
+  let figs=Array.isArray(dk.figs)?dk.figs.slice():[];
+  const figB=btn('💬 Figurinhas','sec',()=>{ const own=figList().filter(x=>ownFig(x.file)), box=el('div','mbox'); box.appendChild(el('div','xres','<b>Figurinhas do baralho</b>')); box.appendChild(el('div','note',`Escolha até ${FIG_MAX} para usar nas partidas com este baralho.`));
+    if(!own.length){ box.appendChild(el('div','note','Você ainda não tem figurinhas. Compre na Loja → Cosméticos → Figurinhas.')); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); return; }
+    const g=el('div','pickgrid figpg'); own.forEach(x=>{ const t=figArt(el('div','pk figpk'+(figs.includes(x.file)?' sel':'')),x);
+      t.onclick=()=>{ if(figs.includes(x.file)) figs=figs.filter(f=>f!==x.file); else { if(figs.length>=FIG_MAX){ toast(`No máximo ${FIG_MAX} figurinhas por baralho.`); return; } figs.push(x.file); } t.classList.toggle('sel',figs.includes(x.file)); sfx('click'); }; g.appendChild(t); });
+    box.appendChild(g); box.appendChild(btn('Pronto','',closeModal)); showModal(box); });
+  acts.appendChild(capaB); acts.appendChild(figB); const fb=btn('','sec',()=>filterSheet(DV,applyView)); acts.appendChild(fb);
   const dg=el('div','dkgrid'); s.appendChild(dg);
   s.appendChild(el('div','dehint','Toque numa carta de cima para tirar · toque na coleção para pôr · segure para ver a carta'));
   DV.sort='cat';                                                                            // mesma ordem de "Todas as cartas": personagens, poderes; estrelas; nome
@@ -5333,7 +5354,7 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
     if(!list.length) grid.appendChild(el('div','',`<span style="font-size:36px;color:#aaa">Nenhuma carta com esses filtros.</span>`));
     const n=filterCount(DV); fb.innerHTML=`🔍 Filtro${n?` <b>(${n})</b>`:''}`; }
   const dock=el('div','dmode ddock'); const cancel=el('div','dm','Cancelar'), save=el('div','dm on','Salvar'); dock.appendChild(cancel); dock.appendChild(save); dock.appendChild(useB); s.appendChild(dock);
-  const doSave=()=>{ const L2=decksAll(), d2=L2.find(x=>x.id===id); if(!d2) return; d2.cartas=deckClean(counts); d2.nome=(nome||'').trim()||'Baralho'; if(capa) d2.capa=capa; else delete d2.capa; decksSave(L2); try{ localStorage.setItem('amv_back',back); }catch(e){} };
+  const doSave=()=>{ const L2=decksAll(), d2=L2.find(x=>x.id===id); if(!d2) return; d2.cartas=deckClean(counts); d2.nome=(nome||'').trim()||'Baralho'; if(capa) d2.capa=capa; else delete d2.capa; if(figs.length) d2.figs=figs.slice(0,FIG_MAX); else delete d2.figs; decksSave(L2); try{ localStorage.setItem('amv_back',back); }catch(e){} };
   cancel.onclick=()=>{ sfx('click'); if(isNew && !Object.values(counts).some(v=>v>0)) decksSave(decksAll().filter(x=>x.id!==id)); DECK_LEAVE=null; deckScreen(); };
   save.onclick=()=>{ doSave(); sfx('heal'); const v=validDeck(deckClean(counts)); if(v) toast(`Salvo, mas ainda incompleto: ${v}`);   // fica na tela; o botão vira "Baralho salvo" (verde)
     clearTimeout(save._t); save.textContent='Baralho salvo'; save.classList.add('saved'); save._t=setTimeout(()=>{ save.textContent='Salvar'; save.classList.remove('saved'); },2200); };
@@ -5388,7 +5409,7 @@ let SHOPV={tab:'cards',side:'daily'};
 async function shopScreen(tab, side){
   if(tab) SHOPV.tab=tab; if(side) SHOPV.side=side;
   if(SHOPV.tab==='cards' && !['daily','all'].includes(SHOPV.side)) SHOPV.side='daily';
-  if(SHOPV.tab==='cos' && !['av','bk'].includes(SHOPV.side)) SHOPV.side='av';
+  if(SHOPV.tab==='cos' && !['av','bk','fig'].includes(SHOPV.side)) SHOPV.side='av';
   const old=document.querySelector('.shopscr'); if(old){ clearInterval(old._t); old.remove(); }
   const ov=el('div','shopscr');
   const hd=el('div','shd');
@@ -5403,7 +5424,7 @@ async function shopScreen(tab, side){
   [['cos','✨','Cosméticos'],['home'],['cards','🃏','Cartas']].forEach(([k,ic,n])=>{ if(k==='home'){ tabs.appendChild(bkb); return; }   // ordem: Cosméticos · Início · Cartas
     const t=el('div','stab'+(SHOPV.tab===k?' on':''),`<span>${ic}</span>${n}`); t.onclick=()=>{ sfx('click'); shopScreen(k, k==='cards'?'daily':'av'); }; tabs.appendChild(t); });
   dock.appendChild(tabs); ov.appendChild(dock);
-  const SIDES=SHOPV.tab==='cards'?[['all','📚','Todas as cartas'],['daily','','<em class="d50">Cartas com até 50% de desconto</em>']]:[['bk','🂠','Versos'],['av','👤','Avatares']];
+  const SIDES=SHOPV.tab==='cards'?[['all','📚','Todas as cartas'],['daily','','<em class="d50">Cartas com até 50% de desconto</em>']]:[['fig','💬','Figurinhas'],['bk','🂠','Versos'],['av','👤','Avatares']];
   SIDES.forEach(([k,ic,n])=>{ const b=el('div','ssb'+(SHOPV.side===k?' on':''),`<span>${ic}</span>${n}`); b.onclick=()=>{ sfx('click'); shopScreen(null,k); }; sb.appendChild(b); });
   const mn=el('div','smain'); body.appendChild(mn);
   $('#stage').appendChild(ov);
@@ -5411,6 +5432,7 @@ async function shopScreen(tab, side){
   if(SHOPV.side==='daily') await shopDaily(mn, ov);
   else if(SHOPV.side==='all') shopAll(mn);
   else if(SHOPV.side==='av') shopAvatars(mn);
+  else if(SHOPV.side==='fig') shopFigs(mn);
   else shopBacks(mn);
 }
 function granaExtra(){                              // troca por ouro todas as cópias acima de 3 (3 é o máximo de uma carta no baralho)
@@ -5634,6 +5656,16 @@ function shopAvatars(mn){
       buyCos('avatar', String(id), DEFS[id].name.split(' - ')[0], ()=>{ const b=el('div','bigav'); b.appendChild(avatarEl(id)); return b; }, avPrice(id)); };
     g.appendChild(t); });
 }
+function shopFigs(mn){                               // figurinhas: mandadas para o oponente durante a partida
+  mn.appendChild(el('div','shoptm',`<b>Figurinhas</b><br><small>Mande para o oponente durante a partida. ${FIG_PRICE.gold.toLocaleString('pt-BR')} de Ouro ou ${FIG_PRICE.cry} Cristais AMV cada. Escolha quais usar em cada baralho, em Baralhos → Figurinhas.</small>`));
+  const L=figList(); if(!L.length){ mn.appendChild(el('div','mempty','Nenhuma figurinha à venda agora.')); return; }
+  const g=el('div','sgrid3'); mn.appendChild(g);
+  L.forEach(x=>{ const own=ownFig(x.file), t=el('div','stile '+(own?'own':'holo')), im=figArt(el('div','im figshop'),x); t.appendChild(im);
+    t.appendChild(el('div','sprice', own?'✓ Sua':golds(FIG_PRICE.gold)));
+    t.onclick=()=>{ if(own){ toast('Você já tem esta figurinha. Escolha onde usar em Baralhos → Figurinhas.'); return; } if(!ACC.user){ toast('Entre na sua conta.'); return; }
+      buyCos('fig', x.file, 'Figurinha', ()=>figArt(el('div','bigfig'),x), FIG_PRICE); };
+    g.appendChild(t); });
+}
 function shopBacks(mn){
   mn.appendChild(el('div','shoptm',`<b>Versos de carta</b><br><small>${BK_PRICE.gold.toLocaleString('pt-BR')} de Ouro ou ${BK_PRICE.cry} Cristais AMV cada.</small>`));
   const g=el('div','sgrid3'); mn.appendChild(g); const cur=myBack();
@@ -5651,15 +5683,14 @@ function shopOwned(id){                             // atualiza só o balãozinh
 }
 function shopRedraw(){                               // redesenha só a lista de cosméticos, mantendo a rolagem
   const mn=document.querySelector('.shopscr .smain'); if(!mn){ shopScreen(); return; } const y=mn.scrollTop;
-  mn.replaceChildren(); if(SHOPV.side==='av') shopAvatars(mn); else shopBacks(mn); mn.scrollTop=y;
+  mn.replaceChildren(); if(SHOPV.side==='av') shopAvatars(mn); else if(SHOPV.side==='fig') shopFigs(mn); else shopBacks(mn); mn.scrollTop=y;
 }
 function spendFx(cur, amount, after){              // a moeda usada diminui no topo da Loja
   const box=document.querySelector(cur==='gold'?'.shopscr .shg':'.shopscr .shc'); if(!box){ if(after) after(); return; }
   const b=box.querySelector('b'), to=cur==='gold'?(ACC.profile.gold|0):(ACC.profile.crystals|0), from=to+amount, t0=Date.now(), ms=800;
   const f=el('div','spendfx',`−${amount.toLocaleString('pt-BR')}`); const r=stageRectS(box); f.style.left=(r.x+r.w/2)+'px'; f.style.top=(r.y+r.h)+'px'; $('#stage').appendChild(f);
-  box.classList.add('spending'); sfx('coin');
-  const it=setInterval(()=>{ const q=Math.min(1,(Date.now()-t0)/ms), v=Math.round(from-(from-to)*(1-Math.pow(1-q,3))); if(b) b.textContent=v.toLocaleString('pt-BR');
-    if(q>=1){ clearInterval(it); box.classList.remove('spending'); setTimeout(()=>{ f.remove(); if(after) after(); },350); } },30);
+  box.classList.add('spending'); sfx('coin');   // o número desce sozinho (MON)
+  setTimeout(()=>{ box.classList.remove('spending'); setTimeout(()=>{ f.remove(); if(after) after(); },350); },ms);
 }
 function buyCos(kind, item, name, preview, price, after){
   const box=el('div','mbox shopbuy'); const pv=preview(); pv.onclick=()=>{ $('#modal').onclick=null; closeModal(); }; box.appendChild(pv);
@@ -5670,7 +5701,7 @@ function buyCos(kind, item, name, preview, price, after){
     const {data,error}=await SB.rpc('buy_cosmetic',{p_kind:kind,p_item:item,p_cur:cur});
     if(error||!data||!data.ok){ toast({saldo:'Saldo insuficiente.',possui:'Você já tem esse item.'}[data&&data.reason]||'Não foi possível comprar agora.'); return; }
     ACC.profile.gold=data.total_gold; ACC.profile.crystals=data.total_crystals;
-    if(kind==='avatar') COS.avatars.push(+item); else COS.backs.push(item);
+    if(kind==='avatar') COS.avatars.push(+item); else if(kind==='fig') (COS.figs=COS.figs||[]).push(item); else COS.backs.push(item);
     if(after) after(); closeModal(); vib([30,40,60]); toast(`${name} é seu!`); accChip(); shopRedraw(); spendFx(cur, price[cur]); };
   row.appendChild(btn(golds(price.gold),'sbuy sec',go('gold'))); if(price.cry) row.appendChild(btn(crys(price.cry),'sbuy',go('cry')));   // avatar: só ouro
   box.appendChild(row); showModal(box); $('#modal').onclick=e=>{ if(e.target.id==='modal'){ $('#modal').onclick=null; closeModal(); } };
