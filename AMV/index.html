@@ -231,9 +231,9 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .btutb{font-family:inherit;align-self:center;margin:6px 0 4px;background:#ffffff12;border:2px solid #ffffff30;color:#fff;font-size:30px;font-weight:700;padding:10px 30px;border-radius:40px}.btutb em{font-style:normal;color:#ffd84a;font-size:26px;margin-left:8px}.ln.tutok b{color:#ffd84a!important}
 .legal{font-size:24px;color:#8e98a8;line-height:1.4;text-align:center;margin:14px 10px 6px}.legal a{color:#7cc0ff}
 .mmq{font-size:32px;color:#aab3c2;margin:-10px 0 30px;text-align:center}.mmq b{color:#fff}
-.figb{position:absolute;left:40px;top:740px;width:104px;height:104px;border-radius:50%;z-index:6;display:none;font-size:52px;line-height:1;background:#0b1024d9;border:4px solid #ffffffaa;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0008}.figb.on{display:block}.figb.used{opacity:.35}
+.figb{position:absolute;left:24px;top:152px;width:104px;height:104px;border-radius:50%;z-index:6;display:none;font-size:52px;line-height:1;background:#0b1024d9;border:4px solid #ffffffaa;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0008}.figb.on{display:block}.figb.used{opacity:.6;filter:grayscale(.8)}.figb b{font-size:46px}
 .figgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:20px 0;max-height:900px;overflow:auto}.figi{aspect-ratio:1;border:none;border-radius:24px;background:#ffffff10 center/contain no-repeat;cursor:pointer}.figi:active{transform:scale(.92)}
-.figpop{position:absolute;left:50%;width:420px;height:420px;margin-left:-210px;z-index:60;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 12px 18px #000a);animation:figin 2.8s ease forwards}.figpop.bot{top:1080px}.figpop.top{top:300px}
+.figpop{position:absolute;z-index:60;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 12px 18px #000a);animation:figin 2.8s ease forwards}
 @keyframes figin{0%{transform:scale(.2) rotate(-12deg);opacity:0}12%{transform:scale(1.12) rotate(4deg);opacity:1}20%{transform:scale(1) rotate(0)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-40px)}}
 .rksc{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;padding:40px 40px 60px!important;gap:22px;background:linear-gradient(180deg,#1a1240,#0b0b1e)}
 .rktop{display:flex;justify-content:space-between;align-items:center}.rkback{width:110px;height:110px;padding:0;flex:none;display:flex;align-items:center;justify-content:center;border-radius:28px;border:4px solid #ffffffd9;background:linear-gradient(180deg,#ff5468,#ee1132 48%,#c8001c);box-shadow:0 8px 0 #7c0013,inset 0 4px 0 #ffffff60;color:#fff;cursor:pointer}.rkback svg{width:60px;height:60px}.rkback:active{transform:translateY(6px);box-shadow:0 2px 0 #7c0013}
@@ -321,7 +321,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .tab{flex:1;border:0;background:none;color:#8a93a3;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tab span{font-size:64px;filter:grayscale(1) brightness(.8);transition:transform .15s}
 .tab small{font-size:27px;font-weight:700;white-space:nowrap}
-.tab.dot::after{content:'';position:absolute;top:16px;left:calc(50% + 22px);width:26px;height:26px;border-radius:50%;background:#ff4d6d;border:3px solid #fff}
+.tab.dot::after{content:attr(data-n);position:absolute;top:8px;left:calc(50% + 16px);min-width:42px;height:42px;padding:0 8px;box-sizing:border-box;border-radius:22px;background:#e60012;border:3px solid #fff;color:#fff;font-size:24px;font-weight:900;line-height:36px;text-align:center;box-shadow:0 3px 8px #000a}
 .tab.on{color:#7fd6f5}.tab.on span{filter:none;transform:translateY(-4px) scale(1.08)}
 .tab.on::before{content:'';position:absolute;top:0;width:120px;height:6px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#8fe3ff,#47e68a)}
 .tab{position:relative}
@@ -472,6 +472,13 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .sbq{font-size:34px;color:#cfd6e0}
 .sbrow{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center;gap:24px}.sbrow .btn.sbuy{width:auto;min-width:300px;font-size:48px;padding:20px 30px}.sbrow .btn.sbuy .cry{width:60px;height:60px}
 .sht{flex:1;text-align:left;padding-left:6px;font-size:64px;font-weight:900;font-style:italic}
+.btn.gxbtn{font-size:34px;font-style:normal;padding:12px 26px 12px 16px;display:inline-flex;align-items:center;gap:10px;min-width:0;border-radius:40px}.gxbtn .gxe{font-size:46px;line-height:1;text-shadow:none}
+.gxban{position:relative;height:220px;border-radius:26px;overflow:hidden;margin-bottom:22px;background:linear-gradient(135deg,#0f6b24,#1fa834 55%,#5be36b);display:flex;align-items:center;justify-content:center;gap:18px;color:#fff;font-size:58px;font-weight:900;font-style:italic;text-shadow:0 4px 0 #0006}
+.gxban b{font-size:96px;font-style:normal;text-shadow:none;position:relative;z-index:1}.gxban div{position:relative;z-index:1}
+.gxban i{position:absolute;border-radius:50%;background:#ffd84d;box-shadow:inset 0 -8px 0 #c79a00;opacity:.9}.gxban .g1{width:90px;height:90px;left:-20px;top:-20px}.gxban .g2{width:60px;height:60px;right:40px;bottom:-14px}.gxban .g3{width:140px;height:140px;right:-50px;top:-50px;background:#ffffff22;box-shadow:none}.gxban .g4{width:50px;height:50px;left:60px;bottom:20px;transform:rotate(45deg);border-radius:8px;background:#ffffff33;box-shadow:none}
+.gxnote{text-align:center;font-size:30px;margin-bottom:20px}.gxnone{text-align:center;font-size:32px;margin:20px 0 30px;color:#ffd84d}
+.gxtab{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}.gxr{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;align-items:center;gap:10px;padding:14px 22px;border-radius:18px;background:#ffffff10;font-size:32px;font-weight:700}.gxr span:last-child{justify-self:end;display:flex;align-items:center;gap:6px}.gxs{color:#ffd84d;letter-spacing:2px}
+.gxtot{display:flex;justify-content:space-between;align-items:center;gap:30px;padding:18px 22px;border-radius:18px;background:#1fa83433;border:3px solid #35e07a;font-size:36px;font-weight:900;margin-bottom:24px}.gxtot b{display:flex;align-items:center;gap:8px;font-size:44px}
 img.cry{object-fit:contain;vertical-align:middle}
 .crybox.cry2 .cplus{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#2bc26b;color:#fff;font-size:40px;line-height:1;margin-left:4px}.crybox.cry2:not(.coinhud){cursor:pointer}
 .shc{cursor:pointer}.shc .cplus{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#2bc26b;color:#fff;font-size:34px;line-height:1;margin-left:4px}
@@ -1715,7 +1722,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261223-015101';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261223-144535';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1869,11 +1876,12 @@ const A = {
     theirs.attacked=false; theirs.direct=false; mine.attacked=false; mine.direct=false; theirs.atk2=false; mine.atk2=false;   // quem muda de lado pode atacar (exceto no turno 1)
     log(`Troca de Marionetes: ${mine.def.name} e ${theirs.def.name} trocam de controle.`); render();
   },
-  async field(p, c){ const pl=P(p); if(fGuard(p)) return; sfx('support'); if(G.drop!==c.uid) await playFromHand(p,c,{x:FIELD[0],y:FIELD[1],w:FIELD_W,h:FIELD_H});
+  async field(p, c){ const pl=P(p); if(fGuard(p)) return; const tr={x:FIELD[0],y:FIELD[1],w:FIELD_W,h:FIELD_H}, fx=!window.__NOFX; let gh=null;   // entra igual aos Apoiadores (Personagem 4★)
+    if(fx) gh=await dropIn(p,c,null,tr,3); else if(G.drop!==c.uid) await playFromHand(p,c,tr);
     { const al=altarOn(), ow=al?[0,1].find(x=>P(x).field===al):null;   // Altar do Sangue Negro: 1x por turno, não é substituído pelo oponente (o dono envia 1 carta da mão ao Vazio)
       if(al && ow!==p && al.altT!==G.turnNo && P(ow).hand.length){ al.altT=G.turnNo; const h=P(ow).hand; let t=[...h].sort((a,b)=>(STARS[a.id]||1)-(STARS[b.id]||1))[0];
         if(ow===0||NET){ render(); t=await asOwner(ow,()=>chooseFromList('Altar do Sangue Negro não é substituído: escolha 1 carta da sua mão para enviar ao Vazio',h.slice()))||t; }
-        detach(pl,c); pl.void.push(c); render(); await handToPile(ow,t,'void'); log(`${c.def.name} não substitui o Altar do Sangue Negro: ${t.def.name} vai da mão para o Vazio.`); toast('Altar do Sangue Negro resiste'); render(); return; } } G.repl=true; try{ for(const x of [0,1]) if(P(x).field) await sendVoid(x,P(x).field); } finally{ G.repl=false; } detach(pl,c); pl.field=c; c.cnt=0; log(`${p?'Oponente ativa':'Você ativa'} ${c.def.name}.`); render(); },
+        if(gh) gh.remove(); detach(pl,c); pl.void.push(c); render(); await handToPile(ow,t,'void'); log(`${c.def.name} não substitui o Altar do Sangue Negro: ${t.def.name} vai da mão para o Vazio.`); toast('Altar do Sangue Negro resiste'); render(); return; } } G.repl=true; try{ for(const x of [0,1]) if(P(x).field) await sendVoid(x,P(x).field); } finally{ G.repl=false; } detach(pl,c); pl.field=c; c.cnt=0; if(fx){ G.settle=c.uid; render(); await landFx(p,null,c,gh,tr,3); } log(`${p?'Oponente ativa':'Você ativa'} ${c.def.name}.`); render(); },
   async support(p, c, slot){ const pl=P(p); const si=(slot!=null&&!pl.powers[slot])?slot:freeIdx(pl.powers), tr={x:POS[p].powers[si][0],y:POS[p].powers[si][1],w:PW,h:PH}, fx=!window.__NOFX;   // entra igual a um Personagem 4★
     let gh=null; if(fx) gh=await dropIn(p,c,si,tr,3); else if(G.drop!==c.uid) await playFromHand(p,c,tr); detach(pl,c); pl.powers[si]=c; if(fx){ G.settle=c.uid; render(); await landFx(p,si,c,gh,tr,3); } log(`${p?'Oponente coloca':'Você coloca'} ${c.def.name} em campo.`); render(); },
   async bulma(p, c){ const pl=P(p); c.used=true; const r=pl.deck.find(x=>x.id===13); await toHand(p,r); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} a Bulma e busca o Radar do dragão.`); },
@@ -2843,18 +2851,21 @@ const TURN_MS=90000;
 const TMR=document.createElement('div'); TMR.className='tmr'; TMR.innerHTML='<b>90</b>';
 setTimeout(()=>GL().appendChild(TMR),0);
 function timerStart(){ if(G){ G.tEnd=Date.now()+TURN_MS; G.tOut=false; G.acted=false; } }   // acted: o jogador fez alguma coisa neste turno
-/* figurinhas: o jogador lança uma arte na tela para falar com o oponente (1 por turno); a lista vem do Arsenal */
+/* figurinhas: o jogador lança uma arte embaixo do seu avatar para falar com o oponente (1 a cada 15 s); a lista e o tamanho de cada uma vêm do Arsenal */
+const FIGA={w:380,h:260,top:150,x:[14,686]}, FIG_CD=15000;   // área da figurinha: embaixo do avatar (eu à esquerda, oponente à direita)
 const FIG_OK=f=>typeof f==='string' && /^Artes\/Figurinhas\/[^\/"<>]+$/.test(f);
 const figList=()=>(ARS&&Array.isArray(ARS.figurinhas)?ARS.figurinhas:[]).filter(x=>x&&FIG_OK(x.file));
 const FIGB=document.createElement('button'); FIGB.className='figb'; FIGB.innerHTML='💬'; setTimeout(()=>GL().appendChild(FIGB),0);
 FIGB.onclick=e=>{ e.stopPropagation(); figPanel(); };
-function figSync(){ const on=!!(G&&!G.over&&figList().length); FIGB.classList.toggle('on',on); FIGB.classList.toggle('used',on&&G.figUsed===G.turnNo); }
-function figPanel(){ if(!G||G.over) return; if(G.figUsed===G.turnNo){ toast('Você já mandou uma figurinha neste turno.'); return; }
+function figSync(){ const on=!!(G&&!G.over&&figList().length), left=on&&G.figAt?Math.ceil((G.figAt+FIG_CD-Date.now())/1000):0; FIGB.classList.toggle('on',on); FIGB.classList.toggle('used',left>0); FIGB.innerHTML=left>0?`<b>${left}</b>`:'💬'; }   // espera de 15 s entre uma figurinha e outra
+function figPanel(){ if(!G||G.over) return; if(G.figAt && Date.now()-G.figAt<FIG_CD){ toast(`Espere ${Math.ceil((G.figAt+FIG_CD-Date.now())/1000)} s para mandar outra figurinha.`); return; }
   const box=el('div','mbox'); box.appendChild(el('div','big','Figurinhas')); const g=el('div','figgrid');
   figList().forEach(x=>{ const b=el('button','figi'); b.style.backgroundImage=`url("${vq(x.file)}")`; b.onclick=()=>{ closeModal(); figSend(x.file); }; g.appendChild(b); });
   box.appendChild(g); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); }
-function figSend(f){ if(!G||G.over||G.figUsed===G.turnNo) return; G.figUsed=G.turnNo; figShow(0,f); if(NET) netSend({t:'fig',f}); figSync(); }
-function figShow(who,f){ if(!FIG_OK(f)) return; const d=el('div','figpop '+(who?'top':'bot')); d.style.backgroundImage=`url("${vq(f)}")`; GL().appendChild(d); sfx('click'); setTimeout(()=>d.remove(),2800); }
+function figSend(f){ if(!G||G.over||(G.figAt&&Date.now()-G.figAt<FIG_CD)) return; G.figAt=Date.now(); figShow(0,f); if(NET) netSend({t:'fig',f}); figSync(); }
+function figShow(who,f){ if(!FIG_OK(f)) return; const it=figList().find(x=>x.file===f), k=Math.max(10,Math.min(100,+(it&&it.s)||100))/100, w=FIGA.w*k, h=FIGA.h*k;   // tamanho escolhido no Arsenal (% da área)
+  GL().querySelectorAll('.figpop.f'+who).forEach(x=>x.remove());
+  const d=el('div','figpop f'+who); d.style.cssText=`left:${FIGA.x[who?1:0]+(FIGA.w-w)/2}px;top:${FIGA.top+(FIGA.h-h)/2}px;width:${w}px;height:${h}px;background-image:url("${vq(f)}")`; GL().appendChild(d); sfx('click'); setTimeout(()=>d.remove(),2800); }
 setInterval(()=>{
   figSync();
   if(!G || G.over || !G.tEnd){ TMR.classList.remove('on'); return; }
@@ -4012,7 +4023,7 @@ async function rankedFlow(mode){
       const c=deckClean(dk.cartas||{}), bad=validDeck(c), cv=deckCover(dk), x=el('div','mmfd'+(dk.id===on?' on':'')+(bad?' bad':'')); x.style.setProperty('--dc',EL_COR[(cv&&DEFS[cv].el)||deckMainEl(c)]||EL_COR.agua);
       const im=el('div','mmfc'); if(cv) im.style.backgroundImage=`url("${DEFS[cv].mini}")`; x.appendChild(im); x.appendChild(el('b','',esc(dk.nome||'Baralho'))); if(bad) x.appendChild(el('small','','indisponível'));
       x.onclick=async()=>{ if(dk.id===deckOnId()||(!alive&&!found)||fv.classList.contains('lock')) return; if(bad){ toast('Baralho inválido: '+bad); return; } sfx('click');
-        try{ localStorage.setItem(dkKey('deck_on'),dk.id); }catch(e){} curDeck=c; favDraw();
+        deckOnSet(dk.id); curDeck=c; favDraw();
         if(found){ try{ const j=(await SB.rpc('match_deck',{p_id:mv.id,p_deck:curDeck})).data; if(j&&j.ok) mv['deck_'+mv.side]=curDeck; else toast(j&&j.reason==='tarde'?'Não deu tempo de trocar o baralho.':netErr(j)); }catch(e){} return; }   // oponente já achado: troca o baralho da partida (até 4 s)
         try{ const j=(await SB.rpc('rank_join',{p_deck:curDeck,p_mode:mode})).data; if(j&&j.match&&alive&&!mv) mv=j.match; else if(j&&!j.ok) toast(netErr(j)); }catch(e){} };   // volta para a fila já com o baralho novo
       row.appendChild(x); } };
@@ -4486,16 +4497,29 @@ async function botTurn(){
    ============================================================ */
 const DECKS_MAX=20;                                 // cada jogador guarda até 20 baralhos
 const dkKey=k=>'amv_'+k+':'+((typeof ACC!=='undefined'&&ACC.user&&ACC.user.id)||'guest');   // baralhos guardados por conta: uma conta nunca vê os baralhos da outra
-function decksSave(L){ try{ localStorage.setItem(dkKey('decks'),JSON.stringify(L)); }catch(e){} }
+function decksSave(L, auto){ try{ localStorage.setItem(dkKey('decks'),JSON.stringify(L)); if(!auto) localStorage.setItem(dkKey('decks_at'),String(Date.now())); }catch(e){} if(!auto) deckPush(); }   // auto: baralho criado sozinho (não vai para a conta)
+function deckOnSet(id){ try{ localStorage.setItem(dkKey('deck_on'),id); }catch(e){} deckPush(); }
+let DK_SYNC=false, DK_T=null;                       // baralhos salvos na conta: o mesmo baralho no celular e no computador
+function deckPush(){ if(!SB||!ACC.user||!DK_SYNC) return; clearTimeout(DK_T); DK_T=setTimeout(async()=>{ try{ const L=JSON.parse(localStorage.getItem(dkKey('decks'))||'[]'); if(!Array.isArray(L)||!L.length) return;
+  const {data}=await SB.rpc('save_decks',{p_decks:L,p_on:localStorage.getItem(dkKey('deck_on'))||''}); if(data&&data.ok) localStorage.setItem(dkKey('decks_at'),String(data.at)); }catch(e){} },800); }
+async function deckSync(){ DK_SYNC=false; if(!SB||!ACC.user) return; const uid=ACC.user.id;
+  try{ const {data,error}=await SB.rpc('my_decks'); if(error||!ACC.user||ACC.user.id!==uid) return;
+    const sv=data&&Array.isArray(data.decks)&&data.decks.length?data.decks:null, sat=data&&data.at|0, lat=+(localStorage.getItem(dkKey('decks_at'))||0);
+    let loc=null; try{ loc=JSON.parse(localStorage.getItem(dkKey('decks'))||'null'); }catch(e){}
+    const onlyBase=L=>!Array.isArray(L)||!L.length||(L.length===1&&JSON.stringify(deckClean(L[0].cartas||{}))===JSON.stringify(deckClean(DEFAULT_DECK)));   // só o baralho base
+    if(sv && (onlyBase(sv)?onlyBase(loc):(!lat || sat>=lat))){ const mg=!lat&&!onlyBase(loc)&&!onlyBase(sv)?[...sv,...loc.filter(d=>d&&!sv.some(x=>x.id===d.id))].slice(0,DECKS_MAX):null;   // primeira vez neste aparelho com baralhos dos dois lados: junta os dois
+      if(mg&&mg.length>sv.length){ localStorage.setItem(dkKey('decks'),JSON.stringify(mg)); localStorage.setItem(dkKey('decks_at'),String(Date.now())); DK_SYNC=true; deckPush(); return; }
+      localStorage.setItem(dkKey('decks'),JSON.stringify(sv)); localStorage.setItem(dkKey('decks_at'),String(sat)); if(data.deck_on) localStorage.setItem(dkKey('deck_on'),data.deck_on); DK_SYNC=true; if(CUR_TAB==='deck'&&typeof deckScreen==='function'&&!document.querySelector('.deckedit')) deckScreen(); return; }
+    DK_SYNC=true; if(!onlyBase(loc)||lat) deckPush(); }catch(e){} }   // a conta ainda não tem (ou só tem o base): manda os baralhos deste aparelho
 function decksAll(){
   try{ const L=JSON.parse(localStorage.getItem(dkKey('decks'))||'null'); if(Array.isArray(L)&&L.length) return L; }catch(e){}
   try{ const lg=JSON.parse(localStorage.getItem('amv_decks')||'null');   // baralhos antigos (sem dono): só fica com eles a conta que tem todas as cartas; depois são apagados
     if(Array.isArray(lg) && ACC.user && COLL){ const mine=lg.filter(d=>d&&d.cartas&&Object.entries(d.cartas).every(([id,n])=>DEFS[id]&&owned(id)>=(n|0)));
       localStorage.removeItem('amv_decks'); localStorage.removeItem('amv_deck2'); localStorage.removeItem('amv_deck_on');
-      if(mine.length){ decksSave(mine); localStorage.setItem(dkKey('deck_on'),mine[0].id); return mine; } } }catch(e){}
+      if(mine.length){ decksSave(mine,true); localStorage.setItem(dkKey('deck_on'),mine[0].id); return mine; } } }catch(e){}
   const L=[{id:'d'+Date.now(),nome:'Baralho 1',cartas:{...DEFAULT_DECK}}];
   if(ACC.user && !COLL) return L;   // coleção ainda carregando: não grava nada
-  decksSave(L); try{ localStorage.setItem(dkKey('deck_on'),L[0].id); }catch(e){} return L; }
+  decksSave(L,true); try{ localStorage.setItem(dkKey('deck_on'),L[0].id); }catch(e){} return L; }
 function deckOnId(){ const L=decksAll(); let id=null; try{ id=localStorage.getItem(dkKey('deck_on')); }catch(e){} return (L.find(d=>d.id===id)||L[0]).id; }
 function deckClean(c){ const o={}; for(const id in c) if(DEFS[id] && (c[id]|0)>0) o[id]=c[id]|0; return o; }   // cartas retiradas do jogo saem do baralho
 function loadDeck(){ const L=decksAll(), d=L.find(x=>x.id===deckOnId()); const c=deckClean(d&&d.cartas||{}); return Object.keys(c).length?c:Object.assign({},DEFAULT_DECK); }
@@ -4626,7 +4650,7 @@ let accBusy=null;
 function accRefresh(){
   if(accBusy) return accBusy;
   accBusy=(async()=>{ try{
-    await loadProfile(); accChip(); loadMult(); loadCollection(); loadCosmetics(); pixPending(); if(ACC.user) touchLogin(); else loadMissions();
+    await loadProfile(); accChip(); loadMult(); loadCollection(); deckSync(); loadCosmetics(); pixPending(); if(ACC.user) touchLogin(); else loadMissions();
     if(ACC.user && ACC.profile && !ACC.profile.nickname && !G && !$('#modal').classList.contains('on')) profileEdit(true);   // conta nova (ex.: Google) sem apelido
   } finally { accBusy=null; } })();
   return accBusy;
@@ -4647,7 +4671,7 @@ function accChip(){
   home.querySelectorAll('.crybox,.coins').forEach(x=>x.remove());
   if(ACC.user && ACC.profile && ACC.profile.nickname){ const row=el('div','coins'); const gb=el('div','crybox goldbox',golds(ACC.profile.gold)); gb.title='Ouro'; row.appendChild(gb); home.appendChild(row);
     const cc=el('div','crybox cry2',crys(ACC.profile.crystals)+'<span class="cplus">+</span>'); cc.title='Comprar Cristais AMV'; cc.onclick=e=>{ e.stopPropagation(); sfx('click'); crystalShop(); }; row.appendChild(cc); }   // + verde: comprar cristais
-  document.querySelectorAll('.tab.t-mis').forEach(t=>t.classList.toggle('dot', misDot()));
+  document.querySelectorAll('.tab.t-mis').forEach(misTab);
   let fs=home.querySelector('.streak'); if(fs) fs.remove();
   const sk=myStreak(); if(sk>=2){ fs=el('div','streak',`<span>🔥</span><b>${sk}</b>`); fs.title=`${sk} vitórias seguidas: +${streakPct(sk)}% de XP e ouro`; fs.onclick=e=>{ e.stopPropagation(); toast(`🔥 ${sk} vitórias seguidas: +${streakPct(sk)}% de XP e Ouro`); }; const ch=home.querySelector('.acc'); if(ch){ ch.appendChild(fs); } else home.appendChild(fs); if(0){ fs.style.left=(ch.offsetLeft+ch.offsetWidth+14)+'px'; fs.style.top=(ch.offsetTop+ch.offsetHeight/2)+'px'; fs.style.transform='translateY(-50%)'; } }
   let fv=home.querySelector('.hfav'); if(fv) fv.remove();
@@ -4784,8 +4808,11 @@ const misKey=m=>{ const d=new Date(Date.now()-3*36e5); if(m.kind==='weekly'){ d.
 const misSeen=()=>{ try{ return JSON.parse(localStorage.getItem('amv_mis_seen')||'[]'); }catch(e){ return []; } };
 const misNew=m=>m.kind!=='event' && m.progress>=m.goal && !misSeen().includes(misKey(m));            // missão completa que o jogador ainda não viu
 const markSeen=L=>{ const s=misSeen(); L.forEach(m=>{ const k=misKey(m); if(!s.includes(k)) s.push(k); }); try{ localStorage.setItem('amv_mis_seen',JSON.stringify(s.slice(-300))); }catch(e){} };
-const kindDot=k=>{ const T=TRAIL[k]; return (T&&T.chests.some(c=>!c.claimed&&T.points>=c.pts)) || MIS.some(m=>m.kind===k&&misNew(m)) || (k==='event'&&MIS.some(m=>m.kind==='event'&&m.progress>=m.goal&&!m.claimed)); };
-const misDot=()=>['daily','weekly','event'].some(kindDot);
+const kindN=k=>{ const T=TRAIL[k]; return (T?T.chests.filter(c=>!c.claimed&&T.points>=c.pts).length:0) + (k==='event'?MIS.filter(m=>m.kind==='event'&&m.progress>=m.goal&&!m.claimed).length:0); };   // bônus para recolher
+const kindDot=k=>kindN(k)>0;
+const misN=()=>ACC.user?['daily','weekly','event'].reduce((t,k)=>t+kindN(k),0):0;
+const misDot=()=>misN()>0;
+const misTab=t=>{ const n=misN(); t.classList.toggle('dot',n>0); t.dataset.n=n>99?'99+':n; };   // bolinha vermelha com o número de bônus
 const missionsPending=()=>!!(ACC.user && MIS.some(m=>m.kind==='daily' && m.progress<m.goal));
 /* ---- Coleção: cartas que o jogador possui (convidado = baralho padrão) ---- */
 let COLL=null;
@@ -4865,7 +4892,7 @@ async function missionsScreen(tab){
   if(!L.length){ list.appendChild(el('div','mempty',tab==='event'?'Nenhum evento no momento. Fique de olho!':'Nenhuma missão.')); return; }
   if(tab!=='event'){ trailView(list, tab, ()=>missionsScreen(tab));                                    // trilha de pontos com baús
     tabDots();
-    L.forEach(m=>{ const done=m.progress>=m.goal, row=el('div','mrow mmis'+(done?' done':'')+(misNew(m)?' dot':''));   // ícone, nome, barra e selo de pontos (vermelho = falta, verde = feita)
+    L.forEach(m=>{ const done=m.progress>=m.goal, row=el('div','mrow mmis'+(done?' done':''));   // missão feita: o selo verde já mostra   // ícone, nome, barra e selo de pontos (vermelho = falta, verde = feita)
       row.appendChild(el('div','mic',misIcon(m)));
       const info=el('div','minfo'); info.appendChild(el('div','mname',m.title)); info.appendChild(misBar(m.progress,m.goal));
       row.appendChild(info); row.appendChild(el('div','mpts '+(done?'GRN':'RED'),`${done?'✓':'+'+(m.points|0)}<small>pontos</small>`)); list.appendChild(row); });
@@ -5280,7 +5307,7 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
   const nm=el('input','dename'); nm.value=nome; nm.maxLength=24; nm.oninput=()=>{ nome=nm.value; }; top.appendChild(nm);
   const info=el('div','deinfo'); top.appendChild(info);
   const acts=el('div','row deacts'); s.appendChild(acts);
-  const useB=el('div','dm duse'); useB.onclick=()=>{ try{ localStorage.setItem(dkKey('deck_on'),id); }catch(e){} sfx('click'); upd(); };   // fica na barra de baixo, à direita do Salvar
+  const useB=el('div','dm duse'); useB.onclick=()=>{ deckOnSet(id); sfx('click'); upd(); };   // fica na barra de baixo, à direita do Salvar
   const capaB=btn('🖼️ Capa','sec',()=>{ const ids=Object.keys(counts).filter(k=>counts[k]>0); if(!ids.length){ toast('Ponha cartas no baralho primeiro.'); return; }
     const box=el('div','mbox'); box.appendChild(el('div','xres','<b>Escolha a capa</b>')); const g=el('div','pickgrid'); ids.forEach(k=>{ const c=el('div','pk'); c.style.backgroundImage=`url("${DEFS[k].mini}")`; if(+k===+(capa||deckCover({cartas:counts}))) c.classList.add('sel'); c.onclick=()=>{ capa=+k; closeModal(); upd(); }; g.appendChild(c); }); box.appendChild(g); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); });
   let back=myBack();
@@ -5365,7 +5392,7 @@ async function shopScreen(tab, side){
   const old=document.querySelector('.shopscr'); if(old){ clearInterval(old._t); old.remove(); }
   const ov=el('div','shopscr');
   const hd=el('div','shd');
-  hd.appendChild(el('div','sht','Loja'));
+  { const w=el('div','sht'); if(ACC.user){ const gx=btn('<span class="gxe">🤑</span>Grana Extra','GRN gxbtn',()=>granaExtra()); w.appendChild(gx); } hd.appendChild(w); }   // Grana Extra: troca as cópias acima de 3 por ouro
   const shc=el('div','shc',crys(ACC.profile?ACC.profile.crystals:0)+'<span class="cplus">+</span>'); shc.onclick=()=>{ sfx('click'); crystalShop(); }; hd.appendChild(shc);   // tocar nos cristais: comprar cristais
   hd.appendChild(el('div','shg',golds(ACC.profile?ACC.profile.gold:0)));
   ov.appendChild(hd);
@@ -5386,6 +5413,21 @@ async function shopScreen(tab, side){
   else if(SHOPV.side==='av') shopAvatars(mn);
   else shopBacks(mn);
 }
+function granaExtra(){                              // troca por ouro todas as cópias acima de 3 (3 é o máximo de uma carta no baralho)
+  if(!ACC.user||!COLL){ toast('Carregando a sua coleção...'); return; }
+  const by={1:0,2:0,3:0,4:0,5:0}; let gold=0, n=0;
+  for(const id in COLL){ const x=(COLL[id]|0)-3; if(x>0 && DEFS[id]){ const st=STARS[id]||1; by[st]+=x; gold+=x*PRICE.dust[st]; n+=x; } }
+  const box=el('div','mbox gxbox');
+  const ban=el('div','gxban'); ban.innerHTML='<i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i><b>🤑</b><div>Grana Extra</div>'; box.appendChild(ban);   // banner provisório (formas geométricas)
+  box.appendChild(el('div','note gxnote','Troca por Ouro só as cartas que você tem <b>4 cópias ou mais</b>. De cada uma, ficam <b>3 cópias</b>, o máximo que cabe num baralho, então os seus baralhos não mudam.'));
+  if(!n){ box.appendChild(el('div','gxnone','Você não tem cartas com 4 cópias ou mais agora. Volte depois de abrir mais pacotes!')); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); return; }
+  const t=el('div','gxtab'); [5,4,3,2,1].forEach(st=>{ if(!by[st]) return; t.appendChild(el('div','gxr',`<span class="gxs">${'★'.repeat(st)}</span><span>${by[st]} carta${by[st]>1?'s':''}</span><span>${golds(by[st]*PRICE.dust[st])}</span>`)); });
+  box.appendChild(t); box.appendChild(el('div','gxtot',`<span>Total: ${n} carta${n>1?'s':''}</span><b>${golds(gold)}</b>`));
+  const row=el('div','row'); row.appendChild(btn('Cancelar','sec',closeModal));
+  const ok=btn('Trocar tudo','GRN',async()=>{ ok.disabled=true; const {data,error}=await SB.rpc('dust_extras');
+    if(error||!data||!data.ok){ toast(data&&data.reason==='nada'?'Nada para trocar.':'Não foi possível trocar agora.'); ok.disabled=false; return; }
+    for(const id in COLL) if((COLL[id]|0)>3) COLL[id]=3; closeModal(); sfx('gold'); gotReward({gold:data.gold,total_gold:data.total_gold}, document.body); if(document.querySelector('.shopscr')) shopScreen(); });
+  row.appendChild(ok); box.appendChild(row); showModal(box); }
 const PIX_WHO='Meu nome é Matheus, sou o criador do AMV. Quando você realizar o pagamento, meu nome aparecerá como sendo o recebedor do Pix.';
 const CPACKS=[5,10,20,50,100,200];
 const CBONUS={5:0,10:0,20:2,50:7,100:18,200:45};                       // bônus de cada pacote (o servidor confere: game_config cristais_pacotes)                                     // pacotes de Cristais AMV (preço real vem do servidor: game_config cristais_pacotes)
@@ -5743,7 +5785,7 @@ const TABS=[['shop','🛍️','Loja'],['mis','📋','Missões'],['home','🏠','
 function tabBar(scr,on){
   const b=el('nav','tabbar');
   TABS.forEach(([k,ic,n])=>{ const t=el('button','tab t-'+k+(k===on?' on':''),`<span>${ic}</span><small>${n}</small>`); t.onclick=()=>goTab(k); b.appendChild(t); });
-  b.querySelector('.t-mis').classList.toggle('dot', misDot());
+  misTab(b.querySelector('.t-mis'));
   scr.appendChild(b);
 }
 function exchangeModal(){                           // trocar Cristais AMV por Ouro (1 = 200)
