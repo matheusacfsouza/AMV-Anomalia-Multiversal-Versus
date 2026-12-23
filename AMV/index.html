@@ -1468,10 +1468,11 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   241:{id:241,name:'Altar do Sangue Negro',kind:'field',img:'Cartas/Campo - Altar do Sangue Negro.jpg'},
   242:{id:242,name:'Espada de Sangue Negro',kind:'tool',tx:1,tdesc:'o alvo perde 100 de ATQ por marcador no Altar',img:'Cartas/Ferramenta - Espada de Sangue Negro.jpg'},
   243:{id:243,name:'Gota no Altar',kind:'item',img:'Cartas/Item - Gota no Altar.jpg'},
-  244:{id:244,name:'Invocação de Sangue',kind:'item',img:'Cartas/Item - Invocação de Sangue.jpg'}
+  244:{id:244,name:'Invocação de Sangue',kind:'item',img:'Cartas/Item - Invocação de Sangue.jpg'},
+  245:{id:245,name:'Rei da Biqueira - Facção Criminosa',kind:'char',atk:2600,arq:['Líder','Atirador'],el:'fogo',img:'Cartas/Rei da Biqueira - Facção Criminosa.jpg'}
 };   // 190+: seekK/seekS = Apoiador busca PODER do tipo até N estrelas · nerf = Campo -400 no tipo   // 135+: fseek = ao ser invocado busca o Campo indicado do baralho ou do Vazio   // 74+: coleção UE1226 (lucky=Dia de Sorte, intim=Intimidar, swarm=invoca 2 cópias, recruit=invoca 1 do tipo, seek=Apoiador busca tipo, boost=Campo +300, elTool=Ferramenta do tipo, zap=Item destrói Apoiador)
 /* estrelas: 1 a 3 = até 3 cópias, 4 = 1 cópia, 5 = só 1 carta de 5 estrelas no baralho inteiro */
-const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2,170:4,171:4,172:1,173:2,174:3,175:2,176:5,177:4,178:4,179:3,180:5,181:3,182:2,183:4,184:2,185:4,186:1,187:4,188:4,189:5,190:4,191:4,192:4,193:4,194:5,195:2,196:2,197:5,198:2,199:2,200:2,201:5,202:2,203:2,204:2,205:5,206:4,207:5,208:4,209:4,210:3,211:5,212:3,213:2,214:4,215:2,216:4,217:5,218:4,219:4,220:4,221:4,222:4,223:5,224:5,225:4,226:3,227:5,228:4,229:3,230:4,231:4,232:4,233:4,234:5,235:3,236:2,237:1,238:4,239:4,240:3,241:5,242:4,243:2,244:3};   // estrelas = as da carta (não dependem do número de habilidades)
+const STARS={1:2,2:1,3:1,4:2,5:1,6:1,7:2,8:2,9:2,10:1,11:2,12:2,13:3,14:4,15:3,16:3,17:3,18:3,19:3,20:2,21:4,22:3,23:4,24:2,25:3,26:2,27:4,28:4,29:4,30:3,31:2,32:3,33:4,34:4,35:5,36:1,38:5,39:2,40:4,41:3,42:1,43:3,44:2,45:4,46:4,47:3,48:4,49:3,50:2,51:2,52:3,53:2,54:1,55:5,56:4,57:4,58:3,59:3,60:2,61:2,62:1,63:1,64:2,65:3,66:3,67:1,68:4,69:5,70:5,71:5,72:5,73:5,74:4,75:4,76:4,77:4,78:4,79:4,80:4,81:4,82:4,83:3,84:2,85:3,86:1,87:1,88:1,89:3,90:3,91:3,92:3,93:3,94:3,95:3,96:1,97:4,98:2,99:2,100:2,101:2,102:2,103:2,104:2,105:2,106:4,107:4,108:4,109:1,110:1,111:1,112:1,113:1,114:1,115:1,116:1,117:2,118:1,119:3,120:2,121:2,122:4,123:4,124:1,125:3,126:2,127:3,128:2,129:4,130:3,131:3,132:2,133:2,134:1,135:4,136:4,137:3,138:4,139:4,140:4,141:4,142:4,143:4,144:4,145:4,146:4,147:4,148:4,149:4,150:4,151:4,152:4,153:4,154:4,155:4,156:4,157:4,158:3,159:5,160:2,161:5,162:1,163:3,164:3,165:4,166:4,167:3,168:4,169:2,170:4,171:4,172:1,173:2,174:3,175:2,176:5,177:4,178:4,179:3,180:5,181:3,182:2,183:4,184:2,185:4,186:1,187:4,188:4,189:5,190:4,191:4,192:4,193:4,194:5,195:2,196:2,197:5,198:2,199:2,200:2,201:5,202:2,203:2,204:2,205:5,206:4,207:5,208:4,209:4,210:3,211:5,212:3,213:2,214:4,215:2,216:4,217:5,218:4,219:4,220:4,221:4,222:4,223:5,224:5,225:4,226:3,227:5,228:4,229:3,230:4,231:4,232:4,233:4,234:5,235:3,236:2,237:1,238:4,239:4,240:3,241:5,242:4,243:2,244:3,245:5};   // estrelas = as da carta (não dependem do número de habilidades)
 const maxCopies=id=>{ const st=STARS[id]||1; return st>=4?2:3; };
 const STAR_CAP={5:2,4:8};   // máximo de cartas no baralho por estrela
 const starTotal=(c,st)=>Object.keys(c).reduce((t,k)=>t+((STARS[k]||1)===st?(c[k]|0):0),0);
@@ -1726,7 +1727,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261223-182003';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261223-195237';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1910,6 +1911,11 @@ const A = {
     const t=h[Math.floor(RNGF()*h.length)]; await handToPile(q,t,'void'); log(`Maldição da chama! ${p?'Uma carta da sua mão':'Uma carta da mão do oponente'} (${t.def.name}) vai para o vazio.`); },
   async ze(p, ze, cj){ const pl=P(p); ze.used=true; await activateFx(p,ze,true); await toHand(p,cj); shuffle(pl.deck); log(`${p?'Oponente usa':'Você usa'} "Me dá meu cajado" e busca o Cajado do Zé.`); },
   async convoca(p, c, r){ const pl=P(p); toVoid(pl,c); render(); if(!r||!pl.void.includes(r)) r=pl.void.find(isFV); if(!r) return; await toHand(p,r); log(`Convocação Real! ${p?'Oponente pega':'Você pega'} ${r.def.name} do Vazio.`); },
+  async resgate(p, c, t){ const q=1-p; c.used=true; if(!t || !P(q).hand.includes(t)) return; await activateFx(p,c,true);   // Pedido de Resgate: o dono pode pagar 500 de vida para ficar com a carta
+    let pay=false; if(P(q).life>500){ if(q===0||NET){ render(); pay=!!(await asOwner(q,()=>chooseFromList(`Pedido de Resgate: o oponente quer pegar ${t.def.name} da sua mão. Pagar 500 de vida para mantê-la? (feche para entregar)`,[t]))); }
+      else pay=(STARS[t.id]||1)>=4 && P(q).life>2500; }
+    if(pay){ log(`Pedido de Resgate: ${q?'o oponente paga':'você paga'} 500 de vida e fica com a carta.`); toast('Pagou 500 de vida'); await damage(q,500); render(); return; }
+    const ow=t.own!=null?t.own:q; await handSteal(q,p,t); t.own=ow; log(`Pedido de Resgate! ${p?'O oponente pega':'Você pega'} ${p?'uma carta da sua mão':t.def.name+' da mão do oponente'}.`); render(); },
   async gota(p, c){ toVoid(P(p),c); render(); const al=altarOn(); if(!al) return; al.cnt=(al.cnt|0)+1; log(`Gota no Altar: o Altar do Sangue Negro ganha 1 marcador (${al.cnt}).`); toast('+1 marcador no Altar'); render(); },
   async invSangue(p, c, s){ const pl=P(p); if(!s || !isSN(s)) return; toVoid(pl,c); render();
     G.cost=true; try{ await sendVoid(p,s); } finally{ G.cost=false; } render(); log(`Invocação de Sangue: ${s.def.name} vai para o Vazio.`);
@@ -2307,6 +2313,10 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
         await deckToField(p,au[0],await chooseSlot(p,'Escolha onde Autoproclamado Cidadão de Bem vai entrar.',i)); shuffle(pl.deck); render(); return; }
       c.perm=(c.perm||0)+1300; log('A Escolha é Sua! Cidadão Trabalhador ganha 1300 de ATQ.'); toast('+1300 de ATQ'); render();
     }
+    if(c.id===245 && on(c)){ const dc=pl.deck.filter(x=>x.id===164);   // Rei da Biqueira - Chamado das Ruas: pode invocar 1 "Dois Caras Numa Moto" do baralho
+      if(dc.length && freeIdx(pl.chars)>=0){ let pick=dc[0];
+        if(p===0||NET){ render(); pick=await asOwner(p,()=>chooseFromList('Chamado das Ruas: invocar 1 "Dois Caras Numa Moto" do seu baralho? (feche para recusar)',[dc[0]])); }
+        if(pick){ await activateFx(p,c,true); log(`Chamado das Ruas! ${p?'O oponente invoca':'Você invoca'} Dois Caras Numa Moto.`); await deckToField(p,pick,await asOwner(p,()=>chooseSlot(p,'Escolha onde Dois Caras Numa Moto vai entrar.'))); shuffle(pl.deck); render(); if(G.over) return; } } }
     if(c.id===164 && P(1-p).hand.length){   // Dois Caras Numa Moto - Passa Tudo: olha a mão do oponente e pega 1 carta (vai para o Vazio do dono quando sair)
       const h=P(1-p).hand; let pick=null;
       if(p===0||NET){ render(); h.forEach(x=>seen.add(x.uid)); pick=await chooseFromList('Passa Tudo: escolha 1 carta da mão do oponente',h)||h[0]; }
@@ -2712,7 +2722,7 @@ function emberRain(x, y, col, ms, n, spread, L){ const t0=performance.now(); con
 
 /* ---------- entrada em campo com peso: 1★ a 3★ leve, 4★ média (som leve), 5★ cena completa ---------- */
 const ELC={raio:'#ffd400',fogo:'#ff3a1a',agua:'#1fa8ff',grama:'#3fe01a',terra:'#c8743a',ar:'#e8f4ff',metal:'#a9c4cc',escuridao:'#a040ff'};   // cor do brilho de cada tipo
-const ART5={35:'Taishizu Ma Mei',38:'Antares',55:'Mara Donna',69:'Bisonn',70:'Hyggdrasil',71:'Ou Ken',72:'Solomon',73:'Thoronhir',161:'Candidato Ideal',176:'Baldr',180:'Hodr',189:'Surtur'};   // arte em pé (1080x1920) da cena do 5★   // 5★ com arte animada; as outras usam a arte do fundo
+const ART5={35:'Taishizu Ma Mei',38:'Antares',55:'Mara Donna',69:'Bisonn',70:'Hyggdrasil',71:'Ou Ken',72:'Solomon',73:'Thoronhir',161:'Candidato Ideal',176:'Baldr',180:'Hodr',189:'Surtur',245:'Rei da Biqueira'};   // arte em pé (1080x1920) da cena do 5★   // 5★ com arte animada; as outras usam a arte do fundo
 const AWT=s=>s<=3?1:s===4?3:5;
 const charRect=(p,i)=>{ const s=POS[p].chars[i]; return {x:s[0],y:s[1],w:CHAR_W,h:CHAR_H}; };
 const liftRect=(r,s)=>({x:r.x-r.w*(s-1)/2,y:r.y-r.h*(s-1)/2,w:r.w*s,h:r.h*s});
@@ -3122,6 +3132,8 @@ function actionsFor(p, inst, where){
     }
     if(inst.id===176){ add('Efeito: Capitão dos Flagelos', inst.used?'Já usado neste turno.':(pl.deck.some(isFV)?null:'Não há carta "Flagelos Vermelhos" no seu baralho.'), async()=>{ const d=pl.deck.filter(isFV); const r=await chooseFromList('Capitão dos Flagelos: escolha 1 carta "Flagelos Vermelhos" do baralho',d); if(!r) return; await A.baldr1(p,inst,r); });
       add('Efeito: Pronto para a Batalha', inst.used2?'Já usado neste turno.':(pl.deck.some(x=>x.id===177)?null:'Não há Espada de Baldr no seu baralho.'), async()=>await A.baldr2(p,inst)); }
+    if(inst.id===245) add('Efeito: Pedido de Resgate', inst.used?'Já usado neste turno.':(P(q).hand.length?null:'O oponente não tem cartas na mão.'), async()=>{   // Rei da Biqueira
+      const h=P(q).hand; h.forEach(x=>seen.add(x.uid)); const r=await chooseFromList('Pedido de Resgate: escolha 1 carta da mão do oponente',h); if(!r) return; await A.resgate(p,inst,r); });
     if(inst.id===235){ const iv=pl.void.filter(x=>x.def.kind==='item'&&(STARS[x.id]||1)<=2);   // Gioggio - Resgate de Relíquia
       add('Efeito: Resgate de Relíquia', inst.used?'Já usado neste turno.':(iv.length?null:'Não há Item de até 2 estrelas no seu Vazio.'), async()=>{ const r=await chooseFromList('Resgate de Relíquia: escolha 1 Item de até 2 estrelas do seu Vazio',iv); if(!r) return; await A.gioggio(p,inst,r); }); }
     if(inst.id===238){ const oh=P(q).hand.filter(x=>x.def.kind!=='char');   // Wess - Coleta de Alma
@@ -4300,6 +4312,7 @@ async function botTurn(){
   if(!await summonAll()) return;
   for(const x of chars(p)){ if(G.over) return;   // Gioggio e Wess
     if(x.id===235 && !x.used && on(x)){ const r=pl.void.filter(k=>k.def.kind==='item'&&(STARS[k.id]||1)<=2).sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0]; if(r){ await A.gioggio(p,x,r); if(!await pause(800)) return; } }
+    if(x.id===245 && !x.used && on(x) && P(q).hand.length){ const t=[...P(q).hand].sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0]; await A.resgate(p,x,t); if(G.over) return; if(!await pause(800)) return; }   // Rei da Biqueira
     if(x.id===238 && !x.used && on(x)){ const t=P(q).hand.filter(k=>k.def.kind!=='char').sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0]; if(t){ await A.wess(p,x,t); if(!await pause(800)) return; } } }
   // 4b) Cyndi Elle: invoca mais um "Blondie Pops" da mão
   { const cy=chars(p).find(x=>x.id===60&&!x.used&&on(x)); const b=pl.hand.filter(x=>x.def.kind==='char'&&isBP(x)).sort((a,b)=>b.def.atk-a.def.atk)[0];
