@@ -1624,7 +1624,7 @@ async function remoteTurn(){                         // turno do oponente: repro
         if(a){ REPLAY=(m.ch||[]).slice(); REPLAYING=true; LIVE=!!m.live; try{ await a.run(); } finally{ REPLAYING=false; LIVE=false; REPLAY=null; } } }
       else if(m.t==='drop'){ const r=findInst(m.uid); if(r){ const inst=r.inst, pl=P(1); REPLAY=(m.ch||[]).slice(); REPLAYING=true; LIVE=!!m.live;
         try{ if(m.k==='char'){ pl.summoned=true; await A.summon(1,inst,m.slot); } else if(m.k==='support') await A.support(1,inst,m.slot); else if(m.k==='field') await A.field(1,inst);
-             else if(m.k==='tool'){ const g=pl.chars[m.slot]; if(g) await A.tool(1,inst,g); } } finally{ REPLAYING=false; LIVE=false; REPLAY=null; } } }
+             else if(m.k==='tool'){ const g=P(m.foe?0:1).chars[m.slot]; if(g) await A.tool(1,inst,g); } } finally{ REPLAYING=false; LIVE=false; REPLAY=null; } } }
       else if(m.t==='ask'){ G.busy=false; render(); const v=await askAnswer(m); G.busy=true; netSend({t:'ans', v:encC(v)}); }   // o oponente pediu uma escolha minha (efeito de carta minha durante a jogada dele)
       else if(m.t==='atk'){ await goAttack(1); }
       else if(m.t==='end'){ render(); checkWin(); if(G && !G.over) await finalPhase(1); return; }
@@ -1714,7 +1714,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261222-232028';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261222-233016';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2091,8 +2091,8 @@ async function afterBattle(w, winner, l, loser, tie, attackerWon){
     if(cl.id===188 && on(cl)){   // Pedoro - Hora de Brilhar: destrói 1 Personagem do oponente de até 4 estrelas e causa 300 de dano
       const ow=cl.own!=null?cl.own:pl_, op=1-ow, tg=chars(op).filter(x=>(STARS[x.id]||1)<=4);
       let t=null; if(tg.length){ if(ow===0||NET){ render(); t=await asOwner(ow,()=>chooseFromList('Hora de Brilhar: escolha 1 Personagem do oponente de até 4 estrelas para destruir',tg))||tg[0]; } else t=[...tg].sort((a,b)=>atkOf(op,b)-atkOf(op,a))[0]; }
-      await activateFx(ow,cl,false); if(t && !(await surviveA(t))){ log(`Hora de Brilhar! ${t.def.name} é destruído.`); await sendVoid(op,t); render(); }
-      credit(ow,cl,300); log(`Hora de Brilhar! ${ow?'Você recebe':'O oponente recebe'} 300 de dano.`); await damage(op,300); if(G.over) return; }
+      if(t){ await activateFx(ow,cl,false); let gone=false; if(!(await surviveA(t)) && (await sendVoid(op,t))!==false && !chars(op).includes(t)){ gone=true; log(`Hora de Brilhar! ${t.def.name} é destruído.`); } render();
+        if(gone){ credit(ow,cl,300); log(`Hora de Brilhar! ${ow?'Você recebe':'O oponente recebe'} 300 de dano.`); await damage(op,300); if(G.over) return; } } }   // os 300 de dano só se destruiu um Personagem de até 4 estrelas
     if(cw.id===69 && on(cw)){                                      // Bisonn - Impacto Brutal: dano igual ao ATQ do destruído
       const v=((G.preAtk||{})[cl.uid]|0)*bx(cw,pw); if(v>0){ await activateFx(pw,cw,P(pw).chars.includes(cw)); credit(pw,cw,v); log(`Impacto Brutal! ${pw?'Você recebe':'O oponente recebe'} ${v} de dano.`); await damage(pl_,v); if(G.over) return; } }
     // Thoronhir - A Volta Dos Que Não Foram: já tratado em battleGone (a carta vai direto para o topo do baralho, sem passar pelo vazio)
@@ -3467,7 +3467,7 @@ function render(){
   for(const p of [1,0]){
     const pl=P(p), pos=POS[p], fl=(p===1);
     for(let i=0;i<3;i++){
-      const z=zone(frag,pos.chars[i][0],pos.chars[i][1],CHAR_W,CHAR_H,'Personagem',false,fl); if(p===0) z.dataset.drop='c'+i;
+      const z=zone(frag,pos.chars[i][0],pos.chars[i][1],CHAR_W,CHAR_H,'Personagem',false,fl); z.dataset.drop=(p===0?'c':'o')+i;   // 'o': Personagem do oponente (Tornozeleira Pesada)
       if(p===0 && G.pick && G.pick.slots && G.pick.slots.has(i)) z.classList.add('drop','over');
       const c=pl.chars[i];
       if(c){
@@ -3593,7 +3593,7 @@ function dropTargets(inst){                     // onde essa carta pode ser solt
   const pl=P(0), k=inst.def.kind, out=[];
   if(k==='char') pl.chars.forEach((c,i)=>{ if(!c) out.push('c'+i); });
   else if(k==='support') pl.powers.forEach((c,i)=>{ if(!c) out.push('w'+i); });
-  else if(k==='tool') pl.chars.forEach((c,i)=>{ if(canEquip(inst,c)) out.push('c'+i); });
+  else if(k==='tool'){ pl.chars.forEach((c,i)=>{ if(c&&canEquip(inst,c)) out.push('c'+i); }); P(1).chars.forEach((c,i)=>{ if(c&&canEquip(inst,c)) out.push('o'+i); }); }   // Tornozeleira Pesada: no Personagem do oponente
   else if(k==='field'){ const cur=P(0).field||P(1).field; if(!(cur&&cur.id===inst.id)) out.push('f'); }
   return out;   // item: qualquer lugar do campo
 }
@@ -3658,12 +3658,13 @@ async function dropPlay(inst, slot, y, okItem){
   if(a.reason){ toast(a.reason); return; }
   if(k==='item'){ if(okItem) await runAction(a); else G.fxFrom=null; return; }   // item: solta dentro da área amarela
   if(!slot) return;                                                       // fora de um slot válido: volta para a mão
-  const i=+slot.slice(1);
-  const net={t:'drop',k,uid:inst.uid,slot:i}; G.drop=inst.uid;   // jogada arrastada: sem voo extra
+  const i=+slot.slice(1), foe=slot[0]==='o';
+  if(foe && k!=='tool') return;
+  const net={t:'drop',k,uid:inst.uid,slot:i,foe}; G.drop=inst.uid;   // jogada arrastada: sem voo extra
   if(k==='char')    { G.settle=inst.uid; P(0).summoned=true; await runAction({net,run:()=>A.summon(0,inst,i)}); }
   if(k==='support') { G.settle=inst.uid; await runAction({net,run:async()=>await A.support(0,inst,i)}); }
   if(k==='field')   { G.settle=inst.uid; await runAction({net,run:async()=>await A.field(0,inst)}); }
-  if(k==='tool')    { const g=P(0).chars[i]; if(!canEquip(inst,g)){ toast('Cada Personagem pode ter no máximo 2 Ferramentas.'); return; } await runAction({net,run:async()=>await A.tool(0,inst,g)}); }
+  if(k==='tool')    { const g=P(foe?1:0).chars[i]; if(!g||!canEquip(inst,g)){ toast('Cada Personagem pode ter no máximo 2 Ferramentas.'); return; } await runAction({net,run:async()=>await A.tool(0,inst,g)}); }
 }
 
 /* ============================================================
