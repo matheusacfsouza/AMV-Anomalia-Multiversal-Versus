@@ -231,7 +231,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .btutb{font-family:inherit;align-self:center;margin:6px 0 4px;background:#ffffff12;border:2px solid #ffffff30;color:#fff;font-size:30px;font-weight:700;padding:10px 30px;border-radius:40px}.btutb em{font-style:normal;color:#ffd84a;font-size:26px;margin-left:8px}.ln.tutok b{color:#ffd84a!important}
 .legal{font-size:24px;color:#8e98a8;line-height:1.4;text-align:center;margin:14px 10px 6px}.legal a{color:#7cc0ff}
 .mmq{font-size:32px;color:#aab3c2;margin:-10px 0 30px;text-align:center}.mmq b{color:#fff}
-.im.figshop{position:relative;overflow:hidden;background:#ffffff0a!important}.bigfig{position:relative;width:760px;height:520px;max-width:100%;margin:0 auto 20px;overflow:hidden;border-radius:24px;background:#ffffff0a}.pickgrid.figpg{grid-template-columns:repeat(3,1fr)}.pickgrid .pk.figpk{position:relative;overflow:hidden;background:#ffffff0d;aspect-ratio:38/26}.sgrid3 .stile .im.figshop{aspect-ratio:38/26}
+.im.figshop{position:relative;overflow:hidden;background:#ffffff0a!important}.bigfig{position:relative;width:760px;height:520px;max-width:100%;margin:0 auto 20px;overflow:hidden;border-radius:24px;background:#ffffff0a}.fignote{font-size:30px;text-align:center;line-height:1.4;margin:0 0 22px;max-width:880px}.fignote b{color:#ffd84d}.pickgrid.figpg{grid-template-columns:repeat(3,1fr)}.pickgrid .pk.figpk{position:relative;overflow:hidden;background:#ffffff0d;aspect-ratio:38/26}.sgrid3 .stile .im.figshop{aspect-ratio:38/26}
 .figb{position:absolute;left:24px;top:152px;width:104px;height:104px;border-radius:50%;z-index:6;display:none;font-size:52px;line-height:1;background:#0b1024d9;border:4px solid #ffffffaa;color:#fff;cursor:pointer;box-shadow:0 6px 0 #0008}.figb.on{display:block}.figb.used{opacity:.6;filter:grayscale(.8)}.figb b{font-size:46px}
 .figgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:20px 0;max-height:900px;overflow:auto}.figi{aspect-ratio:1;border:none;border-radius:24px;background:#ffffff10 center/contain no-repeat;cursor:pointer}.figi:active{transform:scale(.92)}
 .figim{position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none}.figi{position:relative;overflow:hidden}.figpop{position:absolute;z-index:60;overflow:hidden;pointer-events:none;background:center/contain no-repeat;filter:drop-shadow(0 12px 18px #000a);animation:figin 2.8s ease forwards}
@@ -1723,7 +1723,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261223-151151';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261223-165002';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1741,8 +1741,11 @@ const BACKS=[{k:'padrao',n:'Escuro',img:'Cartas/Verso da carta padrão.jpg'},{k:
 BACKS.forEach(b=>preload(b.img));
 let COS={avatars:[],backs:[]};                                   // cosméticos comprados
 const ownBack=i=> i===0 || COS.backs.includes(BACKS[i].k);
-function myBack(){ try{ const i=+localStorage.getItem('amv_back'); return (BACKS[i]&&ownBack(i))?i:0; }catch(e){ return 0; } }
-function backOf(p){ return BACKS[p===0?myBack():0].img; }    // o oponente usa o verso padrão
+function myBack(dk){ try{ if(dk===undefined){ try{ dk=decksAll().find(x=>x.id===deckOnId()); }catch(e){ dk=null; } }   // verso do baralho (cada baralho tem o seu); sem escolha: o verso padrão da conta
+    const i=dk&&dk.back!=null?+dk.back:+localStorage.getItem('amv_back'); return (BACKS[i]&&ownBack(i))?i:0; }catch(e){ return 0; } }
+function backUse(i){ try{ localStorage.setItem('amv_back',i); const L=decksAll(), d=L.find(x=>x.id===deckOnId()); if(d){ d.back=i; decksSave(L); } }catch(e){} }   // Loja: vira o verso padrão e o do baralho em uso
+let BK_C={t:0,i:0};
+function backOf(p){ if(p!==0) return BACKS[0].img; if(Date.now()-BK_C.t>1000) BK_C={t:Date.now(),i:myBack()}; return BACKS[BK_C.i].img; }   // guarda por 1 s: é chamado muitas vezes por quadro    // o oponente usa o verso padrão
 
 /* ============================================================
    ESTADO
@@ -2856,10 +2859,12 @@ function timerStart(){ if(G){ G.tEnd=Date.now()+TURN_MS; G.tOut=false; G.acted=f
 const FIGA={w:380,h:260,top:150,x:[14,686]}, FIG_CD=15000;   // área da figurinha: embaixo do avatar (eu à esquerda, oponente à direita)
 const FIG_OK=f=>typeof f==='string' && /^Artes\/Figurinhas\/[^\/"<>]+$/.test(f);
 const figList=()=>(ARS&&Array.isArray(ARS.figurinhas)?ARS.figurinhas:[]).filter(x=>x&&FIG_OK(x.file));
-const FIG_PRICE={gold:1000,cry:10}, FIG_MAX=6;      // figurinhas: compradas na Loja (Cosméticos), até 6 escolhidas por baralho
+const FIG_PRICE={gold:1000,cry:10}, FIG_MAX=6;      // figurinhas: compradas na Loja (Cosméticos), até 6 escolhidas que valem para todos os baralhos
+const figSel=()=>{ try{ const v=JSON.parse(localStorage.getItem(dkKey('figs'))||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
+function figSelSave(L){ try{ localStorage.setItem(dkKey('figs'),JSON.stringify(L)); }catch(e){} if(SB&&ACC.user) SB.rpc('save_figs',{p_figs:L}).then(()=>{},()=>{}); }   // salva na conta
 const ownFig=f=>!!(typeof COS!=='undefined'&&COS&&(COS.figs||[]).includes(f));
-const figMine=()=>{ const own=figList().filter(x=>ownFig(x.file)); let sel=[]; try{ const d=decksAll().find(x=>x.id===deckOnId()); sel=(d&&Array.isArray(d.figs))?d.figs:[]; }catch(e){}
-  const chosen=own.filter(x=>sel.includes(x.file)); return chosen.length?chosen:own.slice(0,FIG_MAX); };   // as do baralho em uso; sem escolha: as primeiras que tem
+const figMine=()=>{ const own=figList().filter(x=>ownFig(x.file)), sel=figSel();
+  const chosen=own.filter(x=>sel.includes(x.file)); return chosen.length?chosen:own.slice(0,FIG_MAX); };   // as escolhidas (valem para todos os baralhos); sem escolha: as primeiras que tem
 function figArt(box,x){ const z=Math.max(20,Math.min(400,+(x&&x.z)||+(x&&x.s)||100))/100, dx=Math.max(-100,Math.min(100,+(x&&x.x)||0)), dy=Math.max(-100,Math.min(100,+(x&&x.y)||0));   // enquadramento do Arsenal: zoom e posição dentro da área
   const i=el('div','figim'); i.style.cssText=`background-image:url("${vq(x.file)}");transform:translate(${dx}%,${dy}%) scale(${z})`; box.appendChild(i); return box; }
 const FIGB=document.createElement('button'); FIGB.className='figb'; FIGB.innerHTML='💬'; setTimeout(()=>GL().appendChild(FIGB),0);
@@ -4516,7 +4521,8 @@ async function deckSync(){ DK_SYNC=false; if(!SB||!ACC.user) return; const uid=A
     const onlyBase=L=>!Array.isArray(L)||!L.length||(L.length===1&&JSON.stringify(deckClean(L[0].cartas||{}))===JSON.stringify(deckClean(DEFAULT_DECK)));   // só o baralho base
     if(sv && (onlyBase(sv)?onlyBase(loc):(!lat || sat>=lat))){ const mg=!lat&&!onlyBase(loc)&&!onlyBase(sv)?[...sv,...loc.filter(d=>d&&!sv.some(x=>x.id===d.id))].slice(0,DECKS_MAX):null;   // primeira vez neste aparelho com baralhos dos dois lados: junta os dois
       if(mg&&mg.length>sv.length){ localStorage.setItem(dkKey('decks'),JSON.stringify(mg)); localStorage.setItem(dkKey('decks_at'),String(Date.now())); DK_SYNC=true; deckPush(); return; }
-      localStorage.setItem(dkKey('decks'),JSON.stringify(sv)); localStorage.setItem(dkKey('decks_at'),String(sat)); if(data.deck_on) localStorage.setItem(dkKey('deck_on'),data.deck_on); DK_SYNC=true; if(CUR_TAB==='deck'&&typeof deckScreen==='function'&&!document.querySelector('.deckedit')) deckScreen(); return; }
+      localStorage.setItem(dkKey('decks'),JSON.stringify(sv)); localStorage.setItem(dkKey('decks_at'),String(sat)); if(data.deck_on) localStorage.setItem(dkKey('deck_on'),data.deck_on); if(Array.isArray(data.figs)) localStorage.setItem(dkKey('figs'),JSON.stringify(data.figs)); DK_SYNC=true; if(CUR_TAB==='deck'&&typeof deckScreen==='function'&&!document.querySelector('.deckedit')) deckScreen(); return; }
+    if(data&&Array.isArray(data.figs)) localStorage.setItem(dkKey('figs'),JSON.stringify(data.figs)); else if(figSel().length) figSelSave(figSel());   // figurinhas escolhidas: as da conta
     DK_SYNC=true; if(!onlyBase(loc)||lat) deckPush(); }catch(e){} }   // a conta ainda não tem (ou só tem o base): manda os baralhos deste aparelho
 function decksAll(){
   try{ const L=JSON.parse(localStorage.getItem(dkKey('decks'))||'null'); if(Array.isArray(L)&&L.length) return L; }catch(e){}
@@ -5325,16 +5331,16 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
   const useB=el('div','dm duse'); useB.onclick=()=>{ deckOnSet(id); sfx('click'); upd(); };   // fica na barra de baixo, à direita do Salvar
   const capaB=btn('🖼️ Capa','sec',()=>{ const ids=Object.keys(counts).filter(k=>counts[k]>0); if(!ids.length){ toast('Ponha cartas no baralho primeiro.'); return; }
     const box=el('div','mbox'); box.appendChild(el('div','xres','<b>Escolha a capa</b>')); const g=el('div','pickgrid'); ids.forEach(k=>{ const c=el('div','pk'); c.style.backgroundImage=`url("${DEFS[k].mini}")`; if(+k===+(capa||deckCover({cartas:counts}))) c.classList.add('sel'); c.onclick=()=>{ capa=+k; closeModal(); upd(); }; g.appendChild(c); }); box.appendChild(g); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); });
-  let back=myBack();
+  let back=myBack(dk);
   acts.appendChild(btn('🂠 Verso','sec',()=>{ const box=el('div','mbox'); box.appendChild(el('div','xres','<b>Verso do baralho</b>')); const bw=el('div','pickgrid');
     BACKS.forEach((b,i)=>{ const t=el('div','pk bkp'+(i===back?' sel':'')+(ownBack(i)?'':' lock')); t.style.backgroundImage=`url("${b.img}")`; t.title=b.n;
       t.onclick=()=>{ if(!ownBack(i)){ toast(`Verso ${b.n}: compre na Loja → Cosméticos.`); return; } back=i; closeModal(); sfx('click'); }; bw.appendChild(t); });
     box.appendChild(bw); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); }));
-  let figs=Array.isArray(dk.figs)?dk.figs.slice():[];
-  const figB=btn('💬 Figurinhas','sec',()=>{ const own=figList().filter(x=>ownFig(x.file)), box=el('div','mbox'); box.appendChild(el('div','xres','<b>Figurinhas do baralho</b>')); box.appendChild(el('div','note',`Escolha até ${FIG_MAX} para usar nas partidas com este baralho.`));
+  let figs=figSel();
+  const figB=btn('💬 Figurinhas','sec',()=>{ const own=figList().filter(x=>ownFig(x.file)), box=el('div','mbox'); box.appendChild(el('div','xres','<b>Suas figurinhas</b>')); box.appendChild(el('div','note fignote',`Escolha até ${FIG_MAX} para usar nas partidas. <b>As figurinhas escolhidas valem para todos os seus baralhos</b>, diferente do verso e da capa, que mudam de baralho para baralho.`));
     if(!own.length){ box.appendChild(el('div','note','Você ainda não tem figurinhas. Compre na Loja → Cosméticos → Figurinhas.')); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); return; }
     const g=el('div','pickgrid figpg'); own.forEach(x=>{ const t=figArt(el('div','pk figpk'+(figs.includes(x.file)?' sel':'')),x);
-      t.onclick=()=>{ if(figs.includes(x.file)) figs=figs.filter(f=>f!==x.file); else { if(figs.length>=FIG_MAX){ toast(`No máximo ${FIG_MAX} figurinhas por baralho.`); return; } figs.push(x.file); } t.classList.toggle('sel',figs.includes(x.file)); sfx('click'); }; g.appendChild(t); });
+      t.onclick=()=>{ if(figs.includes(x.file)) figs=figs.filter(f=>f!==x.file); else { if(figs.length>=FIG_MAX){ toast(`No máximo ${FIG_MAX} figurinhas por baralho.`); return; } figs.push(x.file); } t.classList.toggle('sel',figs.includes(x.file)); figSelSave(figs.slice()); sfx('click'); }; g.appendChild(t); });
     box.appendChild(g); box.appendChild(btn('Pronto','',closeModal)); showModal(box); });
   acts.appendChild(capaB); acts.appendChild(figB); const fb=btn('','sec',()=>filterSheet(DV,applyView)); acts.appendChild(fb);
   const dg=el('div','dkgrid'); s.appendChild(dg);
@@ -5354,7 +5360,7 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
     if(!list.length) grid.appendChild(el('div','',`<span style="font-size:36px;color:#aaa">Nenhuma carta com esses filtros.</span>`));
     const n=filterCount(DV); fb.innerHTML=`🔍 Filtro${n?` <b>(${n})</b>`:''}`; }
   const dock=el('div','dmode ddock'); const cancel=el('div','dm','Cancelar'), save=el('div','dm on','Salvar'); dock.appendChild(cancel); dock.appendChild(save); dock.appendChild(useB); s.appendChild(dock);
-  const doSave=()=>{ const L2=decksAll(), d2=L2.find(x=>x.id===id); if(!d2) return; d2.cartas=deckClean(counts); d2.nome=(nome||'').trim()||'Baralho'; if(capa) d2.capa=capa; else delete d2.capa; if(figs.length) d2.figs=figs.slice(0,FIG_MAX); else delete d2.figs; decksSave(L2); try{ localStorage.setItem('amv_back',back); }catch(e){} };
+  const doSave=()=>{ const L2=decksAll(), d2=L2.find(x=>x.id===id); if(!d2) return; d2.cartas=deckClean(counts); d2.nome=(nome||'').trim()||'Baralho'; if(capa) d2.capa=capa; else delete d2.capa; delete d2.figs; d2.back=back; decksSave(L2); };   // verso é de cada baralho
   cancel.onclick=()=>{ sfx('click'); if(isNew && !Object.values(counts).some(v=>v>0)) decksSave(decksAll().filter(x=>x.id!==id)); DECK_LEAVE=null; deckScreen(); };
   save.onclick=()=>{ doSave(); sfx('heal'); const v=validDeck(deckClean(counts)); if(v) toast(`Salvo, mas ainda incompleto: ${v}`);   // fica na tela; o botão vira "Baralho salvo" (verde)
     clearTimeout(save._t); save.textContent='Baralho salvo'; save.classList.add('saved'); save._t=setTimeout(()=>{ save.textContent='Salvar'; save.classList.remove('saved'); },2200); };
@@ -5657,12 +5663,12 @@ function shopAvatars(mn){
     g.appendChild(t); });
 }
 function shopFigs(mn){                               // figurinhas: mandadas para o oponente durante a partida
-  mn.appendChild(el('div','shoptm',`<b>Figurinhas</b><br><small>Mande para o oponente durante a partida. ${FIG_PRICE.gold.toLocaleString('pt-BR')} de Ouro ou ${FIG_PRICE.cry} Cristais AMV cada. Escolha quais usar em cada baralho, em Baralhos → Figurinhas.</small>`));
+  mn.appendChild(el('div','shoptm',`<b>Figurinhas</b><br><small>Mande para o oponente durante a partida. ${FIG_PRICE.gold.toLocaleString('pt-BR')} de Ouro ou ${FIG_PRICE.cry} Cristais AMV cada. Escolha quais usar em Baralhos → Figurinhas (valem para todos os seus baralhos).</small>`));
   const L=figList(); if(!L.length){ mn.appendChild(el('div','mempty','Nenhuma figurinha à venda agora.')); return; }
   const g=el('div','sgrid3'); mn.appendChild(g);
   L.forEach(x=>{ const own=ownFig(x.file), t=el('div','stile '+(own?'own':'holo')), im=figArt(el('div','im figshop'),x); t.appendChild(im);
     t.appendChild(el('div','sprice', own?'✓ Sua':golds(FIG_PRICE.gold)));
-    t.onclick=()=>{ if(own){ toast('Você já tem esta figurinha. Escolha onde usar em Baralhos → Figurinhas.'); return; } if(!ACC.user){ toast('Entre na sua conta.'); return; }
+    t.onclick=()=>{ if(own){ toast('Você já tem esta figurinha. Escolha as suas em Baralhos → Figurinhas (valem para todos os baralhos).'); return; } if(!ACC.user){ toast('Entre na sua conta.'); return; }
       buyCos('fig', x.file, 'Figurinha', ()=>figArt(el('div','bigfig'),x), FIG_PRICE); };
     g.appendChild(t); });
 }
@@ -5672,9 +5678,9 @@ function shopBacks(mn){
   BACKS.forEach((b,i)=>{ const own=ownBack(i), using=cur===i;
     const t=el('div','stile '+(own?'own':'holo')); const im=el('div','im'); im.style.backgroundImage=`url("${b.img}")`; t.appendChild(im);
     t.appendChild(el('div','sn',b.n)); t.appendChild(el('div','sprice', using?'✓ Em uso':(own?'Usar':golds(BK_PRICE.gold))));
-    t.onclick=()=>{ if(using) return; if(own){ try{ localStorage.setItem('amv_back',i); }catch(e){} toast(`Verso ${b.n} selecionado.`); shopRedraw(); return; }
+    t.onclick=()=>{ if(using) return; if(own){ backUse(i); toast(`Verso ${b.n} selecionado para o baralho em uso.`); shopRedraw(); return; }
       if(!ACC.user){ toast('Entre na sua conta.'); return; }
-      buyCos('back', b.k, 'Verso '+b.n, ()=>{ const x=el('div','bigbk'); x.style.backgroundImage=`url("${b.img}")`; return x; }, BK_PRICE, ()=>{ try{ localStorage.setItem('amv_back',i); }catch(e){} }); };
+      buyCos('back', b.k, 'Verso '+b.n, ()=>{ const x=el('div','bigbk'); x.style.backgroundImage=`url("${b.img}")`; return x; }, BK_PRICE, ()=>backUse(i)); };
     g.appendChild(t); });
 }
 function shopOwned(id){                             // atualiza só o balãozinho das cópias, sem recarregar a Loja
