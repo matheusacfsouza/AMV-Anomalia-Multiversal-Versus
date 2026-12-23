@@ -1650,7 +1650,7 @@ let musicOn=CFG.music;
 try{ document.fonts&&document.fonts.load("700 40px 'AMV Poppins'"); }catch(e){}   // fonte do nome na cena do 5★ já carregada
 /* efeitos sonoros: arquivos da pasta Sons (Epidemic Sound); enquanto não carregam, um som sintetizado no lugar */
 let ACX=null;
-const SND={click:'ui_click',back:'ui_back',coin:'ui_coin',gold:'ui_gold',pack:'ui_pack',reveal:'ui_reveal',hit:'hit2',draw:'draw',flip:'flip',swish:'swish',place:'place',land5:'land5',riser:'riser',stinger:'stinger',star:'star',support:'support',effect:'effect'};
+const SND={click:'ui_click',back:'ui_back',coin:'ui_coin',gold:'ui_gold',pack:'ui_pack',reveal:'ui_reveal',hit:'hit2',draw:'draw',flip:'flip',swish:'swish',place:'place',land5:'land5',riser:'riser',stinger:'stinger',star:'star',support:'support',effect:'effect',lifedown:'vida_menos',lifeup:'vida_mais'};
 const SBUF={}, SLAST={}; let SLOAD=false, SUI=0, SOUT=null;
 const VOLS=[.25,.45,.65,.85,1], VOLM=[.1,.22,.35,.5,.7];   // 5 volumes: sons e música
 function sOut(){ if(!SOUT){ SOUT=ACX.createGain(); SOUT.connect(ACX.destination); } SOUT.gain.value=VOLS[(CFG.sv||5)-1]; return SOUT; }
@@ -1667,7 +1667,6 @@ function sfxSynth(kind){
 const SND_ALIAS={heal:'star',turn:'stinger',tear:'pack',card:'reveal'};   // nomes antigos tocam os sons novos (nada de som sintetizado)
 function sfx(kind, vol=1, rate=1){
   if(!CFG.sfx || window.__NOSFX) return;
-  if(kind==='dmg'){ if(performance.now()-(SLAST.hit||0)<900) return; kind='hit'; vol*=.7; }   // dano na barra de vida: o golpe já tocou
   kind=SND_ALIAS[kind]||kind;
   try{ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); if(ACX.state==='suspended') ACX.resume(); sndLoad();
     const now=performance.now();
@@ -1727,7 +1726,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261223-174938';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261223-182003';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2204,7 +2203,7 @@ async function lifeFx_raw(who, delta, apply){
   await sleep(420);                                      // desliza rápido até a barra
   f.classList.add('hit'); setTimeout(()=>f.remove(),260);
   if(lb){ lb.classList.remove('flash'); void lb.offsetWidth; lb.classList.add('flash'); }
-  apply(); sfx(delta<0?'dmg':'heal'); if(delta<=-1000){ shake(delta<=-2000?34:24); vib(who===0?[90,40,140]:[50]); } else if(delta<0 && who===0) vib(80);   // agora a barra começa a descer/subir
+  apply(); sfx(delta<0?'lifedown':'lifeup');   // Perdendo Vida / Ganhando Vida if(delta<=-1000){ shake(delta<=-2000?34:24); vib(who===0?[90,40,140]:[50]); } else if(delta<0 && who===0) vib(80);   // agora a barra começa a descer/subir
   const target=P(who).life, t0=Date.now();
   while(Math.round(LF[who])!==target && Date.now()-t0<1800) await sleep(40);
 }
@@ -4147,7 +4146,7 @@ function vsScreen(mv){ musicStart();
     s.appendChild(el('div','vsx','VS'));
     s.appendChild(side(ACC.profile.nickname,ACC.profile.avatar,rankName(ACC.profile.honor),'bot'));
     s.appendChild(el('div','vsf', mv.first===mv.side?'Você começa!':`${esc(mv.opp.nickname)} começa`));
-    setScreen(s); sfx('turn'); vib([40,60,40]);
+    setScreen(s); sfx2('boom'); vib([40,60,40]);   // versus online: mesmo som da tela de versus
     setTimeout(res,2800);
   });
 }
@@ -6048,10 +6047,7 @@ function startFlow(ev){
   musicStart(); rps();   // a música da batalha já começa no pedra, papel ou tesoura
 }
 /* ---------- tela de VERSUS + pedra, papel e tesoura (contra a máquina e online) ---------- */
-const SFX2={boom:['land5',1],zap:['riser',.8],tick:['click',.7],drum:['place',1],clang:['hit',1],whoosh:['swish',1],beat:['place',.6],win:['star',1],lose:['back',1],tie:['flip',1],crush:['hit',.8],cut:['swish',1],wrap:['flip',1]};
-function sfx2(kind, rate){                                         // sons da tela de versus e do pedra, papel e tesoura: agora os sons novos
-  const m=SFX2[kind]; if(m){ SLAST[m[0]]=0; sfx(m[0],m[1],rate||1); } return; }
-function sfx2Old(kind, rate){                                      // sons antigos feitos na hora (não usados)
+function sfx2(kind, rate){                                         // sons da tela de versus e do pedra, papel e tesoura (feitos na hora)
   if(!CFG.sfx) return;
   try{ ACX=ACX||new (window.AudioContext||window.webkitAudioContext)(); if(ACX.state==='suspended') ACX.resume();
     const c=ACX, t=c.currentTime, out=c.createGain(); out.gain.value=.9; out.connect(c.destination);
