@@ -1723,7 +1723,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261223-165002';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261223-171401';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2862,6 +2862,7 @@ const figList=()=>(ARS&&Array.isArray(ARS.figurinhas)?ARS.figurinhas:[]).filter(
 const FIG_PRICE={gold:1000,cry:10}, FIG_MAX=6;      // figurinhas: compradas na Loja (Cosméticos), até 6 escolhidas que valem para todos os baralhos
 const figSel=()=>{ try{ const v=JSON.parse(localStorage.getItem(dkKey('figs'))||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
 function figSelSave(L){ try{ localStorage.setItem(dkKey('figs'),JSON.stringify(L)); }catch(e){} if(SB&&ACC.user) SB.rpc('save_figs',{p_figs:L}).then(()=>{},()=>{}); }   // salva na conta
+const figPrice=x=>({gold:x&&x.ouro!=null?(+x.ouro|0):1000, cry:x&&x.cristais!=null?(+x.cristais|0):10});   // preço definido no Arsenal (0 = não vende nessa moeda)
 const ownFig=f=>!!(typeof COS!=='undefined'&&COS&&(COS.figs||[]).includes(f));
 const figMine=()=>{ const own=figList().filter(x=>ownFig(x.file)), sel=figSel();
   const chosen=own.filter(x=>sel.includes(x.file)); return chosen.length?chosen:own.slice(0,FIG_MAX); };   // as escolhidas (valem para todos os baralhos); sem escolha: as primeiras que tem
@@ -5663,13 +5664,13 @@ function shopAvatars(mn){
     g.appendChild(t); });
 }
 function shopFigs(mn){                               // figurinhas: mandadas para o oponente durante a partida
-  mn.appendChild(el('div','shoptm',`<b>Figurinhas</b><br><small>Mande para o oponente durante a partida. ${FIG_PRICE.gold.toLocaleString('pt-BR')} de Ouro ou ${FIG_PRICE.cry} Cristais AMV cada. Escolha quais usar em Baralhos → Figurinhas (valem para todos os seus baralhos).</small>`));
+  mn.appendChild(el('div','shoptm',`<b>Figurinhas</b><br><small>Mande para o oponente durante a partida. Escolha quais usar em Baralhos → Figurinhas (valem para todos os seus baralhos).</small>`));
   const L=figList(); if(!L.length){ mn.appendChild(el('div','mempty','Nenhuma figurinha à venda agora.')); return; }
   const g=el('div','sgrid3'); mn.appendChild(g);
   L.forEach(x=>{ const own=ownFig(x.file), t=el('div','stile '+(own?'own':'holo')), im=figArt(el('div','im figshop'),x); t.appendChild(im);
-    t.appendChild(el('div','sprice', own?'✓ Sua':golds(FIG_PRICE.gold)));
+    const pr=figPrice(x); t.appendChild(el('div','sprice', own?'✓ Sua':(pr.gold?golds(pr.gold):crys(pr.cry))));
     t.onclick=()=>{ if(own){ toast('Você já tem esta figurinha. Escolha as suas em Baralhos → Figurinhas (valem para todos os baralhos).'); return; } if(!ACC.user){ toast('Entre na sua conta.'); return; }
-      buyCos('fig', x.file, 'Figurinha', ()=>figArt(el('div','bigfig'),x), FIG_PRICE); };
+      if(!pr.gold&&!pr.cry){ toast('Esta figurinha não está à venda.'); return; } buyCos('fig', x.file, 'Figurinha', ()=>figArt(el('div','bigfig'),x), pr); };
     g.appendChild(t); });
 }
 function shopBacks(mn){
@@ -5709,7 +5710,7 @@ function buyCos(kind, item, name, preview, price, after){
     ACC.profile.gold=data.total_gold; ACC.profile.crystals=data.total_crystals;
     if(kind==='avatar') COS.avatars.push(+item); else if(kind==='fig') (COS.figs=COS.figs||[]).push(item); else COS.backs.push(item);
     if(after) after(); closeModal(); vib([30,40,60]); toast(`${name} é seu!`); accChip(); shopRedraw(); spendFx(cur, price[cur]); };
-  row.appendChild(btn(golds(price.gold),'sbuy sec',go('gold'))); if(price.cry) row.appendChild(btn(crys(price.cry),'sbuy',go('cry')));   // avatar: só ouro
+  if(price.gold) row.appendChild(btn(golds(price.gold),'sbuy sec',go('gold'))); if(price.cry) row.appendChild(btn(crys(price.cry),'sbuy',go('cry')));   // avatar: só ouro
   box.appendChild(row); showModal(box); $('#modal').onclick=e=>{ if(e.target.id==='modal'){ $('#modal').onclick=null; closeModal(); } };
 }
 function buyCard(d, c, full, bundle){
