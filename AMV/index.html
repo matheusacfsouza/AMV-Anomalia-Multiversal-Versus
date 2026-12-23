@@ -1497,7 +1497,7 @@ function clashVals(p, att, q, tgt){                              // ATQ de batal
   { const a0=a, d0=d; a+=d0*att.equips.filter(k=>k.id===205).length; d+=a0*tgt.equips.filter(k=>k.id===205).length+1000*tgt.equips.filter(k=>k.id===211).length; }   // Bastão da Alegria: + ATQ do adversário · Manto da Retaliação: +1000 quando atacado
   if(att.id===5&&on(att)) a+=300;                                        // Tenshinhan - Kikoho
   if(tgt.id===7) d=Math.max(0,d-300);                           // Yamcha - Autodestruição
-  if(tgt.id===38&&on(tgt)) a=Math.max(0,a-500);                          // Antares - Magma vivo: quem ataca perde 500 na fase de dano
+  if(tgt.id===38&&on(tgt)&&!(att.id===71&&on(att)&&(!att.nt||G.okUid===att.uid))) a=Math.max(0,a-500);   // Antares - Magma vivo: quem ataca perde 500 (Ou Ken com Sem Truques ignora)
   const front = P(p).chars.indexOf(att)>=0 && FR(P(p).chars.indexOf(att))===P(q).chars.indexOf(tgt);   // Duplo Sentido: só contra a coluna da frente
   let ds = !on(att) ? 0 : DS_MASTER.has(att.id) ? Math.floor(d/2) : (front ? (DS[att.id]||0) : 0);   // Mestre do Duplo Sentido vale contra qualquer alvo; o Duplo Sentido comum só contra a coluna da frente
   if(ds && tgt.id===71 && on(tgt) && (!tgt.nt || G.okUid===tgt.uid)) ds=0;      // Ou Ken - Sem Truques: o Duplo Sentido não o afeta se ainda tiver o uso do turno
@@ -1714,7 +1714,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261222-210919';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261222-232028';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2011,6 +2011,8 @@ async function doAttack(p, att, tgt){
   }
   if(tgt && tgt.id===71 && on(tgt) && !tgt.nt && on(att) && (DS_MASTER.has(att.id) || (DS[att.id] && FR(P(p).chars.indexOf(att))===P(q).chars.indexOf(tgt)))){   // Ou Ken gasta o Sem Truques contra o Duplo Sentido
     tgt.nt=true; G.okUid=tgt.uid; log('Sem Truques! Ou Ken não é afetado pelo Duplo Sentido.'); toast('Sem Truques: sem efeito'); }
+  if(tgt && att.id===71 && on(att) && !att.nt && tgt.id===38 && on(tgt)){   // Ou Ken gasta o Sem Truques contra o Magma Vivo do Antares
+    att.nt=true; G.okUid=att.uid; log('Sem Truques! Ou Ken não é afetado pelo Magma Vivo.'); toast('Sem Truques: sem efeito'); }
   if(tgt){ const ry=(x,y)=>x.equips.some(k=>k.id===209)&&hasArq(y,'Dragão'), dv=ry(att,tgt)?[q,tgt]:ry(tgt,att)?[p,att]:null;   // Espada Ryuma: destrói o DRAGÃO antes do cálculo de dano
     if(dv){ log(`Espada Ryuma! ${dv[1].def.name} é destruído antes do cálculo de dano.`); toast('Espada Ryuma'); G.pow=true; const r=await sendVoid(dv[0],dv[1]); G.pow=false; render(); if(r!==false){ G.atkUid=null; render(); return; } }
     const ml=att.equips.filter(k=>k.id===210).length; if(ml){ tgt.mc=(tgt.mc|0)+ml; log(`Lâmina de Mathayus! ${tgt.def.name} recebe ${ml>1?ml+' contadores':'1 contador'} (-300 de ATQ cada).`); toast('Lâmina de Mathayus'); render(); } }
@@ -2384,7 +2386,8 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
       if(t){
         let ok;
         if(p===0||NET){ render(); const r=await pickTarget([t],{prompt:`Virem Cinzas: tocar em ${t.def.name.split(' - ')[0]} para destruir (seus outros Personagens também serão destruídos). Toque fora para recusar.`}); ok=!!r; }
-        else { const mine=chars(p).filter(x=>x!==c); ok = atkOf(1-p,t) >= mine.reduce((s,x)=>s+atkOf(p,x),0); }
+        else { const mine=chars(p).filter(x=>x!==c); ok = !(t.id===71&&on(t)&&!t.nt) && atkOf(1-p,t) >= mine.reduce((s,x)=>s+atkOf(p,x),0); }   // a máquina não gasta o Virem Cinzas no Ou Ken com Sem Truques disponível
+        if(ok && noTricks(t)){ render(); await activateFx(p,c,true); ok=false; }   // Ou Ken - Sem Truques: o Virem Cinzas inteiro não acontece
         if(ok){ render(); await activateFx(p,c,true); log(`Virem Cinzas! ${t.def.name} é destruído.`); await sendVoid(1-p,t);
           for(const m of chars(p).filter(x=>x!==c)){ await sendVoid(p,m); } log(`Antares destrói ${p?'os outros Personagens do oponente':'os seus outros Personagens'}.`); render(); }
       }
