@@ -738,9 +738,33 @@ img.cry{object-fit:contain;vertical-align:middle}
 .mtab{position:relative}.mtab.dot::after,.mrow.dot::after,.trc.dot::after{content:'';position:absolute;width:30px;height:30px;border-radius:50%;background:#e60012;border:4px solid #fff;box-shadow:0 2px 6px #000a}
 .mtab.dot::after{right:-4px;top:-6px}.mrow{position:relative}.mrow.dot::after{right:-10px;top:-10px}.trc.dot::after{right:8px;top:-8px}
 .mpts{font-size:40px;font-weight:900;color:#ffd84d;min-width:120px;text-align:right}.mpts.ok{color:#2ee66b}
-.rmvp{display:flex;align-items:center;gap:30px;width:900px;box-sizing:border-box;padding:24px 34px;margin:6px 0 14px;background:#141824f2;border:3px solid #ffd84d;border-radius:36px}
-.rmvp .im{width:190px;aspect-ratio:5/7;border-radius:14px;background-size:100% 100%;box-shadow:0 10px 24px #000;cursor:pointer;flex:none}
-.rmvp .tx{display:flex;flex-direction:column;gap:6px;text-align:left}.rmvp small{font-size:30px;color:#ffd84d;font-weight:800;text-transform:uppercase;letter-spacing:2px}.rmvp b{font-size:50px}.rmvp em{font-size:34px;color:#ffb3a0;font-style:normal}
+.rmvp{display:flex;flex-direction:column;align-items:center;gap:18px;margin:0}   /* carta destaque: centralizada, nome embaixo */
+.rmvp small{font-size:36px;color:#ffd84d;font-weight:800;text-transform:uppercase;letter-spacing:4px}
+.rmvp .im{width:300px;aspect-ratio:5/7;border-radius:18px;background-size:100% 100%;border:7px solid #ffd84d;box-shadow:0 0 56px #ffd84d55,0 14px 30px #000c;cursor:pointer;flex:none}
+.rmvp b{font-size:58px;line-height:1}
+.rsep{width:960px;height:3px;background:#ffffff22;margin:10px 0 0}
+.endbox{gap:22px;width:960px;max-width:960px}
+.endbox .big{margin:0}.endbox .big span{text-shadow:0 10px 0 #0007,0 18px 40px #000c;-webkit-text-stroke:5px #0006;paint-order:stroke fill;letter-spacing:2px}
+.endbox .rew{width:960px;padding:0;background:none;border:0;border-radius:0}
+.endbox .row{display:flex;gap:34px;width:960px;margin-top:20px}.endbox .row .btn{flex:1;margin:0}
+.btn.grn{background:linear-gradient(180deg,#5be36b,#1fa834 50%,#107a22);box-shadow:0 9px 0 #0a4d15,0 14px 22px #000a,inset 0 4px 0 #ffffff70}   /* verde: Revanche */
+.rrow{display:flex;align-items:center;gap:24px;width:960px;box-sizing:border-box;padding:14px 28px;border:5px solid #ffffff55;border-radius:32px;background:#0d0f15cc;text-align:left}   /* faixas do fim da partida */
+.rrow .ric{width:80px;height:80px;flex:none;border-radius:24px;border:5px solid #fff;box-shadow:0 7px 0 #0008;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:34px;font-weight:900;color:#fff;text-shadow:0 3px 0 #0007;background:linear-gradient(180deg,#ffb36b,#ff6a00 50%,#c43d00)}
+.rrow .ric img{width:52px;height:52px;display:block;filter:drop-shadow(0 3px 0 #0006)}
+.rrow.ev .ric{background:linear-gradient(180deg,#ff5468,#ee1132 50%,#c8001c)}
+.rrow.xp{background:#0f2a16cc;border-color:#4fe05a99}.rrow.xp .ric{background:linear-gradient(180deg,#b6ffbf,#2fd04a 50%,#0f7a22)}
+.rrow.gd{background:#2e2205cc;border-color:#ffc40099}.rrow .ric.gico{background:none;border:0;box-shadow:none;overflow:visible}.rrow .ric.gico img{width:80px;height:80px;max-width:none;margin:0;filter:none}
+.rrow .rtx{flex:1;min-width:0;font-size:38px;font-weight:800;line-height:1.2}.rrow .rtx small{display:block;font-size:28px;font-weight:400;color:#aab3c2}
+.rrow .rbig{font-size:60px;line-height:1;white-space:nowrap}.rrow .rbig small{font-size:34px}.rrow.xp .rbig{color:#6ff27c}.rrow.gd .rbig{color:#ffd23a}
+.rrow .rct{font-size:44px;color:#7fd0ff}
+.endbox .rlv{flex-direction:row;flex-wrap:wrap;justify-content:center;width:960px;padding:0;background:none;gap:24px}
+.endbox .rlv .lvl{font-size:38px;padding:4px 24px;border:5px solid #fff;border-radius:28px;background:linear-gradient(180deg,#ffe98a,#ffc400 50%,#e08a00);color:#3a2300;box-shadow:0 7px 0 #7a4b00}
+.endbox .rlv .xpbar{flex:1;width:auto;height:68px;border:7px solid #ffffffd9;border-radius:26px;background:#0d0f15;transform:skewX(-14deg);box-shadow:0 9px 0 #0b0d12}
+.endbox .rlv .xpbar i{background:linear-gradient(90deg,#8fe3ff,#5fe2c4 55%,#47e68a);box-shadow:inset 0 6px 0 #ffffff70,inset 0 -8px 0 #00000025}
+.endbox .rlv .xpbar::before{content:'';position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(118deg,#ffffff16 0 30px,transparent 30px 60px);pointer-events:none}
+.endbox .rlv .xpbar span{z-index:3;font-size:34px;transform:skewX(14deg);-webkit-text-stroke:4px #000;paint-order:stroke fill}
+.endbox .rlv .up{width:100%;text-align:center}
+.endbox .rmis{width:960px}.endbox .rew>.note{font-size:32px}
 .rew.rewc{gap:20px}
 .rlv{width:820px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 30px;background:#1f2636;border-radius:28px}
 .rlv .xpbar{width:100%}
@@ -1729,7 +1753,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261224-013225';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261224-013819';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -3805,12 +3829,13 @@ function endGame(winner, gaveUp){
     if(gaveUp) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">${gaveUp==='afk'?'Você não jogou no seu tempo e perdeu a partida.':'Você desistiu da partida.'}</span>`));
     if(oppLeft) box.appendChild(el('div','oleft',`<span style="font-size:40px;color:#bbb">${esc(oppName)} ${oppLeft==='desistiu'?'desistiu':'saiu da partida'}.</span>`));
     if(meLeft) box.appendChild(el('div','',`<span style="font-size:40px;color:#bbb">Sua conexão caiu por mais de 30 segundos.</span>`));
-    const mv=mvpOf(); if(mv && DEFS[mv.id]){ const c=el('div','rmvp'); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[mv.id].mini}")`; im.onclick=()=>bigCardView(DEFS[mv.id]); c.appendChild(im);
-      c.appendChild(el('div','tx',`<small>Carta destaque</small><b>${esc(DEFS[mv.id].name.split(' - ')[0])}</b><em>causou ${mv.n.toLocaleString('pt-BR')} de dano</em>`)); box.appendChild(c); }
+    const mv=mvpOf(); if(mv && DEFS[mv.id]){ const c=el('div','rmvp'); c.appendChild(el('small','','Carta destaque da partida')); const im=el('div','im'); im.style.backgroundImage=`url("${DEFS[mv.id].mini}")`; im.onclick=()=>bigCardView(DEFS[mv.id]); c.appendChild(im);
+      c.appendChild(el('b','',esc(DEFS[mv.id].name.split(' - ')[0]))); box.appendChild(c); }   // carta destaque centralizada, nome embaixo
+    box.appendChild(el('div','rsep'));
     const rw=el('div','rew'); rw.appendChild(el('div','note','Calculando XP...')); box.appendChild(rw);
-    const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe',()=>{ leaveMatch(); setTimeout(()=>{ if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); },IOS?400:0); }); if(tutRun && !net){ const home=()=>{ leaveMatch(); try{ history.replaceState({s:'home'},''); }catch(e){} titleScreen(); };
-      if(!ACC.user && SB){ box.appendChild(el('div','note','<b>Crie a sua conta</b> para guardar suas cartas, ganhar prêmios e jogar online.')); row.appendChild(btn('Criar conta','breathe',()=>{ home(); setTimeout(()=>authModal('signup'),300); })); row.appendChild(btn('Sair','sec',home)); }   // convidado: oferece criar a conta; Sair volta ao início
-      else row.appendChild(btn('Ir para o início','breathe',home)); } else { row.appendChild(again); row.appendChild(btn('Sair','sec',quitToModes)); } box.appendChild(row);   // tutorial: sem revanche, volta ao início
+    const row=el('div','row'); const ev0=EVT; const nmode=net&&NET.mv&&NET.mv.mode||'ranked'; const again=btn(net?(nmode==='private'?'Nova sala':'Jogar de novo'):'Revanche','breathe grn',()=>{ leaveMatch(); setTimeout(()=>{ if(net){ if(nmode==='private') privateMenu(); else rankedFlow(nmode); } else startFlow(ev0&&(ev0.wins|0)<evMax(ev0)?ev0:null); },IOS?400:0); }); if(tutRun && !net){ const home=()=>{ leaveMatch(); try{ history.replaceState({s:'home'},''); }catch(e){} titleScreen(); };
+      if(!ACC.user && SB){ box.appendChild(el('div','note','<b>Crie a sua conta</b> para guardar suas cartas, ganhar prêmios e jogar online.')); row.appendChild(btn('Sair','sec',home)); row.appendChild(btn('Criar conta','breathe grn',()=>{ home(); setTimeout(()=>authModal('signup'),300); })); }   // convidado: oferece criar a conta; Sair volta ao início
+      else row.appendChild(btn('Ir para o início','breathe grn',home)); } else { row.appendChild(btn('Sair','sec',quitToModes)); row.appendChild(again); } box.appendChild(row);   // tutorial: sem revanche, volta ao início
     if(net && nmode==='private' && !oppLeft && !meLeft) privRematch(box,row);   // sala privada: revanche com o mesmo amigo
     showModal(box);
     const rr=await reward; if(net && rr && rr.won!=null && rr.won!==won){ const bg=box.querySelector('.big span'); if(bg){ bg.textContent=rr.won?'VITÓRIA!':'DERROTA'; bg.style.color=rr.won?'#2ee66b':'#e60012'; } const ol=box.querySelector('.oleft'); if(ol && !rr.won) ol.innerHTML='<span style="font-size:40px;color:#bbb">A partida já tinha terminado: sua conexão ficou fora por mais de 30 segundos.</span>'; }   // vale o que o servidor registrou primeiro
@@ -3821,8 +3846,8 @@ function endGame(winner, gaveUp){
 function privRematch(box,row){                     // revanche na sala privada: os dois pedem, e uma sala nova abre sozinha
   const N0=NET, mv0=N0.mv, nm=esc(mv0.opp.nickname); let me=false, them=false, going=false;
   const st=el('div','note',''); box.insertBefore(st,row);
-  const b=btn('🔁 Revanche','breathe',()=>{ if(me) return; me=true; netSend({t:'rm'}); b.disabled=true; b.textContent='Esperando...'; st.textContent=them?'':`Esperando ${nm} aceitar a revanche...`; check(); });
-  row.insertBefore(b,row.firstChild);
+  const b=btn('🔁 Revanche','breathe grn',()=>{ if(me) return; me=true; netSend({t:'rm'}); b.disabled=true; b.textContent='Esperando...'; st.textContent=them?'':`Esperando ${nm} aceitar a revanche...`; check(); });
+  row.appendChild(b);   // Sair à esquerda, revanches à direita
   const start=async m2=>{ going=true; closeModal(); leaveMatch(); if(!history.state || history.state.s!=='game') nav('game'); if(IOS) await sleep(400); await netGo(m2); };
   const check=async()=>{ if(!me||!them||going) return; going=true; st.textContent='Abrindo uma sala nova...';
     if(mv0.side==='a'){ let r; try{ r=(await SB.rpc('room_create',{p_deck:loadDeck()})).data; }catch(e){}
@@ -3836,14 +3861,14 @@ function privRematch(box,row){                     // revanche na sala privada: 
         if(r&&r.ok&&r.match){ await start(r.match); return; } st.textContent='Não deu para entrar na sala nova. Use "Nova sala".'; } } })();
 }
 async function eventResult(rw, ev, won){              // vitória de evento: conta até 10 e mostra a carta do loot
-  const bx=el('div','ln'); rw.appendChild(bx);
-  if(!won){ bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${ev.wins|0}/${evMax(ev)}</b>`; return; }
-  if(!SB||!ACC.user){ bx.innerHTML='<span>Entre na sua conta para contar vitórias de evento.</span>'; return; }
+  const bx=el('div','rrow ev'), set=(t,r,sm)=>{ bx.innerHTML=`<i class="ric"><img src="Icones/Presente.png" alt=""></i><div class="rtx">${t}${sm?`<small>${sm}</small>`:''}</div>${r?`<b class="rct">${r}</b>`:''}`; }; rw.appendChild(bx);   // faixa do evento, como a da sequência
+  if(!won){ set(esc(ev.nome),`${ev.wins|0}/${evMax(ev)}`); return; }
+  if(!SB||!ACC.user){ set('Entre na sua conta para contar vitórias de evento.'); return; }
   try{ const {data}=await SB.rpc('event_win',{p_event:ev.id});
-    if(data&&data.ok){ ev.wins=data.wins; bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${data.wins}/${evMax(ev)}</b>`;
-      if(data.gift){ const c=el('div','ln','<span>🎁 Você ganhou o pacote do evento! Ele está esperando em Presentes.</span>'); rw.appendChild(c); loadGifts(); } }   // a carta só aparece ao abrir o pacote
-    else { if(data&&data.reason==='limite') ev.wins=evMax(ev); bx.innerHTML=`<span>${esc(ev.nome)}</span><b>${data&&data.reason==='limite'?`${evMax(ev)}/${evMax(ev)}`:data&&data.reason==='fora_do_horario'?'Evento encerrado':'Não contou'}</b>`; }
-  }catch(e){ bx.innerHTML='<span>Sem conexão: a vitória do evento não foi contada.</span>'; }
+    if(data&&data.ok){ ev.wins=data.wins; set(esc(ev.nome),`${data.wins}/${evMax(ev)}`, data.gift?'Você ganhou o pacote do evento! Ele está esperando em Presentes.':'');
+      if(data.gift) loadGifts(); }   // a carta só aparece ao abrir o pacote
+    else { if(data&&data.reason==='limite') ev.wins=evMax(ev); set(esc(ev.nome),data&&data.reason==='limite'?`${evMax(ev)}/${evMax(ev)}`:data&&data.reason==='fora_do_horario'?'Evento encerrado':'Não contou'); }
+  }catch(e){ set('Sem conexão: a vitória do evento não foi contada.'); }
 }
 function saveStreakBox(rw, r){                      // perdeu a sequência: pode pagar 20 de ouro por vitória para salvar
   const n=r.lost_streak, cost=r.save_cost||20*n, box=el('div','savest');
@@ -3887,16 +3912,15 @@ function showReward(rw, r){                         // fim de partida (modelo C)
   if(r.forfeit){ rw.appendChild(el('div','note','Quem desiste não ganha XP nem Ouro.'));
     if(r.lost_streak>=2) saveStreakBox(rw,r); else if(r.prevStreak>=2) rw.appendChild(el('div','note','Sua sequência de vitórias acabou.')); if(!r.guest) setTimeout(()=>misLine(rw),300); return; }
   const lv=el('div','rlv'); rw.appendChild(lv);                                   // retângulo largo: o nível subindo
-  const tags=el('div','rtags'); rw.appendChild(tags);
-  tags.appendChild(el('div','rtag xp',`<b>+${r.total.toLocaleString('pt-BR')}</b><small>XP</small>`));
-  const gt=el('div','rtag gd',`${GOLD_SVG}<b>+${(r.gold|0).toLocaleString('pt-BR')}</b><small>Ouro</small>`); tags.appendChild(gt);
+  const chips=[`${r.base===100?'Vitória':'Derrota'} +${r.base}`, ...(r.tags||[])]; if(r.mult>1) chips.push(`Multiplicador ×${r.mult}`); if(r.streak_xp) chips.push(`Sequência +${r.streak_xp}`);
+  rw.appendChild(el('div','rrow xp',`<i class="ric">XP</i><div class="rtx">Experiência<small>${chips.map(esc).join(' · ')}</small></div><b class="rbig">+${r.total.toLocaleString('pt-BR')} <small>XP</small></b>`));   // faixas longas: XP verde, Ouro amarelo
+  const gt=el('div','rrow gd',`<i class="ric gico">${GOLD_SVG}</i><div class="rtx">Ouro${r.streak_gold?`<small>Sequência +${r.streak_gold}</small>`:''}</div><b class="rbig">+${(r.gold|0).toLocaleString('pt-BR')} <small>Ouro</small></b>`); rw.appendChild(gt);
   if(r.gold && !r.guest) setTimeout(()=>{ if(!gt.isConnected) return; const q=stageRectS(gt); flyCoins({x:q.x+q.w/2,y:q.y+q.h/2},r.gold,'gold'); },900);
-  const chips=[`${r.base===100?'Vitória':'Derrota'} +${r.base}`, ...(r.tags||[])]; if(r.mult>1) chips.push(`Multiplicador ×${r.mult}`);
-  rw.appendChild(el('div','rchips',chips.map(t=>`<span>${esc(t)}</span>`).join('')));
-  if(r.streak_pct>0) rw.appendChild(el('div','rofs',`<i class="fire">🔥<em>${r.streak}</em></i><div><b>${r.streak} vitórias seguidas</b><small>Bônus de +${r.streak_pct}% de XP e Ouro: +${r.streak_xp} XP${r.streak_gold?` · +${r.streak_gold} de Ouro`:''}</small></div>`));
+  const fire='<i class="ric fi"><img src="Icones/Chama.png" alt=""></i>';
+  if(r.streak_pct>0) rw.appendChild(el('div','rrow',`${fire}<div class="rtx">${r.streak} vitórias seguidas<small>Bônus de +${r.streak_pct}% de XP e Ouro</small></div>`));
   else if(r.lost_streak>=2) saveStreakBox(rw,r);
   else if(r.base===25 && r.streak===0 && r.prevStreak>=2) rw.appendChild(el('div','note','Sua sequência de vitórias acabou.'));
-  else if(r.base===100 && r.streak===1) rw.appendChild(el('div','rofs dim','<i class="fire">🔥<em>1</em></i><div><b>Ofensiva começou</b><small>Vença a próxima para ganhar +5% de XP e Ouro</small></div>'));
+  else if(r.base===100 && r.streak===1) rw.appendChild(el('div','rrow',`${fire}<div class="rtx">Ofensiva começou<small>Vença a próxima para ganhar +5% de XP e Ouro</small></div>`));
   if(r.guest){ lv.appendChild(el('div','note','Crie uma conta para salvar seu progresso.')); if(SB) lv.appendChild(btn('Criar conta','',()=>{ quitToModes(); setTimeout(()=>authModal('signup'),300); })); return; }
   setTimeout(()=>misLine(rw),300);
   const a=levelInfo(r.xp_before), b=levelInfo(r.xp_after);
