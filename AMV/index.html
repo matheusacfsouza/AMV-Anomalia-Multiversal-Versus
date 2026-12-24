@@ -1256,6 +1256,12 @@ img.cry{object-fit:contain;vertical-align:middle}
 .stb{position:absolute;left:0;right:0;bottom:-26px;display:flex;justify-content:center;gap:7px;z-index:4;pointer-events:none}
 .sti{width:54px;height:54px;box-sizing:border-box;border-radius:50%;border:4px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:37px;font-weight:900;line-height:1;box-shadow:0 4px 0 #0008}
 .sti.ng{background:linear-gradient(180deg,#ff5468,#ee1132 50%,#c8001c)}.sti.dr{background:linear-gradient(180deg,#5be36b,#1fa834 50%,#107a22)}.sti.ct{background:linear-gradient(180deg,#c9a0ff,#8a3dff 50%,#5a17c0)}.sti svg{width:40px;height:40px;display:block}
+
+.stb{pointer-events:auto}.stb .sti{cursor:pointer}
+.sbal{position:absolute;z-index:200;width:440px;box-sizing:border-box;background:#000;border:5px solid #ffd23a;border-radius:26px;padding:16px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 9px 0 #0b0d12,0 16px 30px #000c;color:#fff;text-align:left;pointer-events:none}   /* legenda dos símbolos: título amarelo, explicação branca */
+.sbal::after{content:'';position:absolute;left:var(--ax,50%);bottom:-26px;transform:translateX(-50%);border:13px solid transparent;border-top-color:#ffd23a}.sbal.dn::after{bottom:auto;top:-26px;border-top-color:transparent;border-bottom-color:#ffd23a}
+.sbal .r{display:flex;align-items:center;gap:14px;line-height:1.15}.sbal b{display:block;font-size:27px;font-weight:800;color:#ffd23a}.sbal small{display:block;font-size:22px;font-weight:500;color:#fff}
+.sbal .sti{width:46px;height:46px;flex:none;font-size:30px;border-width:3px}.sbal .sti svg{width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -1765,7 +1771,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261224-181415';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261224-191533';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2866,6 +2872,29 @@ const ARW_UP='<i><svg viewBox="1 1 10 12"><path d="M6 1L11 7H7.8V13H4.2V7H1z" fi
 const ICO_NEG='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-width="2.3"/><path d="M5.9 5.9l12.2 12.2" stroke="#fff" stroke-width="2.3"/></svg>';   // sem habilidades
 const ICO_NOATK='<svg viewBox="0 0 24 24"><g fill="#fff" transform="translate(12 12) scale(.86) translate(-12 -12)"><path d="M12 4.2l1.5 2.6v8h-3v-8z"/><rect x="8.6" y="14.4" width="6.8" height="1.6" rx=".8"/><circle cx="8.8" cy="15.2" r="1.1"/><circle cx="15.2" cy="15.2" r="1.1"/><rect x="11.25" y="15.8" width="1.5" height="2.8"/><circle cx="12" cy="19" r="1.4"/></g><circle cx="12" cy="12" r="8.6" fill="none" stroke="#fff" stroke-width="2.3"/><path d="M5.9 5.9l12.2 12.2" stroke="#fff" stroke-width="2.3"/></svg>';   // não pode atacar
 const ICO_DIR='<svg viewBox="0 0 24 24"><g fill="#fff" transform="translate(12 12) scale(1.12) translate(-12 -12.3)"><path d="M12 4.2l1.5 2.6v8h-3v-8z"/><rect x="8.6" y="14.4" width="6.8" height="1.6" rx=".8"/><circle cx="8.8" cy="15.2" r="1.1"/><circle cx="15.2" cy="15.2" r="1.1"/><rect x="11.25" y="15.8" width="1.5" height="2.8"/><circle cx="12" cy="19" r="1.4"/></g></svg>';   // ataque direto
+function tipRows(p,c){                          // legenda dos círculos da carta, do ponto de vista de quem olha
+  const R=[], col=P(p).chars.indexOf(c), n=c.cnt|0, f=col>=0?P(1-p).chars[FR(col)]:null;
+  if(c.def.kind==='char' && canDirect(c)) R.push([ICO_DIR,'dr','Ataque direto','Pode atacar o oponente diretamente']);
+  if(c.neg) R.push([ICO_NEG,'ng','Sem habilidades','Até o fim do turno']);
+  if(c.def.kind==='char'){ let w='';
+    if(ma18Lock(p,c)&&f) w=p===0?`${f.def.name}, do oponente, está na coluna da frente`:`Seu Personagem ${f.def.name} está na coluna da frente`;
+    else if(hiLock(c)) w='Limite de Altura: Personagens de 4 estrelas ou mais não atacam';
+    else if(c.equips.some(k=>k.id===213)) w='Está com a Tornozeleira Pesada';
+    if(w) R.push([ICO_NOATK,'ng','Não pode atacar',w]); }
+  if(c.def.counter||c.id===241){ const t={48:`${p===0?'Os Personagens do oponente perdem':'Seus Personagens perdem'} 200 de ATQ por marcador (−${200*n})`,70:`Ganha +500 de ATQ por marcador (+${500*n})`,241:`Personagens "Sangue Negro" ganham +200 de ATQ por marcador (+${200*n})`}[c.id]||'';
+    R.push([String(n),'ct',`${n} ${n===1?'marcador':'marcadores'}`,t]); }
+  return R;
+}
+function tipShow(st,p,c){                         // balão acima dos círculos; fecha ao tocar em qualquer outro lugar
+  tipHide(); const g=GL(), R=tipRows(p,c); if(!g||!R.length) return;
+  const b=el('div','sbal',R.map(([ic,k,t,d])=>`<div class="r"><div class="sti ${k}">${ic}</div><div><b>${t}</b>${d?`<small>${esc(d)}</small>`:''}</div></div>`).join('')); g.appendChild(b);
+  const gr=g.getBoundingClientRect(), k=gr.width/1080, sr=st.getBoundingClientRect(), cx=(sr.left+sr.width/2-gr.left)/k, ty=(sr.top-gr.top)/k, by=(sr.bottom-gr.top)/k;
+  const w=b.offsetWidth, h=b.offsetHeight, x=Math.max(12,Math.min(1068-w,cx-w/2)), up=ty-h-26>150;
+  b.style.left=x+'px'; b.style.top=(up?ty-h-26:by+26)+'px'; b.style.setProperty('--ax',(cx-x)+'px'); b.classList.toggle('dn',!up);
+  setTimeout(()=>document.addEventListener('pointerdown',tipHide,{once:true,capture:true}),0);
+}
+function tipHide(){ document.querySelectorAll('.sbal').forEach(x=>x.remove()); }
+function tipOn(st,p,c){ st.onpointerdown=e=>e.stopPropagation(); st.onclick=e=>{ e.stopPropagation(); e.preventDefault(); tipShow(st,p,c); }; }
 function setChip(ch, v, base){                 // amarelo = normal, verde ATQ↑ = bônus, vermelho ATQ↓ = redução
   ch.classList.toggle('up', v>base); ch.classList.toggle('down', v<base);
   ch.innerHTML=(v>base?ARW_UP:v<base?ARW_DN:'')+`<b>${v}</b>`;   // seta à esquerda, da altura dos números
@@ -3580,7 +3609,7 @@ function render(){
           if(c.neg) st.appendChild(el('div','sti ng',ICO_NEG));
           if(ma18Lock(p,c)||hiLock(c)||c.equips.some(k=>k.id===213)) st.appendChild(el('div','sti ng',ICO_NOATK));
           if(c.def.counter) st.appendChild(el('div','sti ct',String(c.cnt|0)));
-          if(st.childNodes.length) ce.appendChild(st); }
+          if(st.childNodes.length){ tipOn(st,p,c); ce.appendChild(st); } }
         if(c.tempCtl) ce.appendChild(el('div','chip tag2','CONTROLADA'));   // contador do efeito acumulado
         if(c.attacked && p===G.turn && c.uid!==G.atkUid) ce.classList.add('dim');   // só apaga quem já atacou NESTE turno
         if(p===0 && canAct() && G.phase!=='end' && actionsFor(0,c,'field').some(a=>!a.reason)) ce.classList.add('glow');
@@ -3598,7 +3627,7 @@ function render(){
   // campo (um só, compartilhado)
   const fo = P(0).field ? [0,P(0).field] : (P(1).field ? [1,P(1).field] : null);
   const zf=zone(frag,FIELD[0],FIELD[1],FIELD_W,FIELD_H,'Poder',true); zf.dataset.drop='f';
-  if(fo){ zf.textContent=''; const ce=cardEl(fo[1],fo[0],'field'); zf.appendChild(ce); if(fo[1].used) ce.classList.add('dim'); else if(canAct() && actionsFor(0,fo[1],'field').some(a=>!a.reason)) ce.classList.add('glow'); if(fo[0]===1) ce.appendChild(el('div','chip tag','OPON.')); if(fo[1].id===241){ const st=el('div','stb'); st.appendChild(el('div','sti ct',String(fo[1].cnt|0))); ce.appendChild(st); } }
+  if(fo){ zf.textContent=''; const ce=cardEl(fo[1],fo[0],'field'); zf.appendChild(ce); if(fo[1].used) ce.classList.add('dim'); else if(canAct() && actionsFor(0,fo[1],'field').some(a=>!a.reason)) ce.classList.add('glow'); if(fo[1].id===241){ const st=el('div','stb'); st.appendChild(el('div','sti ct',String(fo[1].cnt|0))); tipOn(st,fo[0],fo[1]); ce.appendChild(st); } }
 
   // mão do oponente
   const oh=P(1).hand.length;
