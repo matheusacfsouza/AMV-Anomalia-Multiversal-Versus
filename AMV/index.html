@@ -1765,7 +1765,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261224-175919';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261224-181118';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1925,8 +1925,9 @@ const A = {
   async field(p, c){ const pl=P(p); if(fGuard(p)) return; const tr={x:FIELD[0],y:FIELD[1],w:FIELD_W,h:FIELD_H}, fx=!window.__NOFX; let gh=null;   // entra igual aos Apoiadores (Personagem 4★)
     if(fx) gh=await dropIn(p,c,null,tr,3); else if(G.drop!==c.uid) await playFromHand(p,c,tr);
     { const al=altarOn(), ow=al?[0,1].find(x=>P(x).field===al):null;   // Altar do Sangue Negro: 1x por turno, não é substituído pelo oponente (o dono envia 1 carta da mão ao Vazio)
-      if(al && ow!==p && al.altT!==G.turnNo && P(ow).hand.length){ al.altT=G.turnNo; const h=P(ow).hand; let t=[...h].sort((a,b)=>(STARS[a.id]||1)-(STARS[b.id]||1))[0];
-        if(ow===0||NET){ render(); t=await asOwner(ow,()=>chooseFromList('Altar do Sangue Negro não é substituído: escolha 1 carta da sua mão para enviar ao Vazio',h.slice()))||t; }
+      if(al && ow!==p && al.altT!==G.turnNo && P(ow).hand.some(isSN)){ al.altT=G.turnNo; const h=P(ow).hand.filter(isSN);   // só uma carta "Sangue Negro" da mão
+        let t=[...h].sort((a,b)=>(STARS[a.id]||1)-(STARS[b.id]||1))[0];
+        if(ow===0||NET){ render(); t=await asOwner(ow,()=>chooseFromList('Altar do Sangue Negro não é substituído: escolha 1 carta "Sangue Negro" da sua mão para enviar ao Vazio',h.slice()))||t; }
         if(gh) gh.remove(); detach(pl,c); pl.void.push(c); render(); await handToPile(ow,t,'void'); log(`${c.def.name} não substitui o Altar do Sangue Negro: ${t.def.name} vai da mão para o Vazio.`); toast('Altar do Sangue Negro resiste'); render(); return; } } G.repl=true; try{ for(const x of [0,1]) if(P(x).field) await sendVoid(x,P(x).field); } finally{ G.repl=false; } detach(pl,c); pl.field=c; c.cnt=0; if(fx){ G.settle=c.uid; render(); await landFx(p,null,c,gh,tr,3); } log(`${p?'Oponente ativa':'Você ativa'} ${c.def.name}.`); render(); },
   async support(p, c, slot){ const pl=P(p); const si=(slot!=null&&!pl.powers[slot])?slot:freeIdx(pl.powers), tr={x:POS[p].powers[si][0],y:POS[p].powers[si][1],w:PW,h:PH}, fx=!window.__NOFX;   // entra igual a um Personagem 4★
     let gh=null; if(fx) gh=await dropIn(p,c,si,tr,3); else if(G.drop!==c.uid) await playFromHand(p,c,tr); detach(pl,c); pl.powers[si]=c; if(fx){ G.settle=c.uid; render(); await landFx(p,si,c,gh,tr,3); } log(`${p?'Oponente coloca':'Você coloca'} ${c.def.name} em campo.`); render(); },
@@ -2601,9 +2602,9 @@ async function vanish_raw(uid, owner){ const e=document.querySelector(`[data-uid
 async function sendVoid(owner, inst){ if(!inst) return;
   if(!G.cost && inst.def && inst.def.kind==='char' && [0,1].some(x=>P(x).chars.includes(inst)) && survive(inst)){ await couPay(); render(); return false; }   // destruição por efeito: Like a Virgin (Mara Donna) e Bate Mais (Mellivoro) valem aqui também (custo não conta)
   if(!G.cost && P(owner).field===inst && fGuard(G.turn|0)){ log('Ryomen, Mestre dos Territórios: o Campo não pode ser destruído.'); render(); return false; }   // Ryomen protege o Campo dos efeitos do oponente
-  if(!G.cost && !G.repl && P(owner).field===inst && inst.id===241 && inst.altT!==G.turnNo && P(owner).hand.length){ inst.altT=G.turnNo;   // Altar do Sangue Negro: 1x por turno, no lugar de ser destruído, envia 1 carta da mão ao Vazio
-    const h=P(owner).hand; let t=[...h].sort((a,b)=>(STARS[a.id]||1)-(STARS[b.id]||1))[0];
-    if(owner===0||NET){ render(); t=await asOwner(owner,()=>chooseFromList('Altar do Sangue Negro não é destruído: escolha 1 carta da sua mão para enviar ao Vazio',h.slice()))||t; }
+  if(!G.cost && !G.repl && P(owner).field===inst && inst.id===241 && inst.altT!==G.turnNo && P(owner).hand.some(isSN)){ inst.altT=G.turnNo;   // Altar do Sangue Negro: 1x por turno, no lugar de ser destruído, envia 1 carta da mão ao Vazio
+    const h=P(owner).hand.filter(isSN); let t=[...h].sort((a,b)=>(STARS[a.id]||1)-(STARS[b.id]||1))[0];   // só uma carta "Sangue Negro" da mão
+    if(owner===0||NET){ render(); t=await asOwner(owner,()=>chooseFromList('Altar do Sangue Negro não é destruído: escolha 1 carta "Sangue Negro" da sua mão para enviar ao Vazio',h.slice()))||t; }
     await handToPile(owner,t,'void'); log(`Altar do Sangue Negro não é destruído: ${t.def.name} vai da mão para o Vazio.`); toast('Altar do Sangue Negro resiste'); render(); return false; }
   const bd=inst.id===176 && !G.cost && P(owner).chars.includes(inst) && on(inst); await vanish(inst.uid, owner); toVoid(P(owner),inst); render(); if(bd) await baldrGone(inst.own!=null?inst.own:owner, inst); }
 async function baldrGone(p, c){   // Baldr - Adeus meu Amigo: destruído e enviado ao Vazio, pode invocar Odin da mão (Odin ganha 500 de ATQ)
