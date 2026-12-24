@@ -1765,7 +1765,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261224-181118';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261224-181415';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -1828,7 +1828,7 @@ function atkOf(p, inst){
   a += 500 * inst.equips.filter(k=>k.id===177).length - 1000 * inst.equips.filter(k=>k.id===178).length;   // Espada de Baldr +500 · Gungnir -1000
   if(inst.id===180 && on(inst) && ownPl(inst,P(p)).void.some(c=>c.id===176)) a += 500;   // Hodr - Armadilha Perfeita
   if(isFC(inst) && P(p).chars.includes(inst)) a += 500 * chars(p).reduce((t,x)=>t+x.equips.filter(k=>k.id===165).length,0);   // Ferramenta Com Numeração Raspada: +500 em todos os "Facção Criminosa" do seu lado
-  { const al=altarOn(); if(al && P(p).field===al && isSN(inst) && P(p).chars.includes(inst)) a += 200*(al.cnt|0); }   // Altar do Sangue Negro: +200 por marcador nos "Sangue Negro" do dono do Altar
+  { const al=altarOn(); if(al && isSN(inst) && P(p).chars.includes(inst)) a += 200*(al.cnt|0); }   // Altar do Sangue Negro: +200 por marcador em todos os Personagens "Sangue Negro" em campo, dos dois lados
   a += inst.perm||0;   // Cidadão Trabalhador: bônus permanente
   for(const k of inst.equips) if(k.def.elTool) a += 200 * chars(p).filter(x=>x.def.el===k.def.elTool).length;   // Ferramentas de tipo: +200 por Personagem do tipo no seu campo                                                 // Kaioken: +400 cada (pode ter vários)
   a += inst.boost||0;                                                            // Kaioken aumentado 4x: +1000 até o fim do turno
@@ -4357,7 +4357,7 @@ async function botTurn(){
   { const cur=fieldOn(); c=hand(241);
     if(c && !(cur&&cur===pl.field) && !fGuard(p) && [...pl.hand,...chars(p)].filter(x=>x.def.kind==='char'&&isSN(x)).length>=2){ await A.field(p,c); if(!await pause(800)) return; }
     c=hand(240); if(c && freeP() && altarOn() && !supports(p).some(x=>x.id===240)){ await A.support(p,c); if(!await pause(700)) return; }
-    c=hand(243); if(c && altarOn() && altarOn()===pl.field){ await A.gota(p,c); if(!await pause(800)) return; }
+    c=hand(243); if(c && altarOn() && chars(p).some(isSN) && chars(p).filter(isSN).length>=chars(1-p).filter(isSN).length){ await A.gota(p,c); if(!await pause(800)) return; }   // o bônus do Altar vale para os dois lados: só põe marcador se tiver mais "Sangue Negro"
     c=hand(244); { const sf=chars(p).filter(isSN).sort((a,b)=>(STARS[a.id]||1)-(STARS[b.id]||1))[0], best=pl.void.filter(isSN).sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0];   // Invocação de Sangue: troca o Sangue Negro mais fraco do campo por um melhor do Vazio
       if(c && sf && best && (STARS[best.id]||1)>(STARS[sf.id]||1)){ await A.invSangue(p,c,sf); if(!await pause(800)) return; } } }
   // 4) Invocar Personagens
