@@ -1727,7 +1727,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261223-195237';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261223-235218';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2872,13 +2872,13 @@ function timerStart(){ if(G){ G.tEnd=Date.now()+TURN_MS; G.tOut=false; G.acted=f
 const FIGA={w:380,h:260,top:150,x:[14,686]}, FIG_CD=15000;   // área da figurinha: embaixo do avatar (eu à esquerda, oponente à direita)
 const FIG_OK=f=>typeof f==='string' && /^Artes\/Figurinhas\/[^\/"<>]+$/.test(f);
 const figList=()=>(ARS&&Array.isArray(ARS.figurinhas)?ARS.figurinhas:[]).filter(x=>x&&FIG_OK(x.file));
-const FIG_PRICE={gold:1000,cry:10}, FIG_MAX=9;      // figurinhas: compradas na Loja (Cosméticos), até 6 escolhidas que valem para todos os baralhos
+const FIG_PRICE={gold:1000,cry:10}, FIG_MAX=9;      // figurinhas: compradas na Loja (Cosméticos), até 9 escolhidas que valem para todos os baralhos
 const figSel=()=>{ try{ const v=JSON.parse(localStorage.getItem(dkKey('figs'))||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } };
 function figSelSave(L){ try{ localStorage.setItem(dkKey('figs'),JSON.stringify(L)); }catch(e){} if(SB&&ACC.user) SB.rpc('save_figs',{p_figs:L}).then(()=>{},()=>{}); }   // salva na conta
 const figPrice=x=>({gold:x&&x.ouro!=null?(+x.ouro|0):1000, cry:x&&x.cristais!=null?(+x.cristais|0):10});   // preço definido no Arsenal (0 = não vende nessa moeda)
 const ownFig=f=>!!(typeof COS!=='undefined'&&COS&&(COS.figs||[]).includes(f));
 const figMine=()=>{ const own=figList().filter(x=>ownFig(x.file)), sel=figSel();
-  const chosen=sel.map(f=>own.find(x=>x.file===f)).filter(Boolean); return chosen.length?chosen:own.slice(0,FIG_MAX); };   // na ordem escolhida (1 a 9)   // as escolhidas (valem para todos os baralhos); sem escolha: as primeiras que tem
+  const chosen=sel.map(f=>own.find(x=>x.file===f)).filter(Boolean); if(own.length && chosen.length<sel.length) figSelSave(chosen.map(x=>x.file)); return chosen.length?chosen:own.slice(0,FIG_MAX); };   // figurinha tirada do Arsenal sai da escolha e libera a vaga   // na ordem escolhida (1 a 9)   // as escolhidas (valem para todos os baralhos); sem escolha: as primeiras que tem
 function figArt(box,x){ const z=Math.max(20,Math.min(400,+(x&&x.z)||+(x&&x.s)||100))/100, dx=Math.max(-100,Math.min(100,+(x&&x.x)||0)), dy=Math.max(-100,Math.min(100,+(x&&x.y)||0));   // enquadramento do Arsenal: zoom e posição dentro da área
   const i=el('div','figim'); i.style.cssText=`background-image:url("${vq(x.file)}");transform:translate(${dx}%,${dy}%) scale(${z})`; box.appendChild(i); return box; }
 const FIGB=document.createElement('button'); FIGB.className='figb'; FIGB.innerHTML='💬'; setTimeout(()=>GL().appendChild(FIGB),0);
@@ -5354,7 +5354,7 @@ function deckEdit(id, isNew){                         // montagem: cartas do bar
       t.onclick=()=>{ if(!ownBack(i)){ toast(`Verso ${b.n}: compre na Loja → Cosméticos.`); return; } back=i; closeModal(); sfx('click'); }; bw.appendChild(t); });
     box.appendChild(bw); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); }));
   let figs=figSel();
-  const figB=btn('💬 Figurinhas','sec',()=>{ const own=figList().filter(x=>ownFig(x.file)), box=el('div','mbox'); box.appendChild(el('div','xres','<b>Suas figurinhas</b>')); box.appendChild(el('div','note fignote',`Escolha até ${FIG_MAX} para usar nas partidas. <b>As figurinhas escolhidas valem para todos os seus baralhos</b>, diferente do verso e da capa, que mudam de baralho para baralho.`));
+  const figB=btn('💬 Figurinhas','sec',()=>{ const own=figList().filter(x=>ownFig(x.file)), box=el('div','mbox'); figs=figMine().filter(x=>figSel().includes(x.file)).map(x=>x.file);   // só conta as que ainda existem no jogo box.appendChild(el('div','xres','<b>Suas figurinhas</b>')); box.appendChild(el('div','note fignote',`Escolha até ${FIG_MAX} para usar nas partidas. <b>As figurinhas escolhidas valem para todos os seus baralhos</b>, diferente do verso e da capa, que mudam de baralho para baralho.`));
     if(!own.length){ box.appendChild(el('div','note','Você ainda não tem figurinhas. Compre na Loja → Cosméticos → Figurinhas.')); box.appendChild(btn('Fechar','sec',closeModal)); showModal(box); return; }
     const g=el('div','pickgrid figpg'), tl={};
     const num=()=>own.forEach(x=>{ const t=tl[x.file], i=figs.indexOf(x.file); t.classList.toggle('sel',i>=0); let b=t.querySelector('.fgn9'); if(i<0){ if(b) b.remove(); return; } if(!b){ b=el('b','fgn9'); t.appendChild(b); } b.textContent=String(i+1); });   // número da ordem, como nas cartas preferidas do perfil
