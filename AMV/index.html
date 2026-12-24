@@ -236,7 +236,7 @@ html,body{margin:0;height:100%;background:#050505;overflow:hidden;touch-action:m
 .btn.figb{position:absolute;left:24px;top:152px;width:110px;height:110px;padding:0;margin:0;border-width:5px;border-radius:22px;z-index:6;display:none;font-size:54px;line-height:1}   /* padrão dos botões, vermelho como o Menu */.btn.figb.on{display:block}.figb.used{opacity:.6;filter:grayscale(.8)}.figb b{font-size:46px}
 .figgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:20px 0;max-height:1100px;overflow:auto}.figi{aspect-ratio:38/26;border:none;border-radius:20px;background:#ffffff0d center/contain no-repeat;cursor:pointer}
 .figgrid.figpanel,.pickgrid.figpg{width:900px;box-sizing:border-box;padding:24px;border-radius:28px;border:3px solid #ffffff22;background:repeating-linear-gradient(135deg,#ffffff0e 0 1.5px,#0000 1.5px 17px),radial-gradient(90% 60% at 50% 45%,#2a2a2a 0%,#111 55%,#000 90%)}.figi:active{transform:scale(.92)}
-.figim{position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none}.figi{position:relative;overflow:hidden}.figpop{position:absolute;z-index:60;overflow:hidden;pointer-events:none;background:#0d0f15 center/contain no-repeat;box-sizing:content-box;border:6px solid #ffffffd9;margin:-6px 0 0 -6px;border-radius:26px;box-shadow:0 10px 0 #0b0d12,0 16px 26px #000c;animation:figin 2.8s ease forwards}
+.figim{position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none}.figi{position:relative;overflow:hidden}.figpop{position:absolute;z-index:60;overflow:hidden;pointer-events:none;background:transparent center/contain no-repeat;box-sizing:content-box;border:6px solid #ffffffd9;margin:-6px 0 0 -6px;border-radius:26px;box-shadow:0 10px 0 #0b0d12,0 16px 26px #000c;animation:figin 2.8s ease forwards}
 @keyframes figin{0%{transform:scale(.2) rotate(-12deg);opacity:0}12%{transform:scale(1.12) rotate(4deg);opacity:1}20%{transform:scale(1) rotate(0)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9) translateY(-40px)}}
 .rksc{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;padding:40px 40px 60px!important;gap:22px;background:linear-gradient(180deg,#1a1240,#0b0b1e)}
 .rktop{display:flex;justify-content:space-between;align-items:center}.rkback{width:110px;height:110px;padding:0;flex:none;display:flex;align-items:center;justify-content:center;border-radius:28px;border:4px solid #ffffffd9;background:linear-gradient(180deg,#ff5468,#ee1132 48%,#c8001c);box-shadow:0 8px 0 #7c0013,inset 0 4px 0 #ffffff60;color:#fff;cursor:pointer}.rkback svg{width:60px;height:60px}.rkback:active{transform:translateY(6px);box-shadow:0 2px 0 #7c0013}
@@ -1246,7 +1246,8 @@ img.cry{object-fit:contain;vertical-align:middle}
 .mrow.mmis .mpts{flex:none;width:150px;height:104px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:900;line-height:1;min-width:0;text-align:center}
 .mrow.mmis .mpts small{font-size:22px;margin-top:6px}
 
-.figi,.figpk{border:5px solid #ffffffd9!important;border-radius:22px!important;box-shadow:0 8px 0 #0b0d12,0 12px 20px #000a!important;background-color:#0d0f15!important;box-sizing:content-box!important}   /* a borda fica por fora: a imagem mantém a proporção e não sobram faixas */   /* figurinhas com a borda branca e o relevo dos botões */
+.figi,.figpk{border:5px solid #ffffffd9!important;border-radius:22px!important;box-shadow:0 8px 0 #0b0d12,0 12px 20px #000a!important;background-color:transparent!important;box-sizing:content-box!important}
+.figi .figim,.figpk .figim,.figpop .figim{inset:-2px}   /* sem fiozinho escuro entre a borda e a imagem */   /* a borda fica por fora: a imagem mantém a proporção e não sobram faixas */   /* figurinhas com a borda branca e o relevo dos botões */
 .figpk.sel{box-shadow:0 8px 0 #0b0d12,0 0 0 5px #ffd84d,0 12px 20px #000a!important}
 </style>
 </head>
@@ -1756,7 +1757,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261224-030935';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261224-031411';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
