@@ -1262,6 +1262,11 @@ img.cry{object-fit:contain;vertical-align:middle}
 .sbal::after{content:'';position:absolute;left:var(--ax,50%);bottom:-26px;transform:translateX(-50%);border:13px solid transparent;border-top-color:#ffd23a}.sbal.dn::after{bottom:auto;top:-26px;border-top-color:transparent;border-bottom-color:#ffd23a}
 .sbal .r{display:flex;align-items:center;gap:14px;line-height:1.15}.sbal b{display:block;font-size:27px;font-weight:800;color:#ffd23a}.sbal small{display:block;font-size:22px;font-weight:500;color:#fff}
 .sbal .sti{width:46px;height:46px;flex:none;font-size:30px;border-width:3px}.sbal .sti svg{width:34px;height:34px}
+
+.pknew{position:absolute;left:-4%;top:-5%;z-index:2;padding:.15em .55em;border-radius:999px;background:linear-gradient(180deg,#ff7aa2,#ff3d77 50%,#e0245e);color:#fff;font-weight:900;font-style:normal;font-size:clamp(18px,4.6vw,34px);letter-spacing:1px;line-height:1.1;box-shadow:0 4px 0 #0007,0 0 18px #ff3d7799;animation:pknew .5s .35s cubic-bezier(.2,1.6,.4,1) both}   /* carta nova no pacote */
+.pksum .pknew{font-size:clamp(10px,2.4vw,16px);top:-7%;left:-6%}
+@keyframes pknew{from{transform:scale(0) rotate(-12deg)}to{transform:scale(1) rotate(-6deg)}}
+.pksum div{position:relative}
 </style>
 </head>
 <body>
@@ -1771,7 +1776,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261224-191533';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261226-180643';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -4267,7 +4272,7 @@ function rankBox(rw, r){
   box.appendChild(el('div','rk2', r.rank_before!==r.rank_after?`${r.rank_before} → <b>${r.rank_after}</b>`:`<b>${r.rank_after}</b> · ${r.honor_after} de honra`));
   if(r.rank_streak>=2) box.appendChild(el('div','rk3',`🔥 ${r.rank_streak} vitórias seguidas na ranqueada`));
   if(r.card && DEFS[r.card]){ const c=el('div','rkcard'); c.appendChild(el('div','','🎁 Pacote grátis (3 vitórias)!')); box.appendChild(c);   // a carta só aparece ao abrir o pacote
-    const ob=btn('Abrir pacote','',async()=>{ ob.remove(); await openPack('ranqueada',null,[r.card]); }); box.appendChild(ob); setTimeout(()=>{ if(ob.isConnected) ob.click(); },700); }
+    const ob=btn('Abrir pacote','',async()=>{ ob.remove(); if(COLL) COLL[r.card]=(COLL[r.card]|0)+1; await openPack('ranqueada',null,[r.card]); }); box.appendChild(ob); setTimeout(()=>{ if(ob.isConnected) ob.click(); },700); }
   rw.prepend(box);
 }
 /* ============================================================
@@ -5293,6 +5298,7 @@ function packEl(cfg,opt){                                // pacote padrão (só 
   PKM.live(d,false); return d; }
 function packOpen(cfg, ids, opt){                        // abertura: o pacote chega, o jogador arrasta para rasgar, as cartas saem uma por uma
   opt=opt||{}; const pre=opt.pre||'';
+  const nw=ids.map((id,i)=>ids.indexOf(id)===i && ACC.user && COLL && (COLL[id]|0)-ids.filter(x=>x===id).length<=0);   // carta que o jogador ainda não tinha (só a primeira cópia do pacote)
   return new Promise(res=>{
     const ov=document.createElement('div'); ov.className='pkov'; document.body.appendChild(ov);
     const pk=packEl(cfg,{refl:true}); ov.appendChild(pk);
@@ -5310,13 +5316,13 @@ function packOpen(cfg, ids, opt){                        // abertura: o pacote c
     const cnt=document.createElement('div'); cnt.className='pkcnt';
     const show=i=>{ if(i>=ids.length){ summary(); return; }
       if(!cnt.parentNode) ov.appendChild(cnt); cnt.textContent=`${i+1} / ${ids.length}`;
-      const c=document.createElement('div'); c.className='pkcard'; c.style.backgroundImage=`url("${opt.img?opt.img(ids[i]):''}")`; ov.appendChild(c);
+      const c=document.createElement('div'); c.className='pkcard'; c.style.backgroundImage=`url("${opt.img?opt.img(ids[i]):''}")`; ov.appendChild(c); if(nw[i]) c.appendChild(el('div','pknew','NOVA'));
       try{ opt.sfx&&opt.sfx('card'); }catch(e){}
       const ch=document.createElement('div'); ch.className='pkhint pkch'; ch.textContent='Toque na carta para continuar'; ch.style.top=hy+'px'; ch.style.bottom='auto'; ov.appendChild(ch);   // a carta fica até o jogador tocar nela
       const next=()=>{ c.removeEventListener('click',next); ch.remove(); c.classList.add('gone'); setTimeout(()=>{ c.remove(); show(i+1); },320); };
       setTimeout(()=>c.addEventListener('click',next),350); };
     const summary=()=>{ cnt.remove(); if(ids.length<=1){ close(); return; }
-      const sm=document.createElement('div'); sm.className='pksum'; ids.forEach(id=>{ const m=document.createElement('div'); m.style.backgroundImage=`url("${opt.img?opt.img(id):''}")`; sm.appendChild(m); }); ov.appendChild(sm);
+      const sm=document.createElement('div'); sm.className='pksum'; ids.forEach((id,k)=>{ const m=document.createElement('div'); m.style.backgroundImage=`url("${opt.img?opt.img(id):''}")`; if(nw[k]) m.appendChild(el('i','pknew','NOVA')); sm.appendChild(m); }); ov.appendChild(sm);
       const b=document.createElement('button'); b.className='pkbtn'; b.textContent='Coletar'; b.onclick=close; ov.appendChild(b); };
     const close=()=>{ ov.remove(); res(); };
     if(opt.noPack) show(0);
