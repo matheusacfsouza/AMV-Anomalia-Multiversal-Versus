@@ -1266,7 +1266,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .pknew{position:absolute;left:0;top:-9%;z-index:2;padding:.15em .55em;border-radius:999px;background:linear-gradient(180deg,#ff7aa2,#ff3d77 50%,#e0245e);color:#fff;font-weight:900;font-style:normal;font-size:clamp(18px,4.6vw,34px);letter-spacing:1px;line-height:1.1;box-shadow:0 4px 0 #0007,0 0 18px #ff3d7799;animation:pknew .5s .35s cubic-bezier(.2,1.6,.4,1) both}   /* carta nova no pacote */
 .pksum .pknew{font-size:clamp(10px,2.4vw,16px);top:-11%;left:0}
 @keyframes pknew{from{transform:scale(0)}to{transform:scale(1)}}
-.pksum div{position:relative}
+.pksum div{position:relative;margin-top:3.6vh}.pkov .pksum.many div{width:min(21vw,13vh);margin-top:3vh}   /* pacote grande: 4 por linha, cabe na tela com o Coletar */   /* espaço para o selo NOVA não encostar na carta de cima */
 </style>
 </head>
 <body>
@@ -1776,7 +1776,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261226-181124';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261226-181610';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -5322,7 +5322,7 @@ function packOpen(cfg, ids, opt){                        // abertura: o pacote c
       const next=()=>{ c.removeEventListener('click',next); ch.remove(); c.classList.add('gone'); setTimeout(()=>{ c.remove(); show(i+1); },320); };
       setTimeout(()=>c.addEventListener('click',next),350); };
     const summary=()=>{ cnt.remove(); if(ids.length<=1){ close(); return; }
-      const sm=document.createElement('div'); sm.className='pksum'; ids.forEach((id,k)=>{ const m=document.createElement('div'); m.style.backgroundImage=`url("${opt.img?opt.img(id):''}")`; if(nw[k]) m.appendChild(el('i','pknew','NOVA')); sm.appendChild(m); }); ov.appendChild(sm);
+      const sm=document.createElement('div'); sm.className='pksum'+(ids.length>6?' many':''); ids.forEach((id,k)=>{ const m=document.createElement('div'); m.style.backgroundImage=`url("${opt.img?opt.img(id):''}")`; if(nw[k]) m.appendChild(el('i','pknew','NOVA')); sm.appendChild(m); }); ov.appendChild(sm);
       const b=document.createElement('button'); b.className='pkbtn'; b.textContent='Coletar'; b.onclick=close; ov.appendChild(b); };
     const close=()=>{ ov.remove(); res(); };
     if(opt.noPack) show(0);
