@@ -1263,9 +1263,9 @@ img.cry{object-fit:contain;vertical-align:middle}
 .sbal .r{display:flex;align-items:center;gap:14px;line-height:1.15}.sbal b{display:block;font-size:27px;font-weight:800;color:#ffd23a}.sbal small{display:block;font-size:22px;font-weight:500;color:#fff}
 .sbal .sti{width:46px;height:46px;flex:none;font-size:30px;border-width:3px}.sbal .sti svg{width:34px;height:34px}
 
-.pknew{position:absolute;left:-4%;top:-5%;z-index:2;padding:.15em .55em;border-radius:999px;background:linear-gradient(180deg,#ff7aa2,#ff3d77 50%,#e0245e);color:#fff;font-weight:900;font-style:normal;font-size:clamp(18px,4.6vw,34px);letter-spacing:1px;line-height:1.1;box-shadow:0 4px 0 #0007,0 0 18px #ff3d7799;animation:pknew .5s .35s cubic-bezier(.2,1.6,.4,1) both}   /* carta nova no pacote */
-.pksum .pknew{font-size:clamp(10px,2.4vw,16px);top:-7%;left:-6%}
-@keyframes pknew{from{transform:scale(0) rotate(-12deg)}to{transform:scale(1) rotate(-6deg)}}
+.pknew{position:absolute;left:-4%;top:-9%;z-index:2;padding:.15em .55em;border-radius:999px;background:linear-gradient(180deg,#ff7aa2,#ff3d77 50%,#e0245e);color:#fff;font-weight:900;font-style:normal;font-size:clamp(18px,4.6vw,34px);letter-spacing:1px;line-height:1.1;box-shadow:0 4px 0 #0007,0 0 18px #ff3d7799;animation:pknew .5s .35s cubic-bezier(.2,1.6,.4,1) both}   /* carta nova no pacote */
+.pksum .pknew{font-size:clamp(10px,2.4vw,16px);top:-11%;left:-6%}
+@keyframes pknew{from{transform:scale(0)}to{transform:scale(1)}}
 .pksum div{position:relative}
 </style>
 </head>
@@ -1776,7 +1776,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261226-180643';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261226-181001';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -5298,7 +5298,7 @@ function packEl(cfg,opt){                                // pacote padrão (só 
   PKM.live(d,false); return d; }
 function packOpen(cfg, ids, opt){                        // abertura: o pacote chega, o jogador arrasta para rasgar, as cartas saem uma por uma
   opt=opt||{}; const pre=opt.pre||'';
-  const nw=ids.map((id,i)=>ids.indexOf(id)===i && ACC.user && COLL && (COLL[id]|0)-ids.filter(x=>x===id).length<=0);   // carta que o jogador ainda não tinha (só a primeira cópia do pacote)
+  const nw=ids.map((id,i)=>ids.indexOf(id)===i && ACC.user && (opt.had? !(opt.had[id]|0) : COLL && (COLL[id]|0)-ids.filter(x=>x===id).length<=0));   // opt.had: quanto o jogador tinha antes da compra   // carta que o jogador ainda não tinha (só a primeira cópia do pacote)
   return new Promise(res=>{
     const ov=document.createElement('div'); ov.className='pkov'; document.body.appendChild(ov);
     const pk=packEl(cfg,{refl:true}); ov.appendChild(pk);
@@ -5715,10 +5715,10 @@ function buyPack(pk, ids){
   const br=el('div','row sbrow');
   const go=cur=>async()=>{ const price=cur==='gold'?pk.ouro:pk.cristais, bal=cur==='gold'?(ACC.profile.gold|0):(ACC.profile.crystals|0);
     if(bal<price){ (cur==='gold'?toast('Você não tem ouro suficiente.'):(toast('Você não tem Cristais AMV suficientes.'),crystalShop())); return; }
-    const {data,error}=await SB.rpc('buy_pack',{p_pack:pk.id,p_cur:cur});
+    const had={}; ids.forEach(id=>had[id]=owned(id)); const {data,error}=await SB.rpc('buy_pack',{p_pack:pk.id,p_cur:cur});
     if(error||!data||!data.ok){ toast({saldo:'Saldo insuficiente.',fora_da_loja:'Esse pack não está mais na Loja.'}[data&&data.reason]||'Não foi possível comprar agora.'); return; }
     if(!COLL) COLL={}; ids.forEach(id=>{ COLL[id]=(COLL[id]|0)+1; }); ACC.profile.gold=data.total_gold; ACC.profile.crystals=data.total_crystals;
-    $('#modal').onclick=null; closeModal(); vib([30,40,60]); accChip(); ids.forEach(shopOwned); packOwned(ids); spendFx(cur, price); await packOpen({},ids.filter(id=>DEFS[id]),{noPack:true, img:id=>DEFS[id].img, sfx:k=>sfx(k==='tear'?'pack':'reveal')}); toast(`${pk.nome||'Pack'}: ${ids.length} cartas foram para a sua coleção!`); };   // loja: a carta já aparece no banner, então não tem pacote
+    $('#modal').onclick=null; closeModal(); vib([30,40,60]); accChip(); ids.forEach(shopOwned); packOwned(ids); spendFx(cur, price); await packOpen({},ids.filter(id=>DEFS[id]),{noPack:true, had, img:id=>DEFS[id].img, sfx:k=>sfx(k==='tear'?'pack':'reveal')}); toast(`${pk.nome||'Pack'}: ${ids.length} cartas foram para a sua coleção!`); };   // loja: a carta já aparece no banner, então não tem pacote
   if(pk.ouro) br.appendChild(btn(golds(pk.ouro),'sbuy sec',go('gold'))); if(pk.cristais) br.appendChild(btn(crys(pk.cristais),'sbuy',go('cry')));
   box.appendChild(br); showModal(box); pick(0); $('#modal').onclick=e=>{ if(e.target.id==='modal'){ $('#modal').onclick=null; closeModal(); } };
 }
@@ -5827,10 +5827,10 @@ function buyCard(d, c, full, bundle){
   const row=el('div','row sbrow');
   const go=cur=>async()=>{ const price=cur==='gold'?(full?PRICE.normal[st]:c.gold):(full?PRICE.crynormal[st]:c.cry), bal=cur==='gold'?(ACC.profile.gold|0):(ACC.profile.crystals|0);
     if(bal<price){ (cur==='gold'?toast('Você não tem ouro suficiente.'):(toast('Você não tem Cristais AMV suficientes.'),crystalShop())); return; }
-    const {data,error}=await SB.rpc('buy_card',{p_card:d.id,p_cur:cur,p_full:!!full});
+    const had={[d.id]:owned(d.id)}; const {data,error}=await SB.rpc('buy_card',{p_card:d.id,p_cur:cur,p_full:!!full});
     if(error||!data||!data.ok){ toast({saldo:'Saldo insuficiente.',fora_da_loja:'Essa carta não está mais na vitrine.'}[data&&data.reason]||'Não foi possível comprar agora.'); return; }
     if(!COLL) COLL={}; COLL[d.id]=data.qty; if(data.avatar && COS && !COS.avatars.includes(d.id)) COS.avatars.push(d.id); ACC.profile.gold=data.total_gold; ACC.profile.crystals=data.total_crystals;
-    closeModal(); vib([30,40,60]); accChip(); shopOwned(d.id); spendFx(cur, price); await packOpen({},[d.id],{noPack:true, img:id=>DEFS[id].img, sfx:k=>sfx(k==='tear'?'pack':'reveal')}); toast(data.avatar?`${d.name} e o avatar são seus!`:`${d.name} foi para a sua coleção!`); };   // a carta aparece grande, como nos packs
+    closeModal(); vib([30,40,60]); accChip(); shopOwned(d.id); spendFx(cur, price); await packOpen({},[d.id],{noPack:true, had, img:id=>DEFS[id].img, sfx:k=>sfx(k==='tear'?'pack':'reveal')}); toast(data.avatar?`${d.name} e o avatar são seus!`:`${d.name} foi para a sua coleção!`); };   // a carta aparece grande, como nos packs
   if(full){ row.appendChild(btn(golds(PRICE.normal[st]),'sbuy sec',go('gold'))); row.appendChild(btn(crys(PRICE.crynormal[st]),'sbuy',go('cry'))); }
   else { row.appendChild(btn(golds(c.gold),'sbuy sec',go('gold'))); if(bundle&&c.cry>0) row.appendChild(btn(crys(c.cry),'sbuy',go('cry'))); }   // promoção: só ouro (o 5 estrelas pode ter cristais)
   box.appendChild(row); showModal(box); $('#modal').onclick=e=>{ if(e.target.id==='modal'){ $('#modal').onclick=null; closeModal(); } };
