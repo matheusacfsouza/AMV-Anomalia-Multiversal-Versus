@@ -1425,7 +1425,7 @@ const DEFS = {   // arquivos com nome, pasta Cartas
   150:{id:150,name:'Saci',kind:'char',atk:1700,arq:['Elemental', 'Mitológico'],el:'ar',img:'Cartas/Saci.jpg'},
   151:{id:151,name:'Sasaki Hidamari',kind:'char',atk:1800,arq:['Espadachim'],el:'agua',img:'Cartas/Sasaki Hidamari.jpg'},
   152:{id:152,name:'Sean Buakwa',kind:'char',atk:1900,arq:['Lutador'],el:'fogo',img:'Cartas/Sean Buakwa.jpg'},
-  153:{id:153,name:'Shishiba Nibai',kind:'char',atk:1800,arq:['Besta'],el:'terra',img:'Cartas/Shishiba Nibai.jpg'},
+  153:{id:153,name:'Shishiba',kind:'char',atk:1800,arq:['Besta'],el:'terra',img:'Cartas/Shishiba.jpg'},
   154:{id:154,name:'Dean Dane',kind:'char',atk:1800,arq:['Espadachim'],el:'metal',img:'Cartas/Dean Dane.jpg'},
   155:{id:155,name:'Tigre do Amanhecer',kind:'char',atk:1500,arq:['Besta'],el:'grama',img:'Cartas/Tigre do Amanhecer.jpg'},
   156:{id:156,name:'Urso Toupeira',kind:'char',atk:1600,arq:['Besta'],el:'terra',fseek:95,img:'Cartas/Urso Toupeira.jpg'},
@@ -1776,7 +1776,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261226-182231';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261228-193258';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -2364,18 +2364,18 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
         await deckToField(p,au[0],await chooseSlot(p,'Escolha onde Autoproclamado Cidadão de Bem vai entrar.',i)); shuffle(pl.deck); render(); return; }
       c.perm=(c.perm||0)+1300; log('A Escolha é Sua! Cidadão Trabalhador ganha 1300 de ATQ.'); toast('+1300 de ATQ'); render();
     }
-    if(c.id===245 && on(c)){ const dc=pl.deck.filter(x=>x.id===164);   // Rei da Biqueira - Chamado das Ruas: pode invocar 1 "Dois Caras Numa Moto" do baralho
+    if(c.id===245 && on(c)){ const dc=pl.hand.filter(x=>x.id===164);   // Rei da Biqueira - Chamado das Ruas: pode invocar por invocação adicional 1 "Dois Caras Numa Moto" da mão
       if(dc.length && freeIdx(pl.chars)>=0){ let pick=dc[0];
-        if(p===0||NET){ render(); pick=await asOwner(p,()=>chooseFromList('Chamado das Ruas: invocar 1 "Dois Caras Numa Moto" do seu baralho? (feche para recusar)',[dc[0]])); }
-        if(pick){ await activateFx(p,c,true); log(`Chamado das Ruas! ${p?'O oponente invoca':'Você invoca'} Dois Caras Numa Moto.`); await deckToField(p,pick,await asOwner(p,()=>chooseSlot(p,'Escolha onde Dois Caras Numa Moto vai entrar.'))); shuffle(pl.deck); render(); if(G.over) return; } } }
+        if(p===0||NET){ render(); pick=await asOwner(p,()=>chooseFromList('Chamado das Ruas: invocar 1 "Dois Caras Numa Moto" da sua mão? (feche para recusar)',[dc[0]])); }
+        if(pick){ await activateFx(p,c,true); log(`Chamado das Ruas! ${p?'O oponente invoca':'Você invoca'} Dois Caras Numa Moto.`); await A.summon(p,pick,await asOwner(p,()=>chooseSlot(p,'Escolha onde Dois Caras Numa Moto vai entrar.',freeIdx(pl.chars)))); render(); if(G.over) return; } } }
     if(c.id===246 && on(c)){ const lv=[...pl.void].reverse().find(x=>x.def.kind==='char'&&(STARS[x.id]||1)<=4);   // Advogado do Diabo - Habeas Corpus: a última carta PERSONAGEM de até 4★ enviada ao seu Vazio volta ao campo, sem habilidades até o fim do turno
       if(lv && freeIdx(pl.chars)>=0){ let pick=lv;
         if(p===0||NET){ render(); pick=await asOwner(p,()=>chooseFromList(`Habeas Corpus: invocar "${lv.def.name}" do seu Vazio? Os efeitos dela ficam negados até o fim do turno. (feche para recusar)`,[lv])); }
         if(pick){ await activateFx(p,c,true); log(`Habeas Corpus! ${p?'O oponente invoca':'Você invoca'} ${lv.def.name} do Vazio, sem habilidades até o fim do turno.`); lv.neg=true;
           await voidToField(p,lv,await asOwner(p,()=>chooseSlot(p,`Escolha onde ${lv.def.name} vai entrar.`))); render(); if(G.over) return; } } }
-    if(c.id===164 && P(1-p).hand.length){   // Dois Caras Numa Moto - Passa Tudo: olha a mão do oponente e pega 1 carta (vai para o Vazio do dono quando sair)
-      const h=P(1-p).hand; let pick=null;
-      if(p===0||NET){ render(); h.forEach(x=>seen.add(x.uid)); pick=await chooseFromList('Passa Tudo: escolha 1 carta da mão do oponente',h)||h[0]; }
+    if(c.id===164 && P(1-p).hand.some(x=>(STARS[x.id]||1)<=4)){   // Dois Caras Numa Moto - Passa Tudo: olha a mão do oponente e pega 1 carta de até 4 estrelas (vai para o Vazio do dono quando sair)
+      const h=P(1-p).hand.filter(x=>(STARS[x.id]||1)<=4); let pick=null;
+      if(p===0||NET){ render(); P(1-p).hand.forEach(x=>seen.add(x.uid)); pick=await chooseFromList('Passa Tudo: escolha 1 carta de até 4 estrelas da mão do oponente',h)||h[0]; }
       else pick=[...h].sort((a,b)=>(STARS[b.id]||1)-(STARS[a.id]||1))[0];
       const ow=pick.own!=null?pick.own:1-p; render(); await activateFx(p,c,true); await handSteal(1-p,p,pick); pick.own=ow;
       log(`Passa Tudo! ${p?'O oponente pega':'Você pega'} ${p?'uma carta da sua mão':pick.def.name+' da mão do oponente'}.`); render();
@@ -2414,6 +2414,10 @@ async function onSummonFx_raw(p, c){                  // efeitos "Quando invocad
       const fs=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek);
       if(fs){ render(); await activateFx(p,c,true); await toHand(p,fs); if(bx(c,p)>1){ const f2=pl.deck.find(x=>x.id===c.def.fseek)||pl.void.find(x=>x.id===c.def.fseek); if(f2){ await toHand(p,f2); log(`Shishiba dobra: mais um ${f2.def.name}.`); } } if(pl.deck.length) shuffle(pl.deck); log(`${c.def.name}: ${p?'oponente busca':'você busca'} ${fs.def.name}.`); render(); }
     }
+    if(c.id===31 && on(c) && pl.deck.some(x=>x.id===33)){   // Lee Ma Mei - Chamado do Mestre: pode adicionar 1 "Shifu Ma Mei" do baralho à mão
+      const sf=pl.deck.find(x=>x.id===33); let ok=true;
+      if(p===0||NET){ render(); ok=!!(await asOwner(p,()=>chooseFromList('Chamado do Mestre: adicionar 1 "Shifu Ma Mei" do seu baralho à mão? (feche para recusar)',[sf]))); }
+      if(ok){ render(); await activateFx(p,c,true); await toHand(p,sf); shuffle(pl.deck); log(`Chamado do Mestre! ${p?'O oponente busca':'Você busca'} Shifu Ma Mei.`); render(); } }
     if(c.id===143){   // Habitante do Vazio - Trunfo do além: 1 carta de PODER do seu Vazio para a mão
       const pv=pl.void.filter(x=>x.def.kind!=='char');
       if(pv.length){ let pick=null;
@@ -4274,8 +4278,7 @@ function rankBox(rw, r){
   box.appendChild(el('div','rk1',`${HONOR_ICO} Honra <b class="${d>=0?'up':'dn'}">${d>=0?'+':''}${d}</b>${r.honor_bonus?` <small>(5 + ${r.honor_bonus} da sequência)</small>`:''}`));
   box.appendChild(el('div','rk2', r.rank_before!==r.rank_after?`${r.rank_before} → <b>${r.rank_after}</b>`:`<b>${r.rank_after}</b> · ${r.honor_after} de honra`));
   if(r.rank_streak>=2) box.appendChild(el('div','rk3',`🔥 ${r.rank_streak} vitórias seguidas na ranqueada`));
-  if(r.card && DEFS[r.card]){ const c=el('div','rkcard'); c.appendChild(el('div','','🎁 Pacote grátis (3 vitórias)!')); box.appendChild(c);   // a carta só aparece ao abrir o pacote
-    const ob=btn('Abrir pacote','',async()=>{ ob.remove(); if(COLL) COLL[r.card]=(COLL[r.card]|0)+1; await openPack('ranqueada',null,[r.card]); }); box.appendChild(ob); setTimeout(()=>{ if(ob.isConnected) ob.click(); },700); }
+  if(r.gift){ const c=el('div','rkcard'); c.appendChild(el('div','','🎁 Pacote grátis (3 vitórias)! Ele está esperando em Presentes.')); box.appendChild(c); loadGifts(); }   // o pacote vai para Presentes
   rw.prepend(box);
 }
 /* ============================================================
@@ -6112,13 +6115,13 @@ async function giftsScreen(tab){
   const PKS=tab==='get'&&ACC.user?L.filter(g=>g.pack):[];
   if(PKS.length>=2){ const n=Math.min(10,PKS.length), mb=btn(`Abrir ${n} pacotes`,'',async()=>{ mb.disabled=true; const ids=[]; let ev0=null;   // abre vários pacotes de uma vez
       for(const g of PKS.slice(0,n)){ const {data,error}=await SB.rpc('claim_user_gift',{p_id:g.id}); if(error||!data||!data.ok) continue;
-        g.claimed=true; if(data.card && DEFS[data.card]){ ids.push(data.card); if(COLL) COLL[data.card]=(COLL[data.card]|0)+1; if(!ev0) ev0=(EVTS||[]).find(e=>e.id===data.event)||{nome:g.title.replace(/^Pacote do evento /,'')}; } }
+        g.claimed=true; if(data.card && DEFS[data.card]){ ids.push(data.card); if(COLL) COLL[data.card]=(COLL[data.card]|0)+1; if(!ev0 && data.event) ev0=(EVTS||[]).find(e=>e.id===data.event)||{nome:g.title.replace(/^Pacote do evento /,'')}; } }
       accChip(); if(!ids.length){ toast('Não foi possível abrir agora.'); mb.disabled=false; return; }
-      await openPack('evento',ev0,ids); giftsScreen('get'); });
+      await (ev0?openPack('evento',ev0,ids):openPack('ranqueada',null,ids)); giftsScreen('get'); });   // pacotes da ranqueada abrem com a arte da ranqueada
     mb.classList.add('gmulti'); list.appendChild(mb); }
   L.forEach(g=>{
     const row=el('div','mrow'+(g.claimed?' claimed':''));
-    if(g.pack){ const ev=(EVTS||[]).find(e=>e.id===g.event)||{id:g.event,nome:g.title.replace(/^Pacote do evento /,'')}, c=packCfg('evento',ev), q=c.q||{}, pk=el('div','hrkp gpk');   // a arte do pacote, como nos pacotes do início
+    if(g.pack){ const ev=(EVTS||[]).find(e=>e.id===g.event)||{id:g.event,nome:g.title.replace(/^Pacote do evento /,'')}, c=g.event?packCfg('evento',ev):packCfg('ranqueada'), q=c.q||{}, pk=el('div','hrkp gpk');   // a arte do pacote, como nos pacotes do início
       pk.appendChild(PKM.thumb({img:c.img?encodeURI(c.img):'', logo:PK_LOGO, cof:COF_LOGO, sub:c.sub, title:c.titulo, x:q.x??50, y:q.y??35, zoom:q.zoom||1},'96px')); row.appendChild(pk); }
     else row.appendChild(el('div','gico','🎁'));
     const info=el('div','minfo'); info.appendChild(el('div','mname',esc(g.title)));
@@ -6132,7 +6135,7 @@ async function giftsScreen(tab){
     else if(ACC.user){ act=btn(g.pack?'Abrir':'Resgatar','',async()=>{ act.disabled=true;
         const {data,error}=await SB.rpc(g.pack?'claim_user_gift':'claim_gift',{p_id:g.id});
         if(error||!data||!data.ok){ toast(data&&data.reason==='resgatado'?'Você já resgatou este presente.':'Não foi possível resgatar agora.'); act.disabled=false; return; }
-        if(g.pack){ g.claimed=true; accChip(); if(data.card && DEFS[data.card]){ if(COLL) COLL[data.card]=(COLL[data.card]|0)+1; const ev=(EVTS||[]).find(e=>e.id===data.event)||{nome:g.title.replace(/^Pacote do evento /,'')}; await openPack('evento',ev,[data.card]); } giftsScreen('get'); return; }   // pacote do evento: abre aqui
+        if(g.pack){ g.claimed=true; accChip(); if(data.card && DEFS[data.card]){ if(COLL) COLL[data.card]=(COLL[data.card]|0)+1; if(!data.event){ await openPack('ranqueada',null,[data.card]); } else { const ev=(EVTS||[]).find(e=>e.id===data.event)||{nome:g.title.replace(/^Pacote do evento /,'')}; await openPack('evento',ev,[data.card]); } } giftsScreen('get'); return; }   // pacote do evento: abre aqui
         gotReward(data, act, ()=>giftsScreen('get')); }); }
     else act=el('div','mstat','Entre para resgatar');
     row.appendChild(act); list.appendChild(row);
