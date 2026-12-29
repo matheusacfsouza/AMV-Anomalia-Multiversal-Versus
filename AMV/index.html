@@ -1805,7 +1805,7 @@ addEventListener('pointerdown',()=>{ if(!CFG.sfx) return; try{ ACX=ACX||new (win
 const vib=pat=>{ if(CFG.vib && navigator.vibrate) try{ navigator.vibrate(pat); }catch(e){} };
 /* música: Menu 1 só nos menus, uma das músicas de batalha só na partida. Toca direto do arquivo (começa rápido) e emenda o fim no começo sem pausa */
 function mkTrack(src,pre){ const a=[new Audio(src),new Audio(src)]; a.forEach(x=>{ x.preload=pre; x.crossOrigin='anonymous'; }); return {a,i:0,on:false,xf:false,g:null}; }
-const MUS={ctx:null,out:null,want:'menu',tr:{menu:mkTrack('Músicas/Menu 1.mp3','auto'), b1:mkTrack('Músicas/Batalha 1.mp3','metadata'), b2:mkTrack('Músicas/Batalha 2.m4a','none'), b3:mkTrack('Músicas/Batalha 3.m4a','none')}};
+const MUS={ctx:null,out:null,want:'menu',tr:{menu:mkTrack('Músicas/Menu 1.mp3','auto'), b1:mkTrack('Músicas/Batalha 1.mp3','metadata'), b2:mkTrack('Músicas/Batalha 2.m4a','none'), b3:mkTrack('Músicas/Batalha 3.m4a','none'), tw:mkTrack('Músicas/Torre Divina.m4a','none')}};   // tw: só nas batalhas da Torre Divina (fora do sorteio)
 const BATTLE=['b1','b2','b3'];
 let battlePick=BATTLE[Math.floor(Math.random()*BATTLE.length)];   // música da próxima (ou atual) partida
 const MUS_XF=.35;                                                                      // emenda: 0,35 s de transição entre o fim e o começo
@@ -1821,13 +1821,13 @@ setInterval(()=>{ for(const k in MUS.tr){ const T=MUS.tr[k]; if(!T.on||T.xf) con
     setTimeout(()=>{ T.a[old].pause(); try{ T.a[old].currentTime=0; }catch(e){} T.xf=false; },MUS_XF*1000+200); } } },40);
 async function musSync(){
   if(document.hidden) return;
-  const want=musicOn?(MUS.want==='battle'?battlePick:MUS.want):'none';
+  const want=musicOn?(MUS.want==='battle'?(MUS.tw?'tw':battlePick):MUS.want):'none';
   if(want!=='none'){ const c=musCtx(); if(c.state!=='running') try{ await c.resume(); }catch(e){} }
   for(const k in MUS.tr) if(k!==want) trPause(MUS.tr[k], k!=='menu');
   if(want!=='none' && MUS.ctx && MUS.ctx.state==='running' && !MUS.tr[want].on){ trPlay(MUS.tr[want]);
     if(want==='menu') setTimeout(()=>MUS.tr[battlePick].a.forEach(x=>x.preload='auto'),4000); }   // deixa a da batalha carregando
 }
-function musicStart(){ MUS.want='battle'; musSync(); }   // a faixa sorteada vale a partida inteira
+function musicStart(){ MUS.want='battle'; MUS.tw=typeof TW_MATCH!=='undefined'&&!!TW_MATCH; musSync(); }   // a faixa sorteada vale a partida inteira
 function musicStop(){ if(MUS.want!=='menu'){ const o=BATTLE.filter(k=>k!==battlePick); battlePick=o[Math.floor(Math.random()*o.length)]; } MUS.want='menu'; musSync(); }   // saiu da partida: sorteia a próxima
 function musicQuiet(){ MUS.want='none'; musSync(); }
 addEventListener('pointerdown',()=>{ const T=MUS.tr[MUS.want==='battle'?battlePick:MUS.want]; if(musicOn && T && (!MUS.ctx || MUS.ctx.state!=='running' || !T.on)) musSync(); });   // o navegador só libera som depois de um toque
@@ -1850,7 +1850,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-190922';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-191400';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
