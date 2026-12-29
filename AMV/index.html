@@ -1390,6 +1390,15 @@ img.cry{object-fit:contain;vertical-align:middle}
 .tvbr .btn{margin:0;min-height:150px}.btn.tvpause{flex:.55;display:flex;align-items:center;justify-content:center;gap:14px;font-size:52px}.btn.tvpause svg{flex:none;filter:drop-shadow(0 4px 0 #0007)}
 .btn.tvup{flex:1;width:auto;font-size:60px}
 .tvop{flex:1 1 auto}
+.tvdead .tvdhd{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.twttl.tvbig{font-size:150px}.tvdead .twsub{font-size:48px;color:#fff;font-weight:900;text-shadow:0 4px 0 #0009}
+.tvch{display:flex;flex-direction:column;gap:24px;padding:28px 30px!important}
+.tvch.red{border-color:#ff8a98!important;background:linear-gradient(180deg,#3a0a12f0,#1c0509f0)!important;box-shadow:0 10px 0 #2a050b!important}
+.tvch.grn{border-color:#8dffa8!important;background:linear-gradient(180deg,#0b3a1cf0,#05200ff0)!important;box-shadow:0 10px 0 #03170a!important}
+.tvdesc{font-size:34px;line-height:1.35;text-align:center;color:#e7ecf5;padding:0 10px}.tvdesc b{color:#fff}
+.btn.tvred{background:repeating-linear-gradient(118deg,#ffffff1f 0 30px,transparent 30px 60px),linear-gradient(180deg,#ff5468,#ee1132 48%,#c8001c)!important;box-shadow:0 10px 0 #7c0013,0 14px 22px #000a,inset 0 4px 0 #ffffff70!important}
+.tvch .btn.tvbtn{min-height:150px;font-size:46px;white-space:nowrap}.tvch .btn.tvbtn:not(.tvred){padding:20px 140px 20px 30px!important}
+.tvseg .cry{width:58px;height:58px;filter:drop-shadow(0 3px 0 #0007)}
 </style>
 </head>
 <body>
@@ -1899,7 +1908,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-200145';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-201422';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -6311,13 +6320,15 @@ async function twAfter(rw, row, won, rr){             // fim da partida da Torre
   else { x=await twRpc('tower_lose',{p_damage:dmg}); note.querySelector('small').textContent='Você caiu nesta subida.'; }
   row.innerHTML=''; row.appendChild(btn('Continuar','breathe grn',()=>{ leaveMatch(); setTimeout(()=>{ won&&x&&x.ok?twFloor(false,x.gold_bonus|0):twDefeat(); },IOS?400:0); }));
 }
-function twDefeat(){                                  // caiu: continuar por 1 Cristal (mesmo andar, 6.000 de vida) ou recomeçar do andar 1
+function twDefeat(){                                  // caiu: recomeçar do 1º andar (em cima) ou continuar por 1 Cristal (embaixo, mais perto do dedo)
   const r=TOWER&&TOWER.run; if(!r) return towerScreen();
   if(!history.state||history.state.s!=='tower') nav('tower');
-  const s=twScr('twdead'); s.appendChild(el('div','twttl red','Você caiu!')); s.appendChild(el('div','twsub',`Andar ${r.floor} · `+twKeys(r.keys)+' Chaves de Ascensão'));
-  const pan=el('div','twpan twtxt'); pan.innerHTML=`Pague <b>1 Cristal AMV</b> para jogar o <b>andar ${r.floor}</b> de novo com <b>6.000 de vida</b>, mantendo o seu baralho e as suas Chaves.<br><br>Se recomeçar, você volta para o <b>andar 1</b> e perde as Chaves desta subida.`; s.appendChild(pan);
-  s.appendChild(btn(`Continuar por ${crys(1)}`,'breathe twcry',async()=>{ const x=await twRpc('tower_continue'); if(!x.ok){ if(x.reason==='saldo') crystalShop(); toast(twMsg(x)); return; } accChip(); twFloor(); }));
-  s.appendChild(btn('Recomeçar do andar 1','sec',async()=>{ const x=await twRpc('tower_quit'); if(!x.ok){ toast(twMsg(x)); return; } twHall(x); }));
+  const s=twScr('twdead tvdead'); const k=s.querySelector('.twtopk'); if(k) k.remove();   // sem o contador de Chaves no topo
+  const hd=el('div','tvdhd'); hd.appendChild(el('div','twttl red tvbig','Você caiu!')); hd.appendChild(el('div','twsub',`Andar ${r.floor}`)); s.appendChild(hd);
+  const re=el('div','twpan tvch red'); re.appendChild(btn('Recomeçar do 1º andar','tvred tvbtn',async()=>{ const x=await twRpc('tower_quit'); if(!x.ok){ toast(twMsg(x)); return; } twHall(x); }));
+  re.appendChild(el('div','tvdesc',`Você volta para o <b>andar 1</b> e perde as <b>Chaves</b> desta subida.`)); s.appendChild(re);
+  const co=el('div','twpan tvch grn'); co.appendChild(btn(`Continuar por 1 Cristal AMV<span class="tvseg">${CRYSTAL_SVG}<b>1</b></span>`,'breathe grn tvbtn',async()=>{ const x=await twRpc('tower_continue'); if(!x.ok){ if(x.reason==='saldo') crystalShop(); toast(twMsg(x)); return; } accChip(); twFloor(); }));
+  co.appendChild(el('div','tvdesc',`Jogue o <b>andar ${r.floor}</b> de novo com <b>6.000 de vida</b>, mantendo o seu baralho e as suas Chaves.`)); s.appendChild(co);
   setScreen(s); }
 function twHall(sum){                                 // fim da subida: andar alcançado, dano e as 20 cartas (Hall da Fama)
   TOWER={...TOWER, run:null};
