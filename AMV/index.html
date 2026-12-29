@@ -1776,7 +1776,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261228-193258';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-023045';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -3673,7 +3673,7 @@ function render(){
   }
   let lab='Turno do oponente';
   if(G.turn===0) lab=G.phase==='attack'?'Fim do turno':((G.phase==='prep' && P(0).chars.some(c=>c&&canAtk(0,c)))?'Ir para o ataque':'Fim do turno');
-  const eb=btn(lab,'',()=>endTurnHuman()); eb.id='endbtn'; if(!can) eb.disabled=true; if(G.turn!==0) eb.classList.add('sec'); frag.appendChild(eb);
+  const eb=btn(lab,'',()=>endTurnHuman()); eb.id='endbtn'; if(!can) eb.disabled=true; if(G.turn!==0) eb.classList.add('sec'); else if(G.phase==='attack' && !P(0).chars.some(c=>c&&!c.attacked&&canAtk(0,c))) eb.classList.add('grn'); frag.appendChild(eb);   // verde: não sobrou nenhum ataque na fase de batalha
   const mb=btn('Menu','',menuModal); mb.id='menubtn'; frag.appendChild(mb);
 
   // mensagens / prompt
