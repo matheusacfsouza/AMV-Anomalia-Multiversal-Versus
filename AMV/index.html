@@ -1908,7 +1908,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-203538';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-204818';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -6203,7 +6203,7 @@ async function twRpc(name, args){
   try{ const {data,error}=await SB.rpc(name,args||{}); if(error||!data) return {ok:false,reason:'rede'}; if(data.ok!==false){ TOWER=data; if(ACC.profile){ if(data.crystals!=null) ACC.profile.crystals=data.crystals; if(data.gold!=null) ACC.profile.gold=data.gold; if(data.tries!=null){ ACC.profile.tower_tries=data.tries; ACC.profile.tower_day=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}); } if(data.best!=null) ACC.profile.tower_best=data.best; } } return data; }
   catch(e){ return {ok:false,reason:'rede'}; }
 }
-const twMsg=r=>({saldo:'Saldo insuficiente.',limite:'Você já usou as 3 subidas grátis de hoje.',ativa:'Você já tem uma subida em andamento.',cheio:'Seu baralho já tem 25 cartas.',minimo:'Seu baralho precisa ter pelo menos 20 cartas.',cheia:'Sua vida já está em 6.000.',estado:'Essa ação não está disponível agora.',limite:'Você atingiu o limite de cartas dessa estrela: escolha uma para vender.',venda:'Essa carta não pode ser vendida na troca.',rede:'Sem conexão. Tente de novo.',login:'Entre na sua conta para jogar a Torre Divina.'})[r&&r.reason]||'Não foi possível agora.';
+const twMsg=r=>({saldo:'Saldo insuficiente.',limite:'Você já usou as 3 subidas grátis de hoje.',ativa:'Você já tem uma subida em andamento.',cheio:'Seu baralho já tem 25 cartas.',minimo:'Seu baralho precisa ter pelo menos 20 cartas.',cheia:'Sua vida já está em 6.000.',estado:'Essa ação não está disponível agora.',limite:'Você atingiu o limite de cartas dessa estrela: escolha uma para vender.',copias:'Você já tem o máximo de cópias dessa carta.',venda:'Essa carta não pode ser vendida na troca.',rede:'Sem conexão. Tente de novo.',login:'Entre na sua conta para jogar a Torre Divina.'})[r&&r.reason]||'Não foi possível agora.';
 function twScr(cls){ const s=el('div','scr rksc twsc '+(cls||'')); const top=el('div','rktop');
   const bk=el('button','rkback','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12l8 8"/></svg>'); bk.onclick=()=>{ sfx('back'); try{ history.replaceState({s:'modes'},''); }catch(e){} modesScreen(); }; top.appendChild(bk);
   const k=el('div','twtopk',twKeys(TOWER&&TOWER.run?TOWER.run.keys:0)); top.appendChild(k); s.appendChild(top); return s; }
@@ -6275,7 +6275,7 @@ function twFloor(first, bonus){                       // entre andares: próximo
   const sv=el('div','tvac d'+(cnt>20?'':' off'),`<div class="tx"><b class="vb">Vender cartas</b><span>${cnt} cartas · mínimo 20</span></div>`); sv.onclick=()=>{ sfx('click'); twDeck(); };
   acts.append(h,sv); s.appendChild(acts);
   if(r.prev&&r.prev.cartas){ const pan=el('div','twpan tvop'); pan.appendChild(el('div','tvph',`<b>Baralho do oponente vencido</b><span>Toque numa carta para comprar</span>`)); const g=el('div','tvgrid');
-    Object.entries(r.prev.cartas).map(([k,n])=>[+k,n|0]).filter(([id])=>DEFS[id]).sort((a,b)=>(STARS[b[0]]||1)-(STARS[a[0]]||1)).forEach(([id,n])=>{ const t=el('div','tvtl'+((r.keys|0)>=twPrice(id)?'':' off')); if(n>1) t.appendChild(el('i','',`×${n}`)); const c=el('div','cd'); c.style.backgroundImage=`url("${vq(DEFS[id].mini||DEFS[id].img)}")`; t.appendChild(c); t.appendChild(el('div','pz',`${TW_ICO}${twPrice(id)}`)); t.onclick=()=>twBuySell(DEFS[id],'buy',true); g.appendChild(t); });
+    Object.entries(r.prev.cartas).map(([k,n])=>[+k,n|0]).filter(([id])=>DEFS[id]).sort((a,b)=>(STARS[b[0]]||1)-(STARS[a[0]]||1)).forEach(([id,n])=>{ const full=(r.deck[id]|0)>=maxCopies(id), t=el('div','tvtl'+((r.keys|0)>=twPrice(id)&&!full?'':' off'));   // máximo de cópias: 3, ou 2 para 4★ e 5★ if(n>1) t.appendChild(el('i','',`×${n}`)); const c=el('div','cd'); c.style.backgroundImage=`url("${vq(DEFS[id].mini||DEFS[id].img)}")`; t.appendChild(c); t.appendChild(el('div','pz',`${TW_ICO}${twPrice(id)}`)); t.onclick=()=>twBuySell(DEFS[id],'buy',true); g.appendChild(t); });
     pan.appendChild(g); s.appendChild(pan); }
   const br=el('div','row tvbr');
   br.appendChild(btn(`<svg viewBox="0 0 24 24" width="52" height="52"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="#fff" stroke="#000" stroke-width="1.4"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="#fff" stroke="#000" stroke-width="1.4"/></svg>Pausar`,'sec tvpause',()=>{ toast(`Subida pausada no andar ${r.floor}. Volte quando quiser!`); try{ history.replaceState({s:'modes'},''); }catch(e){} modesScreen(); }));   // pausa: sai do modo e retoma do mesmo andar depois
@@ -6292,6 +6292,7 @@ function twBuySell(d, mode, can){
   box.appendChild(el('div','sbq',mode==='buy'?`Comprar para o seu baralho da Torre por ${pr} Chaves`:`Vender por ${pr} Chaves · você tem ${r.deck[d.id]|0}`));
   const row=el('div','row twmrow'); row.appendChild(btn('Voltar','sec',closeModal));
   const ok=btn(mode==='buy'?`Comprar · ${TW_ICO}${pr}`:`Vender · ${TW_ICO}${pr}`,'grn',async()=>{ if(!can){ toast(mode==='buy'?(twCount(r.deck)>=25?'Seu baralho já tem 25 cartas.':'Chaves insuficientes.'):'Seu baralho precisa ter pelo menos 20 cartas.'); return; }
+    if(mode==='buy' && (r.deck[d.id]|0)>=maxCopies(d.id)){ toast(`Você já tem ${maxCopies(d.id)} cópias de ${d.name.split(' - ')[0]}, o máximo dessa carta.`); return; }
     if(swap && sel==null){ toast(`Escolha qual carta ${st} estrelas sua vai ser vendida.`); return; }
     if(mode==='buy' && !swap && twCount(r.deck)>=25){ toast('Seu baralho já tem 25 cartas.'); return; }
     if(mode==='buy' && (r.keys|0)+(swap?twPrice(sel):0)<pr){ toast('Chaves insuficientes.'); return; }
