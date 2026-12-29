@@ -1335,6 +1335,9 @@ img.cry{object-fit:contain;vertical-align:middle}
 .twsc{background:linear-gradient(180deg,#07060fb3 0%,#1410307a 40%,#07060fe6 100%),url("Banners/Fundos/Torre Divina.jpg") center/cover!important}.tmbn small .hon{width:34px;height:34px}
 .tmk{font-size:28px;font-weight:900;border:3px solid #fff;border-radius:22px;padding:6px 22px;line-height:1.1;color:#fff;text-shadow:0 2px 0 #0007}
 .twbr{width:100%;display:flex;gap:24px;margin:0}.twbr .btn{flex:1;margin:0;font-size:44px;white-space:nowrap}.twbr .btn.sec{flex:.6}
+.twwarn{font-size:34px;line-height:1.35;color:#ffd23a;text-align:center;background:#000a;border:4px solid #ffd23a;border-radius:28px;padding:16px 24px;margin:10px 0}
+.twswap{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:4px 0 34px}.twswap .twoc{width:170px}.twswap .twoc.sel .im{outline:8px solid #ffd23a;outline-offset:4px}
+.shopbuy.tws .bigcard{width:520px;height:728px}
 </style>
 </head>
 <body>
@@ -1844,7 +1847,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-171818';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-175137';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -6138,7 +6141,7 @@ async function twRpc(name, args){
   try{ const {data,error}=await SB.rpc(name,args||{}); if(error||!data) return {ok:false,reason:'rede'}; if(data.ok!==false){ TOWER=data; if(ACC.profile){ if(data.crystals!=null) ACC.profile.crystals=data.crystals; if(data.gold!=null) ACC.profile.gold=data.gold; if(data.tries!=null){ ACC.profile.tower_tries=data.tries; ACC.profile.tower_day=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}); } if(data.best!=null) ACC.profile.tower_best=data.best; } } return data; }
   catch(e){ return {ok:false,reason:'rede'}; }
 }
-const twMsg=r=>({saldo:'Saldo insuficiente.',limite:'Você já usou as 3 subidas grátis de hoje.',ativa:'Você já tem uma subida em andamento.',cheio:'Seu baralho já tem 25 cartas.',minimo:'Seu baralho precisa ter pelo menos 20 cartas.',cheia:'Sua vida já está em 6.000.',estado:'Essa ação não está disponível agora.',rede:'Sem conexão. Tente de novo.',login:'Entre na sua conta para jogar a Torre Divina.'})[r&&r.reason]||'Não foi possível agora.';
+const twMsg=r=>({saldo:'Saldo insuficiente.',limite:'Você já usou as 3 subidas grátis de hoje.',ativa:'Você já tem uma subida em andamento.',cheio:'Seu baralho já tem 25 cartas.',minimo:'Seu baralho precisa ter pelo menos 20 cartas.',cheia:'Sua vida já está em 6.000.',estado:'Essa ação não está disponível agora.',limite:'Você atingiu o limite de cartas dessa estrela: escolha uma para vender.',venda:'Essa carta não pode ser vendida na troca.',rede:'Sem conexão. Tente de novo.',login:'Entre na sua conta para jogar a Torre Divina.'})[r&&r.reason]||'Não foi possível agora.';
 function twScr(cls){ const s=el('div','scr rksc twsc '+(cls||'')); const top=el('div','rktop');
   const bk=el('button','rkback','<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4L7 12l8 8"/></svg>'); bk.onclick=()=>{ sfx('back'); try{ history.replaceState({s:'modes'},''); }catch(e){} modesScreen(); }; top.appendChild(bk);
   const k=el('div','twtopk',twKeys(TOWER&&TOWER.run?TOWER.run.keys:0)); top.appendChild(k); s.appendChild(top); return s; }
@@ -6204,7 +6207,7 @@ function twFloor(first, bonus){                       // entre andares: vida, Ch
   const hr=el('div','rrow twrow'+(r.heal_ok&&keys>=10&&r.life<6000?'':' off'),`<i class="ric twric">${TW_HEART}</i><div class="rtx">Recuperar até 1.000 de vida<small>Uma vez depois de cada vitória · máximo de 6.000</small></div><span class="twpr">${TW_ICO}10</span>`);
   hr.onclick=async()=>{ if(!r.heal_ok){ toast('Disponível uma vez depois de cada vitória.'); return; } const x=await twRpc('tower_heal'); if(!x.ok){ toast(twMsg(x)); return; } sfx('heal'); twFloor(); }; s.appendChild(hr);
   if(r.prev&&r.prev.cartas){ const pan=el('div','twpan'); pan.appendChild(el('div','twph',`Comprar 1 carta do oponente vencido${r.buy_ok?'':' <span>· já comprou</span>'}`)); const op=el('div','twopp');
-    Object.keys(r.prev.cartas).map(Number).filter(id=>DEFS[id]).sort((a,b)=>(STARS[b]||1)-(STARS[a]||1)).forEach(id=>{ const pr=twPrice(id), can=r.buy_ok&&keys>=pr&&cnt<25; const c=el('div','twoc'+(can?'':' off')); const m=el('div','im'); m.style.backgroundImage=`url("${vq(DEFS[id].mini||DEFS[id].img)}")`; c.appendChild(m); c.appendChild(el('span','twpr',`${TW_ICO}${pr}`));
+    Object.keys(r.prev.cartas).map(Number).filter(id=>DEFS[id]).sort((a,b)=>(STARS[b]||1)-(STARS[a]||1)).forEach(id=>{ const pr=twPrice(id), can=r.buy_ok; const c=el('div','twoc'+(can?'':' off')); const m=el('div','im'); m.style.backgroundImage=`url("${vq(DEFS[id].mini||DEFS[id].img)}")`; c.appendChild(m); c.appendChild(el('span','twpr',`${TW_ICO}${pr}`));
       c.onclick=()=>twBuySell(DEFS[id],'buy',can); op.appendChild(c); }); pan.appendChild(op); s.appendChild(pan); }
   const sr=el('div','rrow twrow'+(cnt>20?'':' off'),`<i class="ric twric">${TW_CARDS}</i><div class="rtx">Seu baralho: ${cnt} cartas<small>Toque para ver ou vender (mínimo 20, máximo 25)</small></div><span class="twarr">›</span>`); sr.onclick=()=>twDeck(); s.appendChild(sr);
   const br=el('div','row twbr'); br.appendChild(btn('Pausar','sec',()=>{ toast(`Subida pausada no andar ${r.floor}. Volte quando quiser!`); try{ history.replaceState({s:'modes'},''); }catch(e){} modesScreen(); }));   // pausa: sai do modo e retoma do mesmo andar depois
@@ -6215,7 +6218,14 @@ function twBuySell(d, mode, can){
   box.appendChild(el('div','sbq',mode==='buy'?`Comprar para o seu baralho da Torre por ${pr} Chaves`:`Vender por ${pr} Chaves · você tem ${r.deck[d.id]|0}`));
   const row=el('div','row'); row.appendChild(btn('Voltar','sec',closeModal));
   const ok=btn(mode==='buy'?`Comprar · ${TW_ICO}${pr}`:`Vender · ${TW_ICO}${pr}`,'grn',async()=>{ if(!can){ toast(mode==='buy'?(!r.buy_ok?'Você já comprou uma carta neste andar.':twCount(r.deck)>=25?'Seu baralho já tem 25 cartas.':'Chaves insuficientes.'):'Seu baralho precisa ter pelo menos 20 cartas.'); return; }
-    const x=await twRpc(mode==='buy'?'tower_buy':'tower_sell',{p_card:d.id}); if(!x.ok){ toast(twMsg(x)); return; } closeModal(); sfx(mode==='buy'?'card':'gold'); mode==='buy'?twFloor():twDeck(); });
+    if(swap && sel==null){ toast(`Escolha qual carta ${st} estrelas sua vai ser vendida.`); return; }
+    if(mode==='buy' && !swap && twCount(r.deck)>=25){ toast('Seu baralho já tem 25 cartas.'); return; }
+    if(mode==='buy' && (r.keys|0)+(swap?twPrice(sel):0)<pr){ toast('Chaves insuficientes.'); return; }
+    const x=await twRpc(mode==='buy'?'tower_buy':'tower_sell',mode==='buy'?{p_card:d.id,p_sell:swap?sel:null}:{p_card:d.id}); if(!x.ok){ toast(twMsg(x)); return; } closeModal(); sfx(mode==='buy'?'card':'gold'); mode==='buy'?twFloor():twDeck(); });
+  const st=STARS[d.id]||1, lim=st===5?2:st===4?8:0, mine=Object.keys(r.deck).map(Number).filter(id=>(STARS[id]||1)===st&&(r.deck[id]|0)>0), have=mine.reduce((a,id)=>a+(r.deck[id]|0),0), swap=mode==='buy'&&lim&&have>=lim; let sel=null;
+  if(swap){ box.classList.add('tws'); box.appendChild(el('div','twwarn',`Você já tem ${have} cartas ${st} estrelas, o máximo do baralho. Para comprar esta carta, você concorda em vender 1 das suas cartas ${st} estrelas. Escolha qual:`));   // limite de 5★ (2) e 4★ (8): compra vira troca
+    const g=el('div','twswap'); mine.forEach(id=>{ const c=el('div','twoc'); const m=el('div','im'); m.style.backgroundImage=`url("${vq(DEFS[id].mini||DEFS[id].img)}")`; c.appendChild(m); c.appendChild(el('span','twpr',`+${TW_ICO}${twPrice(id)}`));
+      c.onclick=()=>{ sel=id; g.querySelectorAll('.twoc').forEach(x=>x.classList.toggle('sel',x===c)); const df=pr-twPrice(id); ok.innerHTML=df>=0?`Trocar · ${TW_ICO}${df}`:`Trocar · +${TW_ICO}${-df}`; sfx('click'); }; g.appendChild(c); }); box.appendChild(g); }
   if(!can) ok.classList.add('off'); row.appendChild(ok); box.appendChild(row); showModal(box); }
 function twDeck(){
   const r=TOWER.run, s=twScr('twdeck'); const cnt=twCount(r.deck);
