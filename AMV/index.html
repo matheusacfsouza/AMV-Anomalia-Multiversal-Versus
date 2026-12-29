@@ -1850,13 +1850,14 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-175557';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-190922';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
 setTimeout(()=>{ for(const k in DEFS) fetch(DEFS[k].mini).catch(()=>{}); }, 5000);   // só baixa para o cache, sem abrir as imagens na memória (no iPhone, abrir todas de uma vez fazia o navegador reiniciar a página)
 SCENARIOS.forEach((f,i)=>{ SCENARIOS[i]=vq(f); });
 const SCEN_IMG={}; const scenImg=f=>{ if(SCEN_IMG.f!==f){ SCEN_IMG.f=f; const im=new Image(); im.decoding='async'; im.src=f; SCEN_IMG.i=im; } return SCEN_IMG.i; };   // carrega só o cenário sorteado e guarda só o último (não acumula na memória)
+const TW_SCEN='Cenários/Cenário - Torre Divina.jpg';   // só na Torre Divina (fora da lista SCENARIOS)
 const pickScen=ev=>{ const c=ev&&ev.cenario; const hit=c&&SCENARIOS.find(x=>x.split('?')[0]===c); return hit||SCENARIOS[Math.floor(Math.random()*SCENARIOS.length)]; };   // evento com cenário escolhido no Arsenal; senão aleatório
 const mini=inst=>(inst.def||inst).mini;
 function setScenario(on){
@@ -4087,7 +4088,7 @@ function mvpOf(){                                   // carta destaque: a sua que
 async function beginMatch(first){
   RNGF=Math.random;
   const myDeck=TW_MATCH?{...TW_MATCH.deck}:loadDeck();   // Torre Divina: o baralho do draft
-  const scen=pickScen(EVT), si=scenImg(scen);
+  const scen=TW_MATCH?vq(TW_SCEN):pickScen(EVT), si=scenImg(scen);   // Torre Divina: cenário próprio, que não entra no sorteio dos outros modos
   if(si && !si.complete) await new Promise(r=>{ si.addEventListener('load',r,{once:true}); si.addEventListener('error',r,{once:true}); setTimeout(r,6000); });
   if(si && si.decode) await si.decode().catch(()=>{});
   LF=[MAX_LIFE,MAX_LIFE]; TRL[0]=TRL[1]=MAX_LIFE; if(TW_MATCH){ LF[0]=TRL[0]=TW_MATCH.life; }   // Torre Divina: a vida que sobrou do andar anterior
