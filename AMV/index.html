@@ -1334,6 +1334,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .tmc{position:absolute;right:20px;top:22px;z-index:2;background:#000c;border:3px solid #fff;border-radius:20px;padding:4px 16px;font-size:32px;font-weight:900;text-shadow:none}.tmc.zero{background:#c8001c}
 .twsc{background:linear-gradient(180deg,#07060fb3 0%,#1410307a 40%,#07060fe6 100%),url("Banners/Fundos/Torre Divina.jpg") center/cover!important}.tmbn small .hon{width:34px;height:34px}
 .tmk{font-size:28px;font-weight:900;border:3px solid #fff;border-radius:22px;padding:6px 22px;line-height:1.1;color:#fff;text-shadow:0 2px 0 #0007}
+.twbr{width:100%;display:flex;gap:24px;margin:0}.twbr .btn{flex:1;margin:0;font-size:44px;white-space:nowrap}.twbr .btn.sec{flex:.6}
 </style>
 </head>
 <body>
@@ -1843,7 +1844,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-170622';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-171322';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -6116,7 +6117,7 @@ function modesScreen(){
   L.appendChild(el('div','bempty','Carregando eventos...')); loadEvents().then(()=>{ if(s.isConnected) draw(); });
   const mr=el('div','tmrow');                        // Torre Divina (esquerda) e Ranqueada (direita), no tamanho do banner de evento da tela inicial
   const tp=ACC.profile||{}, tLeft=ACC.user&&ACC.profile?Math.max(0,3-(tp.tower_day===new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})?(tp.tower_tries|0):0)):3;
-  const tw=el('button','tmbn tmtw breathe',`<span class="tmc${tLeft?'':' zero'}">${tLeft}/3</span><b>Torre Divina</b><small>${tp.tower_best?`Seu recorde: andar ${tp.tower_best}`:'Monte um baralho de 20 cartas e suba'}</small>`);
+  const tw=el('button','tmbn tmtw breathe',`<span class="tmc${tLeft?'':' zero'}">${tLeft}/3</span><b>Torre Divina</b><small>Monte um baralho de 20 cartas no draft e enfrente a máquina andar por andar.</small>`);
   tw.style.backgroundImage=`linear-gradient(180deg,#0000 35%,#000d 100%),url("${vq('Banners/Fundos/Torre Divina.jpg')}")`;
   tw.onclick=()=>{ sfx('click'); towerScreen(); }; mr.appendChild(tw);
   const rk=el('button','tmbn tmrk breathe',`<img class="tmic" src="Icones/Honra.png" alt=""><b>Ranqueada</b><small>O Número 1 do Ranque “Panteão” poderá criar uma carta dentro do jogo!</small>`);
@@ -6159,7 +6160,7 @@ async function towerScreen(){
   const rk=el('div','twpan twrank'); body.appendChild(rk); twRankFill(rk,10);
   const left=Math.max(0,(v.free|0)-(v.tries|0));
   const go=el('div','twgo'); body.appendChild(go);
-  if(r){ go.appendChild(el('div','twnote',r.state==='draft'?`Montando o baralho: carta ${r.picks+1} de 20`:r.state==='dead'?`Você caiu no andar ${r.floor}`:`Subida em andamento: andar ${r.floor}`));
+  if(r){ go.appendChild(el('div','twnote',r.state==='draft'?`Montando o baralho: carta ${r.picks+1} de 20`:r.state==='dead'?`Você caiu no andar ${r.floor}`:`Subida pausada no andar ${r.floor}`));
     go.appendChild(btn('Continuar a subida','breathe grn',()=>twResume())); }
   else { go.appendChild(el('div','twnote',left>0?`Subidas grátis hoje: ${left} de ${v.free}`:`Subidas grátis de hoje usadas · a próxima custa ${v.extra_cost} Cristais`));
     go.appendChild(btn(left>0?'Subir a Torre':`Subir a Torre · ${crys(v.extra_cost)}`,'breathe grn',async b=>{ const x=await twRpc('tower_start',{p_pay:left<=0}); if(!x.ok){ if(x.reason==='saldo') crystalShop(); toast(twMsg(x)); return; } accChip(); twDraft(); })); }
@@ -6206,7 +6207,8 @@ function twFloor(first, bonus){                       // entre andares: vida, Ch
     Object.keys(r.prev.cartas).map(Number).filter(id=>DEFS[id]).sort((a,b)=>(STARS[b]||1)-(STARS[a]||1)).forEach(id=>{ const pr=twPrice(id), can=r.buy_ok&&keys>=pr&&cnt<25; const c=el('div','twoc'+(can?'':' off')); const m=el('div','im'); m.style.backgroundImage=`url("${vq(DEFS[id].mini||DEFS[id].img)}")`; c.appendChild(m); c.appendChild(el('span','twpr',`${TW_ICO}${pr}`));
       c.onclick=()=>twBuySell(DEFS[id],'buy',can); op.appendChild(c); }); pan.appendChild(op); s.appendChild(pan); }
   const sr=el('div','rrow twrow'+(cnt>20?'':' off'),`<i class="ric twric">${TW_CARDS}</i><div class="rtx">Seu baralho: ${cnt} cartas<small>Toque para ver ou vender (mínimo 20, máximo 25)</small></div><span class="twarr">›</span>`); sr.onclick=()=>twDeck(); s.appendChild(sr);
-  s.appendChild(btn(`Batalhar no andar ${r.floor}`,'breathe grn twbat',()=>twBattle())); setScreen(s);
+  const br=el('div','row twbr'); br.appendChild(btn('Pausar','sec',()=>{ toast(`Subida pausada no andar ${r.floor}. Volte quando quiser!`); try{ history.replaceState({s:'modes'},''); }catch(e){} modesScreen(); }));   // pausa: sai do modo e retoma do mesmo andar depois
+  br.appendChild(btn(`Subir para o andar ${r.floor}`,'breathe grn',()=>twBattle())); s.appendChild(br); setScreen(s);
 }
 function twBuySell(d, mode, can){
   const r=TOWER.run, pr=twPrice(d.id), box=el('div','mbox shopbuy'); const big=el('div','bigcard'); bigArt(big,d); box.appendChild(big);
