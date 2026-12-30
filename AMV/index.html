@@ -1425,6 +1425,7 @@ img.cry{object-fit:contain;vertical-align:middle}
 .tvpttl{font-size:80px;font-weight:900;color:#ffd23a;text-align:center;line-height:1.05;text-shadow:0 6px 0 #6b4a00}
 .tvptx{font-size:46px;text-align:center}.tvptx b{color:#ffd23a}.tvpsub{font-size:30px;color:#aab3c2;text-align:center}
 .tvprize .btn.tvbtn{min-height:140px;padding:20px!important}
+.tvdraft .tvdeck{flex:none}.tvdraft>.btn.tvbtn{margin-top:auto}   /* quadro do baralho do tamanho das cartas; botão no pé da tela */
 </style>
 </head>
 <body>
@@ -1934,7 +1935,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261230-040510';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261230-040649';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
