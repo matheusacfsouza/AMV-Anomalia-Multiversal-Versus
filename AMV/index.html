@@ -1930,7 +1930,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-231644';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-233600';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -3309,8 +3309,8 @@ function actionsFor(p, inst, where){
       }
       if(inst.id===30){   // Irmãos Ma Mei
         const bros=chars(p).filter(c=>[31,32,36].includes(c.id));
-        const all3=[31,32,36].every(id=>bros.some(c=>c.id===id)), ok=bros.filter(c=>!c.attacked);
-        add('Usar', !all3?'Precisa de "Mee Ma Mei", "Lee Ma Mei" e "Tee Ma Mei" em campo.':(!canAttack(p)?'Você ainda não pode atacar.':(ok.length?null:'Os três já atacaram neste turno.')), async()=>{
+        const ok=bros.filter(c=>!c.attacked);   // basta 1 dos três irmãos em campo
+        add('Usar', !bros.length?'Precisa de "Mee Ma Mei", "Lee Ma Mei" ou "Tee Ma Mei" em campo.':(!canAttack(p)?'Você ainda não pode atacar.':(ok.length?null:(bros.length>1?'Os irmãos já atacaram neste turno.':'Esse irmão já atacou neste turno.'))), async()=>{
           const r=await pickTarget(ok,{prompt:'Irmãos Ma Mei: escolha quem pode atacar diretamente.'}); if(!r) return;
           await A.irmaos(p,inst,r.target);
         });
@@ -4718,9 +4718,9 @@ async function botTurn(){
     const turns  = tg.length && !tg.some(t=>bDef(t)<now) && tg.some(t=>bDef(t)<now+1000);
     if(lethal||turns){ await A.kaio4(p,c,gk); if(!await pause(900)) return; }
   }
-  // 10b) Irmãos Ma Mei: o mais forte dos três ataca direto
+  // 10b) Irmãos Ma Mei: o irmão mais forte em campo ataca direto
   c=hand(30);
-  if(c && canAttack(p) && [31,32,36].every(id=>chars(p).some(x=>x.id===id))){
+  if(c && canAttack(p) && chars(p).some(x=>[31,32,36].includes(x.id))){
     const b=chars(p).filter(x=>[31,32,36].includes(x.id)&&!x.attacked).sort((a,b)=>atkOf(p,b)-atkOf(p,a))[0];
     if(b && chars(q).length){ await A.irmaos(p,c,b); if(!await pause(900)) return; }
   }
