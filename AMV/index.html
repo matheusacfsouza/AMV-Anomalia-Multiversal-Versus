@@ -1417,6 +1417,10 @@ img.cry{object-fit:contain;vertical-align:middle}
 .tvfloor .tvbr .btn{min-height:130px}
 .tvfloor>.twsub{margin-top:-16px}
 .modes .bevs{padding-bottom:70px;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 70px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 70px),transparent)}   /* a ponta do próximo evento some suave antes dos banners de baixo */
+.tvseg.ic{flex-direction:row;gap:10px;width:180px}   /* ícone à esquerda e número à direita */
+.tvseg.ic .twk,.tvseg.ic .cry{width:62px;height:62px;margin:0;flex:none}.tvseg.ic b{font-size:52px}
+.btn.tvbtn:has(.tvseg.ic){padding-right:200px!important}
+.tvch .btn.tvbtn:not(.tvred):has(.tvseg.ic){padding-right:190px!important}
 </style>
 </head>
 <body>
@@ -1926,7 +1930,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-230814';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-231644';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -6252,7 +6256,7 @@ async function towerScreen(){                         // menu da Torre: ranking 
   if(r){ const b=btn(`${r.state==='draft'?'Continuar o draft':r.state==='dead'?'Continuar':'Continuar a subida'}<small>${r.state==='draft'?`Carta ${r.picks+1} de 20`:`Andar ${r.floor}`}</small>${seg}`,'breathe grn tvbtn',()=>twResume()); go.appendChild(b); }
   else if(left>0) go.appendChild(btn(`Subir a Torre<small>Grátis</small>${seg}`,'breathe grn tvbtn',async()=>{ const x=await twRpc('tower_start',{p_pay:false}); if(!x.ok){ toast(twMsg(x)); return; } accChip(); twDraft(); }));
   else { const c=v.extra_cost|0, box=el('div','twpan tvch grn');   // subidas grátis acabaram: pagar em Cristais, igual ao continuar da queda
-    box.appendChild(btn(`Subir por ${c} Cristais AMV<span class="tvseg">${CRYSTAL_SVG}<b>${c}</b></span>`,'breathe grn tvbtn',async()=>{ const x=await twRpc('tower_start',{p_pay:true}); if(!x.ok){ if(x.reason==='saldo') crystalShop(); toast(twMsg(x)); return; } accChip(); twDraft(); }));
+    box.appendChild(btn(`Subir por ${c} Cristais AMV<span class="tvseg ic">${CRYSTAL_SVG}<b>${c}</b></span>`,'breathe grn tvbtn',async()=>{ const x=await twRpc('tower_start',{p_pay:true}); if(!x.ok){ if(x.reason==='saldo') crystalShop(); toast(twMsg(x)); return; } accChip(); twDraft(); }));
     box.appendChild(el('div','tvdesc',`Suas <b>${v.free|0} subidas grátis</b> de hoje acabaram.<br>Elas voltam amanhã à <b>0h</b>.`)); go.appendChild(box); }
 }
 async function twRankFill(host, n){
@@ -6302,7 +6306,7 @@ function twFloor(first, bonus){                       // entre andares: próximo
     (r.shop||[]).filter(id=>DEFS[id]).forEach(id=>{ const full=(r.deck[id]|0)>=maxCopies(id), t=el('div','tvtl'+((r.keys|0)>=twPrice(id)&&!full?'':' off')); const c=el('div','cd'); c.style.backgroundImage=`url("${vq(DEFS[id].mini||DEFS[id].img)}")`; t.appendChild(c); t.appendChild(el('div','pz',`${TW_ICO}${twPrice(id)}`)); t.onclick=()=>twBuySell(DEFS[id],'buy',true); g.appendChild(t); });
     if(!(r.shop||[]).length) g.appendChild(el('div','twempty','Você comprou todas as cartas desta loja.'));
     pan.appendChild(g);
-    const kk=!!r.reroll_key_ok, rb=btn(`Sortear outras cartas<span class="tvseg">${kk?TW_ICO:CRYSTAL_SVG}<b>${kk?2:1}</b></span>`,'tvbtn tvroll'+(kk?' grn':' tvcry'),async()=>{   // reroll: 1 por andar com 2 Chaves, depois 1 Cristal AMV cada
+    const kk=!!r.reroll_key_ok, rb=btn(`Sortear outras cartas<span class="tvseg ic">${kk?TW_ICO:CRYSTAL_SVG}<b>${kk?2:1}</b></span>`,'tvbtn tvroll'+(kk?' grn':' tvcry'),async()=>{   // reroll: 1 por andar com 2 Chaves, depois 1 Cristal AMV cada
       if(kk&&(r.keys|0)<2){ toast('Chaves insuficientes.'); return; }
       const x=await twRpc('tower_reroll',{p_pay:!kk}); if(!x.ok){ if(x.reason==='saldo_cristal'){ toast('Saldo insuficiente.'); crystalShop(); return; } toast(twMsg(x)); return; } sfx('card'); if(!kk) accChip(); twFloor(); });
     pan.appendChild(rb); s.appendChild(pan); }
@@ -6358,7 +6362,7 @@ function twDefeat(){                                  // caiu: recomeçar do 1º
   const hd=el('div','tvdhd'); hd.appendChild(el('div','twttl red tvbig','Você caiu!')); s.appendChild(hd);
   const re=el('div','twpan tvch red'); re.appendChild(btn('Recomeçar do 1º andar','tvred tvbtn',async()=>{ const x=await twRpc('tower_quit'); if(!x.ok){ toast(twMsg(x)); return; } twHall(x); }));
   re.appendChild(el('div','tvdesc',`Você volta para o <b>andar 1</b><br>e perde as <b>Chaves</b> desta subida.`)); s.appendChild(re);
-  const co=el('div','twpan tvch grn'); co.appendChild(btn(`Continuar por 1 Cristal AMV<span class="tvseg">${CRYSTAL_SVG}<b>1</b></span>`,'breathe grn tvbtn',async()=>{ const x=await twRpc('tower_continue'); if(!x.ok){ if(x.reason==='saldo') crystalShop(); toast(twMsg(x)); return; } accChip(); twFloor(); }));
+  const co=el('div','twpan tvch grn'); co.appendChild(btn(`Continuar por 1 Cristal AMV<span class="tvseg ic">${CRYSTAL_SVG}<b>1</b></span>`,'breathe grn tvbtn',async()=>{ const x=await twRpc('tower_continue'); if(!x.ok){ if(x.reason==='saldo') crystalShop(); toast(twMsg(x)); return; } accChip(); twFloor(); }));
   co.appendChild(el('div','tvdesc',`Jogue o <b>andar ${r.floor}</b> de novo com <b>6.000 de vida</b>,<br>mantendo o seu baralho e as suas Chaves.`)); s.appendChild(co);
   setScreen(s); }
 function twHall(sum){                                 // fim da subida: andar alcançado, dano e as 20 cartas (Hall da Fama)
