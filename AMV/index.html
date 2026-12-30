@@ -1916,7 +1916,7 @@ const SCENARIOS=["Cenários/Cenário - Cerejeiras.jpg", "Cenários/Cenário - De
 /* todas as artes são JPG leves: carregadas e decodificadas antes de entrar na tela */
 const KEEP=[];
 function preload(src, onfail){ const im=new Image(); im.decoding='async'; im.onload=()=>{ (im.decode?im.decode():Promise.resolve()).catch(()=>{}); }; if(onfail) im.onerror=onfail; im.src=src; KEEP.push(im); return im; }
-const APP_VER='20261229-212258';                                        // muda a cada versão publicada (igual ao version.json)
+const APP_VER='20261229-213820';                                        // muda a cada versão publicada (igual ao version.json)
 const vq=u=>u+(u.includes('?')?'&':'?')+'v='+APP_VER;           // imagens com a versão: carta re-exportada não fica presa no cache
 const miniPath=u=>u.replace('Cartas/','Cartas/Mini/');           // versão leve (460 px) para o campo e a mão: menos memória no celular
 for(const k in DEFS){ const d=DEFS[k]; d.mini=vq(miniPath(d.img)); d.img=vq(d.img); }
@@ -4099,7 +4099,7 @@ async function matchReward(won, life, gaveUp){
   const prevStreak=myStreak();
   if(SB && ACC.user){
     try{ const {data,error}=await SB.rpc('finish_match',{p_won:won, p_life:life, p_mode:'pve', p_forfeit:!!gaveUp, p_turns:G?G.turnNo|0:0, p_played:G?G.played|0:0, p_stats:{...(G&&G.st||{}), event:TW_MATCH?'torre':EVT?(EVT.modo||'pve'):null, deck:G&&G.deckIn||null}});   // deck: para o painel (cartas mais usadas e vitória por carta) if(error) throw error;
-      if(data && data.ok){ if(ACC.profile){ ACC.profile.xp=data.xp_after; ACC.profile.win_streak=data.streak|0; if(data.gold_after!=null) ACC.profile.gold=data.gold_after; if(data.crystals_after!=null) ACC.profile.crystals=data.crystals_after; ACC.profile.games=(ACC.profile.games|0)+1; ACC.profile[won?'wins':'losses']=(ACC.profile[won?'wins':'losses']|0)+1; } return {...data, saved:true, prevStreak}; }
+      if(data && data.ok){ if(ACC.profile){ ACC.profile.xp=data.xp_after; if(!data.no_streak) ACC.profile.win_streak=data.streak|0; if(data.gold_after!=null) ACC.profile.gold=data.gold_after; if(data.crystals_after!=null) ACC.profile.crystals=data.crystals_after; ACC.profile.games=(ACC.profile.games|0)+1; ACC.profile[won?'wins':'losses']=(ACC.profile[won?'wins':'losses']|0)+1; } return {...data, saved:true, prevStreak}; }
       return {ok:false, reason:data&&data.reason};
     }catch(e){ return {ok:false, reason:'erro'}; }
   }
@@ -4118,14 +4118,15 @@ function showReward(rw, r){                         // fim de partida (modelo C)
   rw.replaceChildren(); rw.classList.add('rewc');
   if(!r.ok){ rw.appendChild(el('div','note', r.reason==='rapida_demais'?'Partida muito curta: ela não valeu XP nem Ouro.':r.reason==='sem_partida'?'Não foi possível registrar esta partida.':'Sem conexão: o XP desta partida não foi salvo.')); return; }
   if(r.forfeit){ rw.appendChild(el('div','note','Quem desiste não ganha XP nem Ouro.'));
-    if(r.lost_streak>=2) saveStreakBox(rw,r); else if(r.prevStreak>=2) rw.appendChild(el('div','note','Sua sequência de vitórias acabou.')); if(!r.guest) setTimeout(()=>misLine(rw),300); return; }
+    if(r.no_streak){} else if(r.lost_streak>=2) saveStreakBox(rw,r); else if(r.prevStreak>=2) rw.appendChild(el('div','note','Sua sequência de vitórias acabou.')); if(!r.guest) setTimeout(()=>misLine(rw),300); return; }
   const lv=el('div','rlv'); rw.appendChild(lv);                                   // retângulo largo: o nível subindo
   const chips=[`${r.base===100?'Vitória':'Derrota'} +${r.base}`, ...(r.tags||[])]; if(r.mult>1) chips.push(`Multiplicador ×${r.mult}`); if(r.streak_xp) chips.push(`Sequência +${r.streak_xp}`);
   rw.appendChild(el('div','rrow xp',`<i class="ric">XP</i><div class="rtx">Experiência<small>${chips.map(esc).join(' · ')}</small></div><b class="rbig">+${r.total.toLocaleString('pt-BR')} <small>XP</small></b>`));   // faixas longas: XP verde, Ouro amarelo
   const gt=el('div','rrow gd',`<i class="ric gico">${GOLD_SVG}</i><div class="rtx">Ouro${r.streak_gold?`<small>Sequência +${r.streak_gold}</small>`:''}</div><b class="rbig">+${(r.gold|0).toLocaleString('pt-BR')} <small>Ouro</small></b>`); rw.appendChild(gt);
   if(r.gold && !r.guest) setTimeout(()=>{ if(!gt.isConnected) return; const q=stageRectS(gt); flyCoins({x:q.x+q.w/2,y:q.y+q.h/2},r.gold,'gold'); },900);
   const fire='<i class="ric fi"><img src="Icones/Chama.png" alt=""></i>';
-  if(r.streak_pct>0) rw.appendChild(el('div','rrow',`${fire}<div class="rtx">${r.streak} vitórias seguidas<small>Bônus de +${r.streak_pct}% de XP e Ouro</small></div>`));
+  if(r.no_streak){}   // Torre Divina: não conta para a ofensiva
+  else if(r.streak_pct>0) rw.appendChild(el('div','rrow',`${fire}<div class="rtx">${r.streak} vitórias seguidas<small>Bônus de +${r.streak_pct}% de XP e Ouro</small></div>`));
   else if(r.lost_streak>=2) saveStreakBox(rw,r);
   else if(r.base===25 && r.streak===0 && r.prevStreak>=2) rw.appendChild(el('div','note','Sua sequência de vitórias acabou.'));
   else if(r.base===100 && r.streak===1) rw.appendChild(el('div','rrow',`${fire}<div class="rtx">Ofensiva começou<small>Vença a próxima para ganhar +5% de XP e Ouro</small></div>`));
